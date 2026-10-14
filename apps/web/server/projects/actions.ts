@@ -3,6 +3,7 @@
 import { z } from 'zod'
 import { logServerError } from '@canarygate/logger'
 import { apiFetch } from '../api-fetch'
+import { getProjects, type ProjectList } from './queries'
 
 const API_BASE = process.env.API_URL ?? 'http://localhost:3001'
 
@@ -30,7 +31,7 @@ const webhookSchema = z.object({
 
 type ProjectResult =
   | { ok: true; data: { id: string; name: string; slug: string } }
-  | { ok: false; message?: string }
+  | { ok: false; code?: 'plan_limit'; message?: string }
 
 type ToggleProjectResult =
   | { ok: true; data: { active: boolean } }
@@ -56,7 +57,15 @@ export async function createProject(
       body: JSON.stringify(parsed.data)
     })
     if (!res.ok) {
-      return { ok: false, message: await getErrorMessage(res) }
+      const body = (await res.json().catch(() => null)) as {
+        code?: string
+        message?: string
+      } | null
+      return {
+        ok: false,
+        code: body?.code === 'plan_limit' ? 'plan_limit' : undefined,
+        message: body?.message
+      }
     }
 
     const data = (await res.json()) as { id: string; name: string; slug: string }
@@ -180,5 +189,18 @@ export async function updateWebhook(
   } catch (error) {
     logServerError('updateWebhook falhou', error, { orgId, projectId })
     return { ok: false }
+  }
+}
+
+export async function loadMoreProjects(
+  orgId: string,
+  page: number,
+  pageSize = 50
+): Promise<ProjectList> {
+  try {
+    return await getProjects(orgId, page, pageSize)
+  } catch (error) {
+    logServerError('loadMoreProjects falhou', error, { orgId, page, pageSize })
+    return { items: [], total: 0, page, pageSize }
   }
 }

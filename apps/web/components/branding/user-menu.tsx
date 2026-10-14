@@ -4,53 +4,23 @@ import { useEffect, useRef, useState } from 'react'
 import { LogOut, MonitorSmartphone } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
-import { useSession, signOut } from '@/services/auth/client'
+import { signOut } from '@/services/auth/client'
 import { revokeAllSessions } from '@/server/auth/actions'
+import { LoginButton } from '@/components/branding/login-button'
 import type { SessionUser } from '@/shared/auth'
-import { UserAvatar } from '@/components/ui/user-avatar'
-
-const SESSION_REFETCH_RETRY_LIMIT = 2
-const SESSION_REFETCH_RETRY_DELAY_MS = 750
 
 type UserMenuProps = {
   initialUser?: SessionUser | null
 }
 
 export function UserMenu({ initialUser }: UserMenuProps) {
-  const { data: session, isPending, isRefetching, refetch } = useSession()
   const [open, setOpen] = useState(false)
   const [isSignOutAllPending, setIsSignOutAllPending] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
-  const sessionRetryCountRef = useRef(0)
   const router = useRouter()
 
-  const email = session?.user?.email ?? initialUser?.email ?? ''
+  const email = initialUser?.email ?? ''
   const initial = (email[0] ?? '?').toUpperCase()
-
-  useEffect(() => {
-    if (email) {
-      sessionRetryCountRef.current = 0
-      return
-    }
-
-    if (
-      isPending ||
-      isRefetching ||
-      sessionRetryCountRef.current >= SESSION_REFETCH_RETRY_LIMIT
-    ) {
-      return
-    }
-
-    const delay =
-      sessionRetryCountRef.current === 0 ? 0 : SESSION_REFETCH_RETRY_DELAY_MS
-
-    const timeoutId = window.setTimeout(() => {
-      sessionRetryCountRef.current += 1
-      void refetch({ query: { disableCookieCache: true } })
-    }, delay)
-
-    return () => window.clearTimeout(timeoutId)
-  }, [email, isPending, isRefetching, refetch])
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
@@ -92,18 +62,21 @@ export function UserMenu({ initialUser }: UserMenuProps) {
 
   return (
     <div ref={ref} className="relative">
-      <button
-        onClick={() => setOpen((v) => !v)}
-        className="rounded-full focus:outline-none"
-        aria-label="User menu"
-      >
-        <UserAvatar
-          initial={initial}
-          size="md"
-          variant="filled"
-          className="bg-cg-indigo-300 border-cg-indigo-200 text-white"
-        />
-      </button>
+      {email ? (
+        <>
+          <button
+            onClick={() => setOpen((v) => !v)}
+            className="group flex h-9 w-9 items-center justify-center rounded-full bg-cg-indigo-400 text-white transition-all duration-300 hover:-translate-y-0.5 hover:scale-105 hover:bg-cg-indigo-300 focus-visible:ring-cg-indigo-300 focus-visible:ring-2 focus-visible:outline-none"
+            aria-label="User menu"
+          >
+            <span className="font-mono text-[12px] font-bold transition-transform duration-300 group-hover:scale-110">
+              {initial}
+            </span>
+          </button>
+        </>
+      ) : (
+        <LoginButton />
+      )}
 
       {open && (
         <>

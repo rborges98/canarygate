@@ -199,7 +199,7 @@ export function ProjectSettingsForm({
           <button
             type="submit"
             disabled={generalForm.formState.isSubmitting}
-            className="bg-cg-indigo-300 hover:bg-cg-indigo-400 self-start rounded-lg px-4 py-2 text-[12px] font-semibold text-white transition-colors disabled:opacity-50"
+            className="bg-cg-indigo-300 hover:bg-cg-indigo-400 w-full rounded-lg px-4 py-2 text-[12px] font-semibold text-white transition-colors disabled:opacity-50 sm:w-auto sm:self-start"
           >
             {generalForm.formState.isSubmitting ? 'Saving...' : 'Save changes'}
           </button>

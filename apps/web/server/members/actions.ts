@@ -178,7 +178,15 @@ export async function sendInvite(
     })
 
     if (!res.ok) {
-      return { ok: false, message: await getErrorMessage(res) }
+      const body = (await res.json().catch(() => null)) as {
+        code?: string
+        message?: string
+      } | null
+      return {
+        ok: false,
+        code: body?.code === 'plan_limit' ? 'plan_limit' : undefined,
+        message: body?.message
+      }
     }
 
     const invite = (await res.json()) as { token: string }
@@ -207,7 +215,15 @@ export async function acceptInvite(token: string) {
       method: 'POST'
     })
     if (!res.ok) {
-      return { ok: false, message: await getErrorMessage(res) }
+      const body = (await res.json().catch(() => null)) as {
+        code?: string
+        message?: string
+      } | null
+      return {
+        ok: false,
+        code: body?.code === 'plan_limit' ? 'plan_limit' : undefined,
+        message: body?.message
+      }
     }
     return { ok: true }
   } catch (error) {

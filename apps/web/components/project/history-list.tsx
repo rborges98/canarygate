@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useTransition } from 'react'
+import React, { useState, useTransition, useRef, useEffect } from 'react'
 import { Select } from '@/components/ui/select'
 import { SearchInput } from '@/components/ui/search-input'
 import { cn } from '@/shared/utils'
@@ -182,6 +182,8 @@ export function HistoryList({
   const [actionFilter, setActionFilter] = useState<ActionFilter>('all')
   const [envFilter, setEnvFilter] = useState<string>('all')
   const [isPending, startTransition] = useTransition()
+  const [sentinelVisible, setSentinelVisible] = useState(false)
+  const sentinelRef = useRef<HTMLDivElement>(null)
 
   const hasMore = entries.length < serverTotal
 
@@ -219,7 +221,30 @@ export function HistoryList({
     })
   }
 
-  function handleLoadMore() {
+  useEffect(() => {
+    const node = sentinelRef.current
+    if (!node) {
+      return
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          setSentinelVisible(entry.isIntersecting)
+        }
+      },
+      { rootMargin: '400px 0px' }
+    )
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => {
+    if (!sentinelVisible || !hasMore || isPending) {
+      return
+    }
+
+    setSentinelVisible(false)
     startTransition(async () => {
       const action = actionFilter === 'all' ? undefined : actionFilter
       const envSlug = envFilter === 'all' ? undefined : envFilter
@@ -232,7 +257,17 @@ export function HistoryList({
       )
       setEntries((prev) => [...prev, ...items])
     })
-  }
+  }, [
+    sentinelVisible,
+    hasMore,
+    isPending,
+    actionFilter,
+    envFilter,
+    entries.length,
+    orgId,
+    projectId,
+    startTransition
+  ])
 
   const filtered = entries.filter((entry) => {
     const matchesSearch =
@@ -243,7 +278,7 @@ export function HistoryList({
 
   return (
     <div className="px-4 py-4 sm:px-8 sm:py-6">
-      <div className="mb-5 flex flex-wrap items-center gap-2">
+      <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2">
         <SearchInput
           value={search}
           onChange={setSearch}
@@ -264,6 +299,7 @@ export function HistoryList({
           onChange={(e) =>
             handleActionFilterChange(e.target.value as ActionFilter)
           }
+          className="w-full sm:w-auto"
         />
 
         {ENVIRONMENTS.length > 0 && (
@@ -275,6 +311,7 @@ export function HistoryList({
             ]}
             value={envFilter}
             onChange={(e) => handleEnvFilterChange(e.target.value)}
+            className="w-full sm:w-auto"
           />
         )}
       </div>
@@ -335,15 +372,12 @@ export function HistoryList({
       )}
 
       {hasMore && (
-        <div className="mt-4 flex justify-center">
-          <button
-            type="button"
-            onClick={handleLoadMore}
-            disabled={isPending}
-            className="bg-cg-bg-100 hover:bg-cg-bg-200 text-cg-neutral-300 disabled:text-cg-neutral-600 rounded-md px-4 py-2 font-sans text-[12px] transition-colors disabled:cursor-not-allowed"
-          >
-            {isPending ? 'Loading...' : 'Load more'}
-          </button>
+        <div ref={sentinelRef} aria-hidden />
+      )}
+
+      {isPending && hasMore && (
+        <div className="text-cg-neutral-500 mt-4 py-2 text-center font-mono text-[11px]">
+          Loading more entries...
         </div>
       )}
 

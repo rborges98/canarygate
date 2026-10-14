@@ -6,6 +6,8 @@ import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { createProject } from '@/server/projects/actions'
+import { UpgradeModal } from '@/components/billing/upgrade-modal'
+import { useOrgPlan } from '@/components/org/org-plan-context'
 
 function deriveSlug(name: string) {
   return name
@@ -27,6 +29,7 @@ type FormValues = {
 
 export function CreateProjectForm({ orgId, orgSlug }: Props) {
   const router = useRouter()
+  const plan = useOrgPlan()
   const {
     register,
     handleSubmit,
@@ -35,6 +38,7 @@ export function CreateProjectForm({ orgId, orgSlug }: Props) {
     formState: { isSubmitting }
   } = useForm<FormValues>({ defaultValues: { name: '', slug: '' } })
   const [slugTouched, setSlugTouched] = useState(false)
+  const [upgradeOpen, setUpgradeOpen] = useState(false)
 
   const [watchedName, watchedSlug] = watch(['name', 'slug'])
   const displaySlug = slugTouched ? watchedSlug : deriveSlug(watchedName)
@@ -46,6 +50,10 @@ export function CreateProjectForm({ orgId, orgSlug }: Props) {
       slug: finalSlug
     })
     if (!res.ok) {
+      if (res.code === 'plan_limit') {
+        setUpgradeOpen(true)
+        return
+      }
       toast.error(res.message ?? 'Failed to create project')
       return
     }
@@ -123,6 +131,13 @@ export function CreateProjectForm({ orgId, orgSlug }: Props) {
           </div>
         </form>
       </div>
+
+      <UpgradeModal
+        open={upgradeOpen}
+        onClose={() => setUpgradeOpen(false)}
+        plan={plan}
+        featureLabel="projects"
+      />
     </div>
   )
 }

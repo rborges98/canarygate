@@ -1,4 +1,5 @@
-import { LandingNav } from '@/components/home/nav'
+import { Nav } from '@/components/branding/nav'
+import { getSession } from '@/shared/auth'
 import { LandingFooter } from '@/components/home/footer'
 import { V2Hero } from '@/components/home/hero'
 import { V2InteractiveTabs } from '@/components/home/interactive-tabs'
@@ -7,6 +8,7 @@ import { V2Pricing } from '@/components/home/pricing'
 import { Reveal } from '@/components/home/reveal'
 
 const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'
+const earlyAccess = process.env.EARLY_ACCESS_ACTIVE === 'true'
 const siteDescription =
   'Feature flags, gradual rollout, real-time updates and operational safety for modern teams.'
 
@@ -34,7 +36,9 @@ const FAQ_ITEMS: FaqItem[] = [
   {
     question: 'How much does CanaryGate cost?',
     answer:
-      'CanaryGate has a Free plan for $0, a Starter plan for $45/month, and a Pro plan for $99/month, with no per-seat fees. Billing is not active yet — during beta, all features are available free of charge.'
+      earlyAccess
+        ? 'Billing is not active yet. CanaryGate is running in early access: everyone who signs up now gets the limits of the Starter plan free, with perks locked in at launch. Plans are per organization — your first organization is free, and you can be invited to as many others as you want — no credit card required.'
+        : 'Billing is not active yet, so there are no prices to quote. Plans are per organization — your first organization is free, and you can be invited to as many others as you want. Pricing will be published when billing ships.'
   }
 ]
 
@@ -59,34 +63,7 @@ const jsonLd = {
       url: appUrl,
       applicationCategory: 'DeveloperApplication',
       operatingSystem: 'Web',
-      description: siteDescription,
-      offers: {
-        '@type': 'AggregateOffer',
-        lowPrice: '0',
-        highPrice: '99',
-        priceCurrency: 'USD',
-        offerCount: '3',
-        offers: [
-          {
-            '@type': 'Offer',
-            name: 'Free',
-            price: '0',
-            priceCurrency: 'USD'
-          },
-          {
-            '@type': 'Offer',
-            name: 'Starter',
-            price: '45',
-            priceCurrency: 'USD'
-          },
-          {
-            '@type': 'Offer',
-            name: 'Pro',
-            price: '99',
-            priceCurrency: 'USD'
-          }
-        ]
-      }
+      description: siteDescription
     },
     {
       '@type': 'FAQPage',
@@ -102,7 +79,9 @@ const jsonLd = {
   ]
 }
 
-export default function HomePage() {
+export default async function HomePage() {
+  const session = await getSession()
+
   return (
     <main className="bg-background text-cg-neutral-100">
       <script
@@ -111,11 +90,9 @@ export default function HomePage() {
           __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c')
         }}
       />
-      <LandingNav />
+      <Nav user={session?.user ?? null} />
 
-      <div className="pt-20">
-        <V2Hero />
-      </div>
+      <V2Hero />
 
       <div className="border-cg-bg-100 border-y">
         <div className="mx-auto max-w-6xl px-4 py-6 sm:px-8">
@@ -147,7 +124,7 @@ export default function HomePage() {
 
       <V2Steps />
 
-      <V2Pricing />
+      <V2Pricing earlyAccess={earlyAccess} />
 
       <section className="border-cg-bg-100 border-t py-20 sm:py-28">
         <div className="mx-auto max-w-3xl px-4 sm:px-8">

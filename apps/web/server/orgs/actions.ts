@@ -27,7 +27,7 @@ const orgSchema = z.object({
 
 type OrgResult =
   | { ok: true; data: { id: string; name: string; slug: string } }
-  | { ok: false; message?: string }
+  | { ok: false; code?: 'plan_limit'; message?: string }
 
 export async function createOrg(data: {
   name: string
@@ -45,7 +45,15 @@ export async function createOrg(data: {
       body: JSON.stringify(parsed.data)
     })
     if (!res.ok) {
-      return { ok: false, message: await getErrorMessage(res) }
+      const body = (await res.json().catch(() => null)) as {
+        code?: string
+        message?: string
+      } | null
+      return {
+        ok: false,
+        code: body?.code === 'plan_limit' ? 'plan_limit' : undefined,
+        message: body?.message
+      }
     }
 
     const data = (await res.json()) as { id: string; name: string; slug: string }

@@ -4,15 +4,27 @@ import { useSelectedLayoutSegments } from 'next/navigation'
 import { Nav } from '@/components/branding/nav'
 import { TabNav } from '@/components/ui/tab-nav'
 import type { SessionUser } from '@/shared/auth'
+import type { Plan } from '@/shared/billing/plans'
+import type { ProjectItem } from '@/server/projects/queries'
+import { OrgPlanProvider } from '@/components/org/org-plan-context'
 
 type OrgShellProps = {
   orgSlug: string
   orgName: string
+  plan: Plan
   children: React.ReactNode
   user?: SessionUser | null
+  projects?: ProjectItem[]
 }
 
-export function OrgShell({ orgSlug, orgName, children, user }: OrgShellProps) {
+export function OrgShell({
+  orgSlug,
+  orgName,
+  plan,
+  children,
+  user,
+  projects
+}: OrgShellProps) {
   const segments = useSelectedLayoutSegments().filter(
     (segment) => !(segment.startsWith('(') && segment.endsWith(')'))
   )
@@ -21,22 +33,19 @@ export function OrgShell({ orgSlug, orgName, children, user }: OrgShellProps) {
     segments[0] === 'projects' && segments.length >= 2 && segments[1] !== 'new'
   const projectSlug = isProjectDepth ? segments[1] : null
 
-  if (projectSlug) {
-    return (
-      <>
-        <Nav
-          org={{ label: orgName, orgSlug }}
-          project={{ label: projectSlug, projectSlug }}
-          user={user}
-        />
-        <div className="relative z-10 flex-1 overflow-y-auto">{children}</div>
-      </>
-    )
-  }
-
-  return (
+  const content = projectSlug ? (
     <>
-      <Nav org={{ label: orgName, orgSlug }} user={user} />
+      <Nav
+        org={{ label: orgName, orgSlug }}
+        project={{ label: projectSlug, projectSlug }}
+        user={user}
+        projects={projects}
+      />
+      <div className="relative z-10 flex-1 overflow-y-auto">{children}</div>
+    </>
+  ) : (
+    <>
+      <Nav org={{ label: orgName, orgSlug }} user={user} projects={projects} />
       <TabNav
         tabs={[
           { label: 'Projects', href: `/orgs/${orgSlug}/projects` },
@@ -47,4 +56,6 @@ export function OrgShell({ orgSlug, orgName, children, user }: OrgShellProps) {
       <div className="relative z-10 flex-1 overflow-y-auto">{children}</div>
     </>
   )
+
+  return <OrgPlanProvider plan={plan}>{content}</OrgPlanProvider>
 }

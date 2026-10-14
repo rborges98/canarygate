@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useMemo } from 'react'
+import { UserPlus } from 'lucide-react'
 import { Modal } from '@/components/ui/modal'
 import { Select } from '@/components/ui/select'
 import { Badge } from '@/components/ui/badge'
@@ -9,6 +10,8 @@ import { UserAvatar } from '@/components/ui/user-avatar'
 import { cn } from '@/shared/utils'
 import type { MemberItem } from '@/server/members/queries'
 import { sendInvite } from '@/server/members/actions'
+import { UpgradeModal } from '@/components/billing/upgrade-modal'
+import { useOrgPlan } from '@/components/org/org-plan-context'
 import { toast } from 'sonner'
 
 type Props = {
@@ -22,8 +25,10 @@ export function ProjectMembersClient({
   projectId,
   members: initialMembers
 }: Props) {
+  const plan = useOrgPlan()
   const [members] = useState<MemberItem[]>(initialMembers)
   const [inviteOpen, setInviteOpen] = useState(false)
+  const [upgradeOpen, setUpgradeOpen] = useState(false)
   const [inviteEmail, setInviteEmail] = useState('')
   const [inviteRole, setInviteRole] = useState<'MEMBER' | 'ADMIN'>('MEMBER')
   const [inviting, setInviting] = useState(false)
@@ -63,6 +68,11 @@ export function ProjectMembersClient({
     })
     setInviting(false)
     if (!res.ok) {
+      if (res.code === 'plan_limit') {
+        setInviteOpen(false)
+        setUpgradeOpen(true)
+        return
+      }
       toast.error(res.message ?? 'Failed to send invite')
       return
     }
@@ -74,13 +84,14 @@ export function ProjectMembersClient({
 
   return (
     <div className="flex h-full flex-col px-4 py-4 sm:px-8 sm:py-6">
-      <div className="mb-5 flex flex-wrap items-center gap-2">
+      <div className="mb-5 flex flex-col gap-2 lg:flex-row lg:items-center lg:gap-2">
         <SearchInput
           value={search}
           onChange={setSearch}
           placeholder="Search members..."
+          className="w-full lg:min-w-0"
         />
-        <div className="flex gap-1.5">
+        <div className="flex flex-1 flex-wrap items-center gap-1.5">
           {(['all', 'owner', 'admin', 'member'] as const).map((role) => (
             <button
               key={role}
@@ -95,13 +106,19 @@ export function ProjectMembersClient({
               {role}
             </button>
           ))}
+          <button
+            onClick={() => setInviteOpen(true)}
+            className="bg-cg-indigo-300 hover:bg-cg-indigo-400 ml-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-white transition-colors md:h-9 md:w-auto md:px-4 md:py-2"
+            aria-label="Invite to project"
+          >
+            <span className="md:hidden">
+              <UserPlus size={16} strokeWidth={2} />
+            </span>
+            <span className="hidden text-[12px] font-semibold md:inline">
+              + Invite to project
+            </span>
+          </button>
         </div>
-        <button
-          onClick={() => setInviteOpen(true)}
-          className="bg-cg-indigo-300 hover:bg-cg-indigo-400 ml-auto rounded-lg px-4 py-2 text-[12px] font-semibold text-white transition-colors"
-        >
-          + Invite to project
-        </button>
       </div>
 
       <div className="flex flex-col gap-1.5">
@@ -207,6 +224,13 @@ export function ProjectMembersClient({
           </button>
         </div>
       </Modal>
+
+      <UpgradeModal
+        open={upgradeOpen}
+        onClose={() => setUpgradeOpen(false)}
+        plan={plan}
+        featureLabel="team members"
+      />
     </div>
   )
 }

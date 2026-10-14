@@ -1,6 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
+import { useState } from 'react'
 import { useForm, FormProvider } from 'react-hook-form'
 import { DangerZone } from '@/components/patterns/danger-zone'
 import { DangerZoneAction } from '@/components/patterns/danger-zone-action'
@@ -12,6 +13,8 @@ import { AutoRolloutCard } from './auto-rollout-card'
 import { EnvironmentReplicateCard } from './environment-replicate-card'
 import { toast } from 'sonner'
 import { updateFlag, deleteFlag, createFlag } from '@/server/flags/actions'
+import { UpgradeModal } from '@/components/billing/upgrade-modal'
+import { useOrgPlan } from '@/components/org/org-plan-context'
 import type { FlagFormProps, FlagFormData } from './shared'
 import { ENVIRONMENTS } from '@/shared/environments'
 
@@ -36,6 +39,8 @@ export function FlagForm({
   initialData
 }: FlagFormProps) {
   const router = useRouter()
+  const plan = useOrgPlan()
+  const [upgradeOpen, setUpgradeOpen] = useState(false)
 
   const defaultEnvSlugs = ENVIRONMENTS.map((e) => e.slug)
 
@@ -129,6 +134,10 @@ export function FlagForm({
           environments: targetEnvs
         })
         if (!res.ok) {
+          if (res.code === 'plan_limit') {
+            setUpgradeOpen(true)
+            return
+          }
           toast.error(res.message ?? 'Something went wrong')
           return
         }
@@ -197,6 +206,13 @@ export function FlagForm({
           </div>
         )}
       </form>
+
+      <UpgradeModal
+        open={upgradeOpen}
+        onClose={() => setUpgradeOpen(false)}
+        plan={plan}
+        featureLabel="feature flags"
+      />
     </FormProvider>
   )
 }

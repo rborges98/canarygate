@@ -8,6 +8,7 @@ import { toast } from 'sonner'
 import { Nav } from '@/components/branding/nav'
 import type { SessionUser } from '@/shared/auth'
 import { createOrg } from '@/server/orgs/actions'
+import { UpgradeModal } from '@/components/billing/upgrade-modal'
 
 function deriveSlug(name: string) {
   return name
@@ -36,6 +37,7 @@ export function CreateOrgForm({ user }: CreateOrgFormProps) {
     formState: { isSubmitting }
   } = useForm<FormValues>({ defaultValues: { name: '', slug: '' } })
   const [slugTouched, setSlugTouched] = useState(false)
+  const [upgradeOpen, setUpgradeOpen] = useState(false)
 
   const [watchedName, watchedSlug] = watch(['name', 'slug'])
   const displaySlug = slugTouched ? watchedSlug : deriveSlug(watchedName)
@@ -45,6 +47,10 @@ export function CreateOrgForm({ user }: CreateOrgFormProps) {
     const finalSlug = slugTouched ? watchedSlug : deriveSlug(name)
     const result = await createOrg({ name: name.trim(), slug: finalSlug })
     if (!result.ok) {
+      if (result.code === 'plan_limit') {
+        setUpgradeOpen(true)
+        return
+      }
       toast.error(result.message ?? 'Failed to create organization')
       return
     }
@@ -141,6 +147,14 @@ export function CreateOrgForm({ user }: CreateOrgFormProps) {
               </Link>
             </div>
           </form>
+
+          <UpgradeModal
+            open={upgradeOpen}
+            onClose={() => setUpgradeOpen(false)}
+            plan="free"
+            featureLabel="organizations"
+            description="Your first organization is free. Owning more organizations requires a paid (Starter/Enterprise) plan."
+          />
         </div>
       </div>
     </div>

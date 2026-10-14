@@ -3,10 +3,15 @@
 import Link from 'next/link'
 import { motion } from 'motion/react'
 import { ShimmerBadge } from '@/components/ui/shimmer-badge'
-import { PRICING_PLANS } from './pricing-plans'
-import { PricingCardHidden } from './pricing-card-hidden'
+import { getPricingPlans } from './pricing-plans'
+import { PricingCard } from './pricing-card'
 
-export function V2Pricing() {
+type V2PricingProps = {
+  earlyAccess: boolean
+}
+
+export function V2Pricing({ earlyAccess }: V2PricingProps) {
+  const plans = getPricingPlans(earlyAccess)
   return (
     <section className="border-cg-bg-100 border-t py-16 sm:py-28">
       <div className="mx-auto max-w-6xl px-4 sm:px-8">
@@ -21,18 +26,25 @@ export function V2Pricing() {
             Your next deploy can be your safest one.
           </h2>
           <p className="text-cg-neutral-300 text-base">
-            The price of peace of mind starts at $0. No per-seat math.
+            {earlyAccess
+              ? 'Plans are per organization: your first organization is free, and you can join as many others as you want. If you\u2019re in early access, your free organization is upgraded to Starter plan limits at no cost — Enterprise is the only paid plan. No credit card, no per-seat math.'
+              : 'Plans are per organization: your first organization is free, and you can join as many others as you want. Pricing is still being finalized — what you see today are the limits each plan includes.'}
           </p>
         </motion.div>
 
         <div className="relative">
-          <div className="absolute -top-4 left-1/2 z-10 -translate-x-1/2 sm:-top-5">
-            <ShimmerBadge label="🚀 Early access · everything free" />
-          </div>
+          {earlyAccess && (
+            <div className="absolute -top-4 left-1/2 z-10 -translate-x-1/2 sm:-top-5">
+              <ShimmerBadge
+                label="🚀 Early access · Starter limits, free"
+                shortLabel="🚀 Early access"
+              />
+            </div>
+          )}
 
-          <div className="grid grid-cols-1 gap-4 pt-10 sm:grid-cols-3 sm:pt-0">
-            {PRICING_PLANS.map((plan, i) => (
-              <PricingCardHidden key={plan.name} plan={plan} index={i} />
+          <div className="grid grid-cols-1 items-stretch gap-4 pt-10 sm:grid-cols-2 sm:pt-0 lg:grid-cols-3">
+            {plans.map((plan, i) => (
+              <PricingCard key={plan.name} plan={plan} index={i} />
             ))}
           </div>
         </div>
@@ -45,11 +57,14 @@ export function V2Pricing() {
           transition={{ type: 'spring', stiffness: 80, damping: 17 }}
         >
           <h3 className="text-cg-neutral-100 text-2xl font-bold sm:text-3xl">
-            Try everything. Tell us what you&apos;d pay for.
+            {earlyAccess
+              ? 'Try everything. Tell us what you\u2019d pay for.'
+              : 'Plans are per organization.'}
           </h3>
           <p className="text-cg-neutral-400 leading-relaxed">
-            Early users help shape pricing — and get locked-in perks when we
-            launch it.
+            {earlyAccess
+              ? 'In early access, your free organization already has the Starter limits — every feature unlocked, no card required. Enterprise is next, and it ships with billing. Your first organization is free, and you can be invited to as many others as you want.'
+              : 'Your first organization is free for solo use, and you can be invited to as many others as you want. Starter and Enterprise cover what teams get next — pricing lands once billing ships.'}
           </p>
           <Link
             href="/login"

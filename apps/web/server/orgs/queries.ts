@@ -5,6 +5,8 @@ import { logServerError } from '@canarygate/logger'
 import { getSessionOrRedirect } from '@/shared/auth'
 import { createTtlCache } from '../cache/ttl-cache'
 import { getCached } from '../cache/two-tier'
+import type { Plan } from '@/shared/billing/plans'
+import { planForOrg } from '@/shared/billing/plans'
 
 function isNextRedirectError(error: unknown): error is { digest: string } {
   return (
@@ -29,6 +31,8 @@ type ApiOrg = {
   id: string
   name: string
   slug: string
+  plan: string
+  earlyAccess: boolean
   role: 'OWNER' | 'MEMBER'
   projectCount: number
   memberCount: number
@@ -39,6 +43,9 @@ export type OrgItem = {
   orgSlug: string
   initial: string
   name: string
+  plan: Plan
+  planTier: Plan
+  earlyAccess: boolean
   role: 'OWNER' | 'MEMBER'
   projects: number
   members: number
@@ -48,6 +55,8 @@ export type OrgDetail = {
   id: string
   name: string
   slug: string
+  plan: Plan
+  earlyAccess: boolean
 }
 
 type ApiErrorPayload = {
@@ -79,6 +88,9 @@ export const getOrgs = cache(
             orgSlug: org.slug,
             initial: org.name[0].toUpperCase(),
             name: org.name,
+            plan: planForOrg(org),
+            planTier: org.plan as Plan,
+            earlyAccess: org.earlyAccess,
             role: org.role,
             projects: org.projectCount,
             members: org.memberCount
@@ -127,7 +139,7 @@ export const getOrgBySlug = cache(
         }
 
         const data: ApiOrg = await res.json()
-        return { id: data.id, name: data.name, slug: data.slug }
+        return { id: data.id, name: data.name, slug: data.slug, plan: planForOrg(data), earlyAccess: data.earlyAccess }
       }
     })
 
@@ -155,7 +167,9 @@ export const getOrgBySlugOrName = cache(
     return {
       id: fallback.orgId,
       name: fallback.name,
-      slug: fallback.orgSlug
+      slug: fallback.orgSlug,
+      plan: fallback.plan,
+      earlyAccess: fallback.earlyAccess
     }
   }
 )

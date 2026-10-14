@@ -6,10 +6,15 @@ import { cn } from '@/shared/utils'
 
 type ShimmerBadgeProps = {
   label: string
+  shortLabel?: string
   className?: string
 }
 
-export function ShimmerBadge({ label, className }: ShimmerBadgeProps) {
+export function ShimmerBadge({
+  label,
+  shortLabel,
+  className
+}: ShimmerBadgeProps) {
   const prefersReducedMotion = useReducedMotion()
 
   const badgeAnimation = prefersReducedMotion ? undefined : { y: [0, -5, 0] }
@@ -43,7 +48,8 @@ export function ShimmerBadge({ label, className }: ShimmerBadgeProps) {
           viewport={{ margin: '10% 0px' }}
           transition={{ duration: 2.5, repeat: Infinity, ease: 'linear' }}
         >
-          {label}
+          <span className="hidden sm:inline">{label}</span>
+          {shortLabel && <span className="sm:hidden">{shortLabel}</span>}
         </motion.span>
         <BorderBeam
           size={40}

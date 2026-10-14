@@ -302,3 +302,14 @@ a:not([disabled]):not([aria-disabled='true']) {
     scroll-behavior: auto !important;
   }
 }
+
+/* ── Status page animations ──────────────────────────────────────────── */
+@keyframes cg-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}

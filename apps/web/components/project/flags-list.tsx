@@ -1,21 +1,16 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState, useTransition } from 'react'
 import Link from 'next/link'
 import { Badge, type BadgeColor } from '@/components/ui/badge'
 import { SearchInput } from '@/components/ui/search-input'
-import { Pagination } from '@/components/ui/pagination'
+import { PlanGatedLink } from '@/components/billing/plan-gated-link'
 import { cn } from '@/shared/utils'
+import { loadMoreFlags } from '@/server/flags/actions'
 import type { FlagItem } from '@/server/flags/queries'
+import type { Plan } from '@/shared/billing/plans'
 
 type FilterTab = 'all' | 'enabled' | 'disabled' | 'rollout'
-
-type PaginationInfo = {
-  page: number
-  pageSize: number
-  total: number
-  baseHref: string
-}
 
 const dotColor: Record<FlagItem['status'], string> = {
   enabled: 'bg-cg-green-100 shadow-[0_0_6px_rgba(34,197,94,0.5)]',
@@ -31,10 +26,16 @@ const FLAG_STATUS_BADGE_COLOR: Record<FlagItem['status'], BadgeColor> = {
 
 type Props = {
   flags: FlagItem[]
+  orgId: string
+  projectId: string
   orgSlug: string
   projectSlug: string
   currentEnv?: string
-  pagination?: PaginationInfo
+  total: number
+  page?: number
+  pageSize?: number
+  plan?: Plan
+  createFlagBlocked?: boolean
 }
 
 function buildFlagHref(
@@ -53,15 +54,77 @@ function buildFlagHref(
 
 export function FlagsList({
   flags,
+  orgId,
+  projectId,
   orgSlug,
   projectSlug,
   currentEnv,
-  pagination
+  total,
+  page = 1,
+  pageSize = 50,
+  plan = 'free',
+  createFlagBlocked = false
 }: Props) {
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState<FilterTab>('all')
+  const [items, setItems] = useState(flags)
+  const [serverTotal, setServerTotal] = useState(total)
+  const [currentPage, setCurrentPage] = useState(page)
+  const [isPending, startTransition] = useTransition()
+  const [sentinelVisible, setSentinelVisible] = useState(false)
+  const sentinelRef = useRef<HTMLDivElement>(null)
 
-  const filtered = flags.filter((f) => {
+  const hasMore = items.length < serverTotal
+
+  useEffect(() => {
+    const node = sentinelRef.current
+    if (!node) {
+      return
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          setSentinelVisible(entry.isIntersecting)
+        }
+      },
+      { rootMargin: '400px 0px' }
+    )
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => {
+    if (!sentinelVisible || !hasMore || isPending) {
+      return
+    }
+
+    setSentinelVisible(false)
+    startTransition(async () => {
+      const next = await loadMoreFlags(
+        orgId,
+        projectId,
+        currentEnv,
+        currentPage + 1,
+        pageSize
+      )
+      setItems((prev) => [...prev, ...next.items])
+      setServerTotal(next.total)
+      setCurrentPage(next.page)
+    })
+  }, [
+    sentinelVisible,
+    hasMore,
+    isPending,
+    currentPage,
+    pageSize,
+    orgId,
+    projectId,
+    currentEnv,
+    startTransition
+  ])
+
+  const filtered = items.filter((f) => {
     const matchesSearch =
       f.key.toLowerCase().includes(search.toLowerCase()) ||
       f.description.toLowerCase().includes(search.toLowerCase())
@@ -98,27 +161,33 @@ export function FlagsList({
           )}
         </div>
 
-        <Link
+        <PlanGatedLink
           href={`/orgs/${orgSlug}/projects/${projectSlug}/flags/new`}
+          blocked={createFlagBlocked}
+          plan={plan}
+          featureLabel="feature flags"
           className="bg-cg-indigo-300 hover:bg-cg-indigo-400 w-full rounded-lg px-4 py-2 text-center text-[11px] font-semibold text-white transition-colors sm:ml-auto sm:w-fit sm:text-[12px]"
         >
           + New flag
-        </Link>
+        </PlanGatedLink>
       </div>
 
       <div className="flex flex-col gap-1.5">
-        {flags.length === 0 ? (
+        {items.length === 0 ? (
           <div className="flex flex-col items-center gap-3 py-16 text-center">
             <p className="text-cg-neutral-200 font-sans text-[13px] font-semibold">No flags yet</p>
             <p className="text-cg-neutral-500 font-sans text-[11px] leading-relaxed max-w-xs">
               This environment has no feature flags. Create your first flag to start controlling feature rollouts.
             </p>
-            <Link
+            <PlanGatedLink
               href={`/orgs/${orgSlug}/projects/${projectSlug}/flags/new`}
+              blocked={createFlagBlocked}
+              plan={plan}
+              featureLabel="feature flags"
               className="bg-cg-indigo-300 hover:bg-cg-indigo-400 mt-1 rounded-lg px-4 py-2 text-[12px] font-semibold text-white transition-colors"
             >
               + Create flag
-            </Link>
+            </PlanGatedLink>
           </div>
         ) : (
           <>
@@ -174,7 +243,17 @@ export function FlagsList({
         )}
       </div>
 
-      {pagination && <Pagination {...pagination} />}
+      {items.length > 0 && hasMore && <div ref={sentinelRef} aria-hidden />}
+      {isPending && hasMore && (
+        <div className="text-cg-neutral-500 mt-4 py-2 text-center font-mono text-[11px]">
+          Loading more flags...
+        </div>
+      )}
+      {items.length > 0 && !hasMore && (
+        <div className="text-cg-neutral-600 mt-4 text-center font-mono text-[10px]">
+          Showing all {serverTotal} flags
+        </div>
+      )}
     </div>
   )
 }

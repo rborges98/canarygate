@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
-import { LandingNav } from '@/components/home/nav'
+import { Nav } from '@/components/branding/nav'
+import { getSession } from '@/shared/auth'
 import { LandingFooter } from '@/components/home/footer'
 
 export const metadata: Metadata = {
@@ -30,12 +31,14 @@ export const metadata: Metadata = {
   }
 }
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  const session = await getSession()
+
   return (
     <main className="bg-background text-cg-neutral-100">
-      <LandingNav />
+      <Nav user={session?.user ?? null} />
 
-      <div className="mx-auto max-w-3xl px-4 pt-32 pb-24 sm:px-8">
+      <div className="mx-auto max-w-3xl px-4 py-12 sm:px-8">
         <div className="border-cg-bg-100 mb-12 border-b pb-8">
           <h1 className="text-cg-neutral-100 text-3xl font-bold">
             Privacy Policy

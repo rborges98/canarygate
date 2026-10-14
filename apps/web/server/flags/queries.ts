@@ -107,6 +107,16 @@ export type FlagList = {
   pageSize: number
 }
 
+export const getProjectFlagCount = cache(
+  async function getProjectFlagCount(
+    orgId: string,
+    projectId: string
+  ): Promise<number> {
+    const { total } = await getFlags(orgId, projectId, undefined, 1, 1)
+    return total
+  }
+)
+
 export const getFlags = cache(
   async function getFlags(
     orgId: string,

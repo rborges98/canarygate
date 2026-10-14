@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useMemo } from 'react'
+import { UserPlus } from 'lucide-react'
 import { Modal } from '@/components/ui/modal'
 import { Select } from '@/components/ui/select'
 import { SearchInput } from '@/components/ui/search-input'
@@ -9,6 +10,9 @@ import { OwnerDetail } from '@/components/members/owner-detail'
 import { MemberDetail } from '@/components/members/member-detail'
 import type { Member } from '@/components/members/types'
 import { makeOwner, removeMember, sendInvite } from '@/server/members/actions'
+import { UpgradeModal } from '@/components/billing/upgrade-modal'
+import { useOrgPlan } from '@/components/org/org-plan-context'
+import { PLAN_LIMITS } from '@/shared/billing/plans'
 import { toast } from 'sonner'
 
 interface Props {
@@ -22,6 +26,7 @@ export function MembersClient({
   members: initialMembers,
   availableProjects
 }: Props) {
+  const plan = useOrgPlan()
   const [members, setMembers] = useState<Member[]>(initialMembers)
   const [selectedId, setSelectedId] = useState<string>(
     initialMembers[0]?.id ?? ''
@@ -29,11 +34,15 @@ export function MembersClient({
   const [makeOwnerTarget, setMakeOwnerTarget] = useState<Member | null>(null)
   const [removeTarget, setRemoveTarget] = useState<Member | null>(null)
   const [inviteOpen, setInviteOpen] = useState(false)
+  const [upgradeOpen, setUpgradeOpen] = useState(false)
   const [inviteEmail, setInviteEmail] = useState('')
   const [inviteRole, setInviteRole] = useState<'MEMBER' | 'OWNER'>('MEMBER')
   const [inviting, setInviting] = useState(false)
   const [search, setSearch] = useState('')
   const [projectFilter, setProjectFilter] = useState('all')
+
+  const maxMembers = PLAN_LIMITS[plan].maxMembersPerOrg
+  const atMemberLimit = members.length >= maxMembers
 
   const filteredMembers = useMemo(() => {
     return members.filter((m) => {
@@ -99,6 +108,11 @@ export function MembersClient({
     })
     setInviting(false)
     if (!res.ok) {
+      if (res.code === 'plan_limit') {
+        setInviteOpen(false)
+        setUpgradeOpen(true)
+        return
+      }
       toast.error(res.message ?? 'Failed to send invite')
       return
     }
@@ -110,30 +124,54 @@ export function MembersClient({
 
   return (
     <div className="flex h-full flex-col px-4 py-4 sm:px-8 sm:py-6">
-      <div className="mb-4 flex flex-wrap items-center gap-2">
+      <div className="mb-4 flex flex-col gap-2 lg:flex-row lg:items-center lg:gap-2">
         <SearchInput
           value={search}
           onChange={setSearch}
           placeholder="Search members..."
+          className="w-full lg:min-w-0"
         />
-        <Select
-          variant="compact"
-          value={projectFilter}
-          onChange={(e) => setProjectFilter(e.target.value)}
-          options={[
-            { value: 'all', label: 'All projects' },
-            ...availableProjects.map((p) => ({
-              value: p.projectId,
-              label: p.name
-            }))
-          ]}
-        />
-        <button
-          onClick={() => setInviteOpen(true)}
-          className="bg-cg-indigo-300 hover:bg-cg-indigo-400 ml-auto rounded-lg px-4 py-2 text-[12px] font-semibold text-white transition-colors"
-        >
-          + Invite member
-        </button>
+        <div className="flex flex-1 flex-wrap items-center gap-2">
+          <Select
+            variant="compact"
+            value={projectFilter}
+            onChange={(e) => setProjectFilter(e.target.value)}
+            options={[
+              { value: 'all', label: 'All projects' },
+              ...availableProjects.map((p) => ({
+                value: p.projectId,
+                label: p.name
+              }))
+            ]}
+            className="w-auto"
+          />
+          {!atMemberLimit ? (
+          <button
+            onClick={() => setInviteOpen(true)}
+            className="bg-cg-indigo-300 hover:bg-cg-indigo-400 ml-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-white transition-colors md:h-9 md:w-auto md:px-4 md:py-2"
+            aria-label="Invite member"
+          >
+            <span className="md:hidden">
+              <UserPlus size={16} strokeWidth={2} />
+            </span>
+            <span className="hidden text-[12px] font-semibold md:inline">
+              + Invite member
+            </span>
+          </button>
+        ) : (
+          <div className="ml-auto flex items-center gap-3">
+            <span className="text-cg-neutral-500 font-mono text-[11px]">
+              {members.length} / {maxMembers} members
+            </span>
+            <button
+              onClick={() => setUpgradeOpen(true)}
+              className="border-cg-yellow-300/40 text-cg-yellow-200 hover:bg-cg-yellow-300/10 rounded-lg border px-4 py-2 text-[12px] font-semibold transition-colors"
+            >
+              Upgrade for more
+            </button>
+          </div>
+        )}
+        </div>
       </div>
 
       <div className="flex flex-col gap-3 md:min-h-0 md:flex-1 md:flex-row">
@@ -338,6 +376,13 @@ export function MembersClient({
           </button>
         </div>
       </Modal>
+
+      <UpgradeModal
+        open={upgradeOpen}
+        onClose={() => setUpgradeOpen(false)}
+        plan={plan}
+        featureLabel="team members"
+      />
     </div>
   )
 }

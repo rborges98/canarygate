@@ -1,7 +1,10 @@
 import Link from 'next/link'
+import { House, BookOpen } from 'lucide-react'
 import { cn } from '@/shared/utils'
 import { Logo } from '@/components/branding/logo'
 import { UserMenu } from '@/components/branding/user-menu'
+import { MobileNav, type NavProject } from '@/components/branding/mobile-nav'
+import { IconLink } from '@/components/ui/icon-link'
 import type { SessionUser } from '@/shared/auth'
 
 type NavProps = {
@@ -9,58 +12,71 @@ type NavProps = {
   project?: { label: string; projectSlug: string }
   className?: string
   user?: SessionUser | null
+  projects?: NavProject[]
+  rightExtras?: React.ReactNode
 }
 
-export function Nav({ org, project, className, user }: NavProps) {
+export function Nav({
+  org,
+  project,
+  className,
+  user,
+  projects,
+  rightExtras
+}: NavProps) {
   return (
     <nav
       className={cn(
-        'border-cg-bg-100 relative z-30 flex h-[60px] items-center justify-between border-b px-4 sm:px-8',
+        'border-cg-bg-100 relative z-50 flex h-[60px] items-center justify-between border-b px-4 sm:px-8',
         className
       )}
     >
       <div className="flex min-w-0 flex-1 items-center gap-1.5 text-[12px] sm:gap-2 sm:text-[13px]">
-        <Link href="/orgs">
+        <Link href="/orgs" className="shrink-0">
           <Logo className="text-base sm:text-lg" />
         </Link>
 
-        {org && (
-          <>
-            <span className="text-cg-neutral-700">/</span>
-            {project ? (
-              <Link
-                href={`/orgs/${org.orgSlug}/projects`}
-                className="text-cg-neutral-300 max-w-[90px] truncate font-medium transition-colors hover:text-white sm:max-w-none"
-              >
-                {org.label}
-              </Link>
-            ) : (
-              <span className="max-w-[90px] truncate font-semibold text-white sm:max-w-none">
-                {org.label}
-              </span>
-            )}
-          </>
-        )}
+        <div className="hidden items-center gap-1.5 md:flex sm:gap-2">
+          {org && (
+            <>
+              <span className="text-cg-neutral-700 shrink-0">/</span>
+              {project ? (
+                <Link
+                  href={`/orgs/${org.orgSlug}/projects`}
+                  className="text-cg-neutral-300 min-w-0 max-w-[110px] truncate font-medium transition-colors hover:text-white sm:max-w-[200px]"
+                >
+                  {org.label}
+                </Link>
+              ) : (
+                <span className="min-w-0 max-w-[160px] truncate font-semibold text-white sm:max-w-[260px]">
+                  {org.label}
+                </span>
+              )}
+            </>
+          )}
 
-        {project && (
-          <>
-            <span className="text-cg-neutral-700">/</span>
-            <span className="max-w-[90px] truncate font-semibold text-white sm:max-w-none">
-              {project.label}
-            </span>
-          </>
-        )}
+          {project && (
+            <>
+              <span className="text-cg-neutral-700 shrink-0">/</span>
+              <span className="min-w-0 max-w-[130px] truncate font-semibold text-white sm:max-w-[240px]">
+                {project.label}
+              </span>
+            </>
+          )}
+        </div>
       </div>
 
-      <div className="flex items-center gap-3 sm:gap-4">
-        <Link
-          href="/docs"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-cg-neutral-400 hover:text-white text-[13px] transition-colors hidden md:block"
-        >
-          Docs
-        </Link>
+      <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+        <MobileNav org={org} project={project} projects={projects} />
+        {rightExtras}
+        <div className="hidden items-center gap-2 sm:gap-3 md:flex">
+          <IconLink href="/" label="Home" external>
+            <House size={15} strokeWidth={1.8} />
+          </IconLink>
+          <IconLink href="/docs" label="Documentation" external>
+            <BookOpen size={15} strokeWidth={1.8} />
+          </IconLink>
+        </div>
         <UserMenu initialUser={user} />
       </div>
     </nav>

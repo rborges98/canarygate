@@ -1,22 +1,17 @@
-import { getFlags } from '@/server/flags/queries'
+import { getFlags, getProjectFlagCount } from '@/server/flags/queries'
 import { getOrgBySlugOrName } from '@/server/orgs/queries'
 import { getProjectBySlug } from '@/server/projects/queries'
 import { FlagsList } from '@/components/project/flags-list'
 import { getSessionOrRedirect } from '@/shared/auth'
+import { PLAN_LIMITS } from '@/shared/billing/plans'
 import { notFound } from 'next/navigation'
 
 type Props = {
   params: Promise<{ orgSlug: string; projectSlug: string }>
-  searchParams: Promise<{ page?: string }>
 }
 
-export default async function DevelopmentFlagsPage({
-  params,
-  searchParams
-}: Props) {
+export default async function DevelopmentFlagsPage({ params }: Props) {
   const { orgSlug, projectSlug } = await params
-  const query = await searchParams
-  const page = Math.max(1, Math.floor(Number(query.page) || 1))
   await getSessionOrRedirect()
 
   const org = await getOrgBySlugOrName(orgSlug)
@@ -30,20 +25,25 @@ export default async function DevelopmentFlagsPage({
     total,
     page: currentPage,
     pageSize
-  } = await getFlags(org.id, project.id, 'development', page)
+  } = await getFlags(org.id, project.id, 'development', 1)
+
+  const totalFlags = await getProjectFlagCount(org.id, project.id)
+  const createFlagBlocked =
+    totalFlags >= PLAN_LIMITS[org.plan].maxFlagsPerProject
 
   return (
     <FlagsList
       flags={flags}
+      orgId={org.id}
+      projectId={project.id}
       orgSlug={orgSlug}
       projectSlug={projectSlug}
       currentEnv="development"
-      pagination={{
-        page: currentPage,
-        pageSize,
-        total,
-        baseHref: `/orgs/${orgSlug}/projects/${projectSlug}/flags/development`
-      }}
+      total={total}
+      page={currentPage}
+      pageSize={pageSize}
+      plan={org.plan}
+      createFlagBlocked={createFlagBlocked}
     />
   )
 }

@@ -54,6 +54,7 @@ const APP_BASE_URL = getRequiredUrl(
 )
 const BETTER_AUTH_SECRET = getRequiredEnv('BETTER_AUTH_SECRET')
 const RESEND_API_KEY = getRequiredEnv('RESEND_API_KEY')
+const EARLY_ACCESS_ACTIVE = process.env.EARLY_ACCESS_ACTIVE === 'true'
 
 const resend = new Resend(RESEND_API_KEY)
 const RESEND_SENDER =
@@ -93,7 +94,21 @@ export const auth = betterAuth({
       }
     }),
     nextCookies()
-  ]
+  ],
+  databaseHooks: {
+    user: {
+      create: {
+        before: async (user) => {
+          return {
+            data: {
+              ...user,
+              earlyAccess: EARLY_ACCESS_ACTIVE
+            }
+          }
+        }
+      }
+    }
+  }
 })
 
 export type Auth = typeof auth

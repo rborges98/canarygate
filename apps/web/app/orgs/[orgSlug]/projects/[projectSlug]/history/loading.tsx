@@ -3,9 +3,10 @@ import { Skeleton } from '@/components/ui/skeleton'
 export default function HistoryLoading() {
   return (
     <div className="px-4 py-4 sm:px-8 sm:py-6">
-      <div className="mb-4 flex flex-wrap items-center gap-2">
-        <Skeleton className="h-8 w-48" />
-        <Skeleton className="h-8 w-32 rounded-md" />
+      <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2">
+        <Skeleton className="h-9 w-full sm:w-48" />
+        <Skeleton className="h-9 w-full sm:w-32 rounded-md" />
+        <Skeleton className="h-9 w-full sm:w-40 rounded-md" />
       </div>
 
       <div className="flex flex-col gap-1.5">

@@ -1,10 +1,12 @@
 import Link from 'next/link'
 import { cn } from '@/shared/utils'
+import { PLAN_LABELS, type Plan } from '@/shared/billing/plans'
 
 type OrgCardProps = {
   orgSlug: string
   initial: string
   name: string
+  plan: Plan
   role: 'OWNER' | 'MEMBER'
   projects: number
   members: number
@@ -14,6 +16,7 @@ export function OrgCard({
   orgSlug,
   initial,
   name,
+  plan,
   role,
   projects,
   members
@@ -34,9 +37,14 @@ export function OrgCard({
           >
             {initial}
           </div>
-          <div>
-            <div className="group-hover:text-cg-indigo-100 text-[13px] font-semibold text-white">
-              {name}
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2">
+              <span className="group-hover:text-cg-indigo-100 truncate text-[13px] font-semibold text-white">
+                {name}
+              </span>
+              <span className="border-cg-bg-100 bg-cg-bg-100 text-cg-neutral-400 shrink-0 rounded border px-1.5 py-0.5 font-mono text-[9px] font-semibold tracking-wide uppercase">
+                {PLAN_LABELS[plan]}
+              </span>
             </div>
             <div className="text-cg-neutral-400 font-mono text-[10px]">
               {role}

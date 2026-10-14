@@ -31,6 +31,7 @@ export type ProjectItem = {
   slug: string
   flags: number
   active: boolean
+  role?: 'ADMIN' | 'MEMBER'
 }
 
 export type ProjectDetail = {
@@ -82,7 +83,8 @@ export const getProjects = cache(
             name: p.name,
             slug: p.slug,
             flags: p.flagCount,
-            active: p.active
+            active: p.active,
+            role: p.projectRole
           })),
           total: data.total,
           page: data.page,

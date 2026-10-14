@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { revalidatePath } from 'next/cache'
 import { logServerError } from '@canarygate/logger'
 import { apiFetch } from '../api-fetch'
+import { getFlags, type FlagList } from './queries'
 import { invalidateProjectFlags } from '../cache/flag-invalidation'
 
 const API_BASE = process.env.API_URL ?? 'http://localhost:3001'
@@ -76,7 +77,7 @@ const updateFlagSchema = z.object({
 
 type CreateFlagResult =
   | { ok: true; data: { id: string } }
-  | { ok: false; message?: string }
+  | { ok: false; code?: 'plan_limit'; message?: string }
 
 export async function createFlag(
   orgId: string,
@@ -113,7 +114,15 @@ export async function createFlag(
       body: JSON.stringify(parsed.data)
     })
     if (!res.ok) {
-      return { ok: false, message: await getErrorMessage(res) }
+      const body = (await res.json().catch(() => null)) as {
+        code?: string
+        message?: string
+      } | null
+      return {
+        ok: false,
+        code: body?.code === 'plan_limit' ? 'plan_limit' : undefined,
+        message: body?.message
+      }
     }
 
     const data = (await res.json()) as { id: string }
@@ -199,5 +208,26 @@ export async function deleteFlag(
   } catch (error) {
     logServerError('deleteFlag falhou', error, { orgId, projectId, flagId })
     return { ok: false }
+  }
+}
+
+export async function loadMoreFlags(
+  orgId: string,
+  projectId: string,
+  environmentSlug: string | undefined,
+  page: number,
+  pageSize = 50
+): Promise<FlagList> {
+  try {
+    return await getFlags(orgId, projectId, environmentSlug, page, pageSize)
+  } catch (error) {
+    logServerError('loadMoreFlags falhou', error, {
+      orgId,
+      projectId,
+      environmentSlug,
+      page,
+      pageSize
+    })
+    return { items: [], total: 0, page, pageSize }
   }
 }
