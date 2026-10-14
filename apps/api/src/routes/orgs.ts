@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify'
 import { and, eq } from 'drizzle-orm'
 import { db } from '@canarygate/database/client'
-import { orgMembers } from '@canarygate/database/schema'
+import { orgMembers, users } from '@canarygate/database/schema'
 import { requireSession } from '../plugins/require-session.ts'
 import {
   requireOrgMember,
@@ -9,6 +9,7 @@ import {
 } from '../plugins/require-org-access.ts'
 import * as historyDb from '../db/history.ts'
 import * as orgsDb from '../db/orgs.ts'
+import { assertOrgCreationAllowed } from '../billing/enforcement.ts'
 import {
   nameSchema,
   orgParamsSchema,
@@ -60,9 +61,25 @@ export default async function orgsRoutes(app: FastifyInstance) {
     },
     handler: async (request, reply) => {
       try {
+        const allowed = await assertOrgCreationAllowed(
+          request.userId,
+          request.log
+        )
+        if (!allowed.ok) {
+          return reply.status(403).send({ code: 'plan_limit', message: allowed.message })
+        }
+
+        const [creator] = await db
+          .select({ earlyAccess: users.earlyAccess })
+          .from(users)
+          .where(eq(users.id, request.userId))
+          .limit(1)
+
         const org = await orgsDb.createOrg(
           request.body,
           request.userId,
+          allowed.plan,
+          Boolean(creator?.earlyAccess),
           request.log
         )
         request.log.info(

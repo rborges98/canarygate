@@ -2,6 +2,7 @@ import type { FastifyInstance } from 'fastify'
 import { requireSession } from '../plugins/require-session.ts'
 import * as historyDb from '../db/history.ts'
 import * as invitesDb from '../db/invites.ts'
+import { assertMemberAcceptAllowed } from '../billing/enforcement.ts'
 
 const INVITE_LOOKUP_RATE_LIMIT = { max: 20, timeWindow: '1 minute' }
 const INVITE_MUTATION_RATE_LIMIT = { max: 10, timeWindow: '1 minute' }
@@ -72,6 +73,20 @@ export default async function invitesRoutes(app: FastifyInstance) {
           request.params.token,
           request.log
         )
+        if (!invite) {
+          return reply
+            .status(404)
+            .send({ message: 'Invite not found, expired or already used' })
+        }
+
+        const allowed = await assertMemberAcceptAllowed(
+          invite.orgId,
+          request.log
+        )
+        if (!allowed.ok) {
+          return reply.status(403).send({ code: 'plan_limit', message: allowed.message })
+        }
+
         const result = await invitesDb.acceptInvite(
           request.params.token,
           request.userId,

@@ -1,4 +1,4 @@
-import { and, count, desc, eq } from 'drizzle-orm'
+import { and, count, desc, eq, gt } from 'drizzle-orm'
 import { db } from '@canarygate/database/client'
 import { auditLog, history } from '@canarygate/database/schema'
 import type { SQL } from 'drizzle-orm'
@@ -49,6 +49,12 @@ type InsertAuditLogData = {
   action: AuditAction
   actorEmail: string
   changes?: Record<string, unknown> | null
+}
+
+export function historyRetentionCutoff(historyRetentionDays: number): Date {
+  return new Date(
+    Date.now() - historyRetentionDays * 24 * 60 * 60 * 1000
+  )
 }
 
 export async function insertHistory(
@@ -126,6 +132,7 @@ export async function listHistory(
     offset?: number
     action?: FlagAction
     includeChanges?: boolean
+    historyRetentionDays?: number
   }
 ) {
   const {
@@ -134,10 +141,15 @@ export async function listHistory(
     limit = 20,
     offset = 0,
     action,
-    includeChanges = false
+    includeChanges = false,
+    historyRetentionDays
   } = options
 
-  const conditions: ReturnType<typeof eq>[] = [eq(history.projectId, projectId)]
+  const conditions: SQL[] = [eq(history.projectId, projectId)]
+  if (historyRetentionDays && historyRetentionDays > 0) {
+    conditions.push(gt(history.createdAt, historyRetentionCutoff(historyRetentionDays)))
+  }
+
   if (flagId) {
     conditions.push(eq(history.flagId, flagId))
   }

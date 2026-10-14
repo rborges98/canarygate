@@ -29,6 +29,10 @@ vi.mock('../../src/plugins/require-org-access.ts', () => ({
   ),
 }))
 
+vi.mock('../../src/billing/enforcement.ts', () => ({
+  assertMemberInviteAllowed: vi.fn(async () => ({ ok: true, plan: 'free' })),
+}))
+
 vi.mock('../../src/db/members.ts', () => ({
   listMembers: vi.fn(),
   getMemberSummary: vi.fn(),
@@ -54,7 +58,9 @@ vi.mock('@canarygate/logger', () => ({
 }))
 
 import * as membersDb from '../../src/db/members.ts'
+import * as invitesDb from '../../src/db/invites.ts'
 import membersRoutes from '../../src/routes/members.ts'
+import { assertMemberInviteAllowed } from '../../src/billing/enforcement.ts'
 import {
   buildTestApp,
   TEST_ORG_ID,
@@ -158,6 +164,50 @@ describe('Members routes', () => {
       })
 
       expect(response.statusCode).toBe(404)
+    })
+  })
+
+  describe('POST /orgs/:orgId/invites', () => {
+    it('returns 403 with plan_limit when the org reached the members limit', async () => {
+      vi.mocked(assertMemberInviteAllowed).mockResolvedValue({
+        ok: false,
+        message: 'Your Free plan allows up to 1 member per org.',
+      })
+
+      const response = await app.inject({
+        method: 'POST',
+        url: `/orgs/${TEST_ORG_ID}/invites`,
+        payload: { email: 'new@example.com', orgRole: 'MEMBER' },
+      })
+
+      expect(response.statusCode).toBe(403)
+      expect(JSON.parse(response.body).code).toBe('plan_limit')
+      expect(vi.mocked(invitesDb.createInvite)).not.toHaveBeenCalled()
+    })
+
+    it('creates the invite when the org has capacity', async () => {
+      vi.mocked(assertMemberInviteAllowed).mockResolvedValue({
+        ok: true,
+        plan: 'free',
+      })
+      vi.mocked(invitesDb.createInvite).mockResolvedValue({
+        id: '22222222-2222-2222-2222-222222222222',
+        token: 'cccccccc-cccc-cccc-cccc-cccccccccccc',
+        orgId: TEST_ORG_ID,
+        email: 'new@example.com',
+        orgRole: 'MEMBER',
+        status: 'PENDING',
+        expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+      } as any)
+
+      const response = await app.inject({
+        method: 'POST',
+        url: `/orgs/${TEST_ORG_ID}/invites`,
+        payload: { email: 'new@example.com', orgRole: 'MEMBER' },
+      })
+
+      expect(response.statusCode).toBe(201)
+      expect(vi.mocked(invitesDb.createInvite)).toHaveBeenCalled()
     })
   })
 })

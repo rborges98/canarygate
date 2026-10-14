@@ -120,6 +120,8 @@ export async function getOrgById(orgId: string, log?: FastifyBaseLogger) {
 export async function createOrg(
   data: { name: string; slug: string },
   userId: string,
+  plan: string = 'free',
+  earlyAccess = false,
   log?: FastifyBaseLogger
 ) {
   try {
@@ -127,7 +129,13 @@ export async function createOrg(
     return db.transaction(async (tx) => {
       const [org] = await tx
         .insert(orgs)
-        .values({ id: orgId, name: data.name, slug: data.slug })
+        .values({
+          id: orgId,
+          name: data.name,
+          slug: data.slug,
+          plan,
+          earlyAccess
+        })
         .returning()
       await tx.insert(orgMembers).values({
         id: crypto.randomUUID(),

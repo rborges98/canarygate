@@ -8,6 +8,13 @@ vi.mock('@canarygate/database/client', () => ({
         findFirst: vi.fn(),
       },
     },
+    select: vi.fn(() => ({
+      from: vi.fn(() => ({
+        where: vi.fn(() => ({
+          limit: vi.fn().mockResolvedValue([{ earlyAccess: false }]),
+        })),
+      })),
+    })),
   },
 }))
 
@@ -18,6 +25,10 @@ vi.mock('../../src/db/orgs.ts', () => ({
   getOrgById: vi.fn(),
   updateOrg: vi.fn(),
   deleteOrg: vi.fn(),
+}))
+
+vi.mock('../../src/billing/enforcement.ts', () => ({
+  assertOrgCreationAllowed: vi.fn(),
 }))
 
 vi.mock('../../src/plugins/require-session.ts', () => ({
@@ -50,6 +61,7 @@ vi.mock('../../src/plugins/require-org-access.ts', () => ({
 
 import { db } from '@canarygate/database/client'
 import * as orgsDb from '../../src/db/orgs.ts'
+import { assertOrgCreationAllowed } from '../../src/billing/enforcement.ts'
 import orgsRoutes from '../../src/routes/orgs.ts'
 import {
   buildTestApp,
@@ -70,6 +82,10 @@ describe('Orgs routes', () => {
 
   beforeEach(async () => {
     vi.clearAllMocks()
+    vi.mocked(assertOrgCreationAllowed).mockResolvedValue({
+      ok: true,
+      plan: 'free',
+    })
     app = await buildTestApp(async (fastify) => {
       await fastify.register(orgsRoutes)
     })
@@ -190,8 +206,27 @@ describe('Orgs routes', () => {
       expect(vi.mocked(orgsDb.createOrg)).toHaveBeenCalledWith(
         { name: 'Test Org', slug: 'test-org' },
         TEST_USER_ID,
+        'free',
+        false,
         expect.anything()
       )
+    })
+
+    it('returns 403 when the user reached the owned orgs limit', async () => {
+      vi.mocked(assertOrgCreationAllowed).mockResolvedValue({
+        ok: false,
+        message: 'You can only own 1 free org. Create a paid (Starter/Enterprise) org to exceed this limit.',
+      })
+
+      const response = await app.inject({
+        method: 'POST',
+        url: '/orgs',
+        payload: { name: 'Test Org', slug: 'test-org' },
+      })
+
+      expect(response.statusCode).toBe(403)
+      expect(JSON.parse(response.body).message).toContain('only own 1 free org')
+      expect(vi.mocked(orgsDb.createOrg)).not.toHaveBeenCalled()
     })
 
     it('returns 409 when slug already exists (unique violation)', async () => {

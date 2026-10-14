@@ -29,11 +29,16 @@ vi.mock('../../src/db/history.ts', () => ({
   insertAuditLog: vi.fn().mockResolvedValue(undefined),
 }))
 
+vi.mock('../../src/billing/enforcement.ts', () => ({
+  assertMemberAcceptAllowed: vi.fn(),
+}))
+
 vi.mock('@canarygate/logger', () => ({
   fastifyLogger: { info: vi.fn(), error: vi.fn(), warn: vi.fn(), debug: vi.fn() },
 }))
 
 import * as invitesDb from '../../src/db/invites.ts'
+import { assertMemberAcceptAllowed } from '../../src/billing/enforcement.ts'
 import invitesRoutes from '../../src/routes/invites.ts'
 import { buildTestApp, TEST_ORG_ID } from '../helpers/build-app.ts'
 
@@ -57,6 +62,10 @@ describe('Invites routes', () => {
 
   beforeEach(async () => {
     vi.clearAllMocks()
+    vi.mocked(assertMemberAcceptAllowed).mockResolvedValue({
+      ok: true,
+      plan: 'free',
+    })
     app = await buildTestApp(async (fastify) => {
       await fastify.register(invitesRoutes)
     })
@@ -134,6 +143,23 @@ describe('Invites routes', () => {
       })
 
       expect(response.statusCode).toBe(409)
+    })
+
+    it('returns 403 when the org reached the members limit', async () => {
+      vi.mocked(invitesDb.getInviteByToken).mockResolvedValue(mockInvite as any)
+      vi.mocked(assertMemberAcceptAllowed).mockResolvedValue({
+        ok: false,
+        message: 'Your Free plan allows up to 1 member per org.',
+      })
+
+      const response = await app.inject({
+        method: 'POST',
+        url: `/invites/${TEST_INVITE_TOKEN}/accept`,
+      })
+
+      expect(response.statusCode).toBe(403)
+      expect(JSON.parse(response.body).message).toContain('allows up to 1 member')
+      expect(vi.mocked(invitesDb.acceptInvite)).not.toHaveBeenCalled()
     })
   })
 })

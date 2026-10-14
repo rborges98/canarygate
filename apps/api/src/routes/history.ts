@@ -3,6 +3,8 @@ import { requireSession } from '../plugins/require-session.ts'
 import { requireProjectAdmin } from '../plugins/require-org-access.ts'
 import * as historyDb from '../db/history.ts'
 import * as environmentsDb from '../db/environments.ts'
+import { getOrgById } from '../db/orgs.ts'
+import { getPlanLimits, planForOrg } from '../billing/plans.ts'
 
 export default async function historyRoutes(app: FastifyInstance) {
   app.addHook('preHandler', requireSession)
@@ -55,8 +57,8 @@ export default async function historyRoutes(app: FastifyInstance) {
         }
       }
     },
-    handler: async (request) => {
-      const { projectId } = request.params
+    handler: async (request, reply) => {
+      const { orgId, projectId } = request.params
       const {
         flagId,
         environmentSlug,
@@ -65,23 +67,45 @@ export default async function historyRoutes(app: FastifyInstance) {
         action
       } = request.query
 
-      let environmentId: string | undefined
-      if (environmentSlug) {
-        const env = await environmentsDb.getEnvironmentBySlug(
-          projectId,
-          environmentSlug
-        )
-        environmentId = env?.id
-      }
+      try {
+        const org = await getOrgById(orgId, request.log)
+        if (!org) {
+          return reply.status(404).send({ message: 'Org not found' })
+        }
+        const historyRetentionDays =
+          getPlanLimits(planForOrg(org)).historyRetentionDays
 
-      return historyDb.listHistory(projectId, {
-        flagId,
-        environmentId,
-        limit,
-        offset,
-        action: action as Parameters<typeof historyDb.listHistory>[1]['action'],
-        includeChanges: true
-      })
+        let environmentId: string | undefined
+        if (environmentSlug) {
+          const env = await environmentsDb.getEnvironmentBySlug(
+            projectId,
+            environmentSlug
+          )
+          environmentId = env?.id
+        }
+
+        return historyDb.listHistory(projectId, {
+          flagId,
+          environmentId,
+          limit,
+          offset,
+          action: action as Parameters<typeof historyDb.listHistory>[1]['action'],
+          includeChanges: true,
+          historyRetentionDays
+        })
+      } catch (error) {
+        request.log.error(
+          {
+            err: error,
+            scope: 'routes.history.list',
+            orgId,
+            projectId,
+            environmentSlug: environmentSlug ?? null
+          },
+          'Failed in routes.history.list'
+        )
+        throw error
+      }
     }
   })
 }

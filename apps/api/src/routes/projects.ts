@@ -14,6 +14,7 @@ import { isBlockedWebhookHostname } from '../utils/ssrf.ts'
 import * as historyDb from '../db/history.ts'
 import * as projectsDb from '../db/projects.ts'
 import * as environmentsDb from '../db/environments.ts'
+import { assertProjectCreationAllowed } from '../billing/enforcement.ts'
 import {
   nameSchema,
   orgParamsSchema,
@@ -116,6 +117,14 @@ export default async function projectsRoutes(app: FastifyInstance) {
       },
       handler: async (request, reply) => {
         try {
+          const allowed = await assertProjectCreationAllowed(
+            request.params.orgId,
+            request.log
+          )
+          if (!allowed.ok) {
+            return reply.status(403).send({ code: 'plan_limit', message: allowed.message })
+          }
+
           const project = await projectsDb.createProject(
             request.params.orgId,
             request.body,

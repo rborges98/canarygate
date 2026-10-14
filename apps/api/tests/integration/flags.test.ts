@@ -75,10 +75,15 @@ vi.mock('../../src/pubsub/flag-events.ts', () => ({
   startFlagEventSubscriber: vi.fn(),
 }))
 
+vi.mock('../../src/billing/enforcement.ts', () => ({
+  assertFlagCreationAllowed: vi.fn(),
+}))
+
 import * as flagsDb from '../../src/db/flags.ts'
 import * as environmentsDb from '../../src/db/environments.ts'
 import { getProjectWebhookConfig } from '../../src/db/projects.ts'
 import { publishFlagEvent } from '../../src/pubsub/flag-events.ts'
+import { assertFlagCreationAllowed } from '../../src/billing/enforcement.ts'
 import flagsRoutes from '../../src/routes/flags.ts'
 import {
   buildTestApp,
@@ -151,6 +156,10 @@ describe('Flags routes', () => {
 
   beforeEach(async () => {
     vi.clearAllMocks()
+    vi.mocked(assertFlagCreationAllowed).mockResolvedValue({
+      ok: true,
+      plan: 'free',
+    })
     vi.mocked(environmentsDb.getOrCreateEnvironments).mockResolvedValue(
       [mockEnv] as any
     )
@@ -328,6 +337,23 @@ describe('Flags routes', () => {
         [TEST_ENV_ID],
         expect.anything()
       )
+    })
+
+    it('returns 403 when the project reached the flags limit', async () => {
+      vi.mocked(assertFlagCreationAllowed).mockResolvedValue({
+        ok: false,
+        message: 'Your Free plan allows up to 50 flags per project.',
+      })
+
+      const response = await app.inject({
+        method: 'POST',
+        url: FLAGS_BASE,
+        payload: { name: 'Test Flag', key: 'test-flag', type: 'boolean' },
+      })
+
+      expect(response.statusCode).toBe(403)
+      expect(JSON.parse(response.body).message).toContain('allows up to 50 flags')
+      expect(vi.mocked(flagsDb.createFlag)).not.toHaveBeenCalled()
     })
 
     it('publishes a flag-created event after creating a flag', async () => {

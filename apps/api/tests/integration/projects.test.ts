@@ -56,6 +56,10 @@ vi.mock('../../src/db/history.ts', () => ({
   insertAuditLog: vi.fn().mockResolvedValue(undefined),
 }))
 
+vi.mock('../../src/billing/enforcement.ts', () => ({
+  assertProjectCreationAllowed: vi.fn(),
+}))
+
 vi.mock('@canarygate/database/client', () => ({
   db: {
     query: {
@@ -76,6 +80,7 @@ vi.mock('@canarygate/logger', () => ({
 
 import * as projectsDb from '../../src/db/projects.ts'
 import * as environmentsDb from '../../src/db/environments.ts'
+import { assertProjectCreationAllowed } from '../../src/billing/enforcement.ts'
 import projectsRoutes from '../../src/routes/projects.ts'
 import { buildTestApp, TEST_ORG_ID, TEST_PROJECT_ID } from '../helpers/build-app.ts'
 
@@ -97,6 +102,10 @@ describe('Projects routes', () => {
 
   beforeEach(async () => {
     vi.clearAllMocks()
+    vi.mocked(assertProjectCreationAllowed).mockResolvedValue({
+      ok: true,
+      plan: 'free',
+    })
     app = await buildTestApp(async (fastify) => {
       await fastify.register(projectsRoutes)
     })
@@ -129,6 +138,23 @@ describe('Projects routes', () => {
         TEST_PROJECT_ID,
         expect.anything()
       )
+    })
+
+    it('returns 403 when the org reached the projects limit', async () => {
+      vi.mocked(assertProjectCreationAllowed).mockResolvedValue({
+        ok: false,
+        message: 'Your Free plan allows up to 1 project per org.',
+      })
+
+      const response = await app.inject({
+        method: 'POST',
+        url: PROJECTS_BASE,
+        payload: { name: 'Test Project', slug: 'test-project' },
+      })
+
+      expect(response.statusCode).toBe(403)
+      expect(JSON.parse(response.body).message).toContain('allows up to 1 project')
+      expect(vi.mocked(projectsDb.createProject)).not.toHaveBeenCalled()
     })
 
     it('returns 400 when required fields are missing', async () => {

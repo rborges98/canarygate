@@ -11,6 +11,7 @@ import {
 import * as flagsDb from '../db/flags.ts'
 import * as historyDb from '../db/history.ts'
 import * as environmentsDb from '../db/environments.ts'
+import { assertFlagCreationAllowed } from '../billing/enforcement.ts'
 import { getProjectWebhookConfig } from '../db/projects.ts'
 import { publishFlagEvent } from '../pubsub/flag-events.ts'
 import {
@@ -311,6 +312,15 @@ export default async function flagsRoutes(app: FastifyInstance) {
       }
 
       try {
+        const allowed = await assertFlagCreationAllowed(
+          request.params.orgId,
+          projectId,
+          request.log
+        )
+        if (!allowed.ok) {
+          return reply.status(403).send({ code: 'plan_limit', message: allowed.message })
+        }
+
         let environmentIds: string[] = []
         if (envSlugs) {
           const uniqueEnvSlugs = [...new Set(envSlugs)]
