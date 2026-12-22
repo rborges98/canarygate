@@ -3,6 +3,7 @@
 import { useSearchParams } from 'next/navigation'
 import { useRouter, usePathname } from '@/i18n/navigation'
 import { useRef, useState, useEffect } from 'react'
+import { useTranslations } from 'next-intl'
 import { cn } from '@/shared/utils'
 import { ENVIRONMENTS } from '@/shared/environments'
 
@@ -15,6 +16,12 @@ const COLORS: Record<string, { dot: string; line: string }> = {
 type Props = { currentSlug: string }
 
 export function EnvironmentSelector({ currentSlug }: Props) {
+  const t = useTranslations('flags')
+  const envLabels = {
+    development: t('environments.development'),
+    staging: t('environments.staging'),
+    production: t('environments.production')
+  } as const
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
@@ -63,7 +70,7 @@ export function EnvironmentSelector({ currentSlug }: Props) {
           <span
             className={cn('h-1.5 w-1.5 rounded-full', COLORS[env.slug].dot)}
           />
-          {env.name}
+          {envLabels[env.slug]}
         </button>
       ))}
 

@@ -1,7 +1,7 @@
 'use client'
 
 import { useRouter } from '@/i18n/navigation'
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { useForm, FormProvider } from 'react-hook-form'
 import { DangerZone } from '@/components/patterns/danger-zone'
@@ -29,6 +29,31 @@ function toIsoScheduleDate(scheduleDate: string) {
   return date.toISOString()
 }
 
+function buildDefaultValues(
+  initialData?: FlagFormProps['initialData']
+): FlagFormData {
+  return {
+    name: initialData?.name ?? '',
+    key: initialData?.key ?? '',
+    description: initialData?.description ?? '',
+    type: initialData?.type ?? 'boolean',
+    defaultEnabled: initialData?.defaultEnabled ?? false,
+    rolloutPercent: initialData?.rolloutPercent ?? 25,
+    replicateToAll: true,
+    environmentSlugs: ENVIRONMENTS.map((e) => e.slug),
+    scheduleEnabled: initialData?.scheduleEnabled ?? false,
+    scheduleDate: initialData?.scheduleDate ?? '',
+    scheduleAction: initialData?.scheduleAction ?? 'enable',
+    autoRolloutEnabled: initialData?.autoRolloutEnabled ?? false,
+    increaseBy: initialData?.increaseBy ?? 10,
+    everyValue: initialData?.everyValue ?? 1,
+    everyUnit: initialData?.everyUnit ?? 'hours',
+    untilMax: initialData?.untilMax ?? 100,
+    autoRolloutNextAt: initialData?.autoRolloutNextAt ?? '',
+    scheduleRolloutPercent: initialData?.scheduleRolloutPercent ?? 25
+  }
+}
+
 export function FlagForm({
   mode,
   orgId,
@@ -44,30 +69,21 @@ export function FlagForm({
   const plan = useOrgPlan()
   const [upgradeOpen, setUpgradeOpen] = useState(false)
 
-  const defaultEnvSlugs = ENVIRONMENTS.map((e) => e.slug)
+  const initialDataSignature = useMemo(
+    () => JSON.stringify(initialData ?? null),
+    [initialData]
+  )
 
   const methods = useForm<FlagFormData>({
-    defaultValues: {
-      name: initialData?.name ?? '',
-      key: initialData?.key ?? '',
-      description: initialData?.description ?? '',
-      type: initialData?.type ?? 'boolean',
-      defaultEnabled: initialData?.defaultEnabled ?? false,
-      rolloutPercent: initialData?.rolloutPercent ?? 25,
-      replicateToAll: true,
-      environmentSlugs: defaultEnvSlugs,
-      scheduleEnabled: initialData?.scheduleEnabled ?? false,
-      scheduleDate: initialData?.scheduleDate ?? '',
-      scheduleAction: initialData?.scheduleAction ?? 'enable',
-      autoRolloutEnabled: initialData?.autoRolloutEnabled ?? false,
-      increaseBy: initialData?.increaseBy ?? 10,
-      everyValue: initialData?.everyValue ?? 1,
-      everyUnit: initialData?.everyUnit ?? 'hours',
-      untilMax: initialData?.untilMax ?? 100,
-      autoRolloutNextAt: initialData?.autoRolloutNextAt ?? '',
-      scheduleRolloutPercent: initialData?.scheduleRolloutPercent ?? 25
-    }
+    defaultValues: buildDefaultValues(initialData)
   })
+
+  useEffect(() => {
+    if (!initialData || methods.getState().isDirty) {
+      return
+    }
+    methods.reset(buildDefaultValues(initialData))
+  }, [initialDataSignature, methods])
 
   const flagsHref = environmentSlug
     ? `/orgs/${orgSlug}/projects/${projectSlug}/flags?env=${environmentSlug}`

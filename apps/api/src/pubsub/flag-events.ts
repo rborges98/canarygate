@@ -80,6 +80,10 @@ function attachListeners(log: AppLogger) {
     )
   })
 
+  publisher.on('ready', () => {
+    publisherReadyConfirmed = false
+  })
+
   subscriber.on('ready', () => {
     subscriberStarted = true
   })

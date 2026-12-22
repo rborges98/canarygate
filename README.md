@@ -76,7 +76,7 @@ Referência canônica. **(req)** = obrigatória em produção; as demais são op
 | `BETTER_AUTH_SECRET` **(req)** | ambos  | Secret do better-auth (mínimo 32 chars)               |
 | `RESEND_API_KEY` **(req)**  | web       | API key do Resend; fallback dev: `onboarding@resend.dev` |
 | `RESEND_SENDER` **(req em produção)** | web | Remetente dos e-mails (OTP e convites) |
-| `EARLY_ACCESS_ACTIVE`       | web, api  | `false`; quando `true`, novos usuários/orgs entram com limites do Starter |
+| `EARLY_ACCESS_ACTIVE`       | web       | `false`; quando `true`, novos usuários/orgs entram com limites do Starter |
 
 ### QStash (jobs agendados)
 

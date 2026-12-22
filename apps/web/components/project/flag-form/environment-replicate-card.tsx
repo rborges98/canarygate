@@ -29,6 +29,11 @@ const DEFAULT_ENV_COLORS = {
 
 export function EnvironmentReplicateCard() {
   const t = useTranslations('flags')
+  const envLabels = {
+    development: t('environments.development'),
+    staging: t('environments.staging'),
+    production: t('environments.production')
+  } as const
   const { control, setValue } = useFormContext<FlagFormData>()
   const [replicateToAll, environmentSlugs] = useWatch({
     control,
@@ -83,7 +88,7 @@ export function EnvironmentReplicateCard() {
                 className="border-cg-bg-100 flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-mono text-[11px] text-white opacity-60"
               >
                 <div className={cn('h-1.5 w-1.5 rounded-full', colors.dot)} />
-                {env.slug}
+                {envLabels[env.slug]}
                 <Check size={13} className={cn('ml-0.5', colors.check)} />
               </div>
             )
@@ -113,7 +118,7 @@ export function EnvironmentReplicateCard() {
                     !selected && 'opacity-30'
                   )}
                 />
-                {env.slug}
+                {envLabels[env.slug]}
                 {selected && (
                   <Check size={13} className={cn('ml-0.5', colors.check)} />
                 )}

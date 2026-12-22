@@ -160,6 +160,7 @@ export async function webhookRoutes(app: FastifyInstance) {
         })
         .where(
           and(
+            eq(flagEnvironments.flagId, jobData.flagId),
             eq(flagEnvironments.environmentId, jobData.environmentId),
             eq(flagEnvironments.scheduleEnabled, true),
             eq(flagEnvironments.scheduleDate, dueAt)

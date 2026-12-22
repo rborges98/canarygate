@@ -231,9 +231,6 @@ export function FlagsList({
                     <span className="truncate text-[12px] font-semibold text-white sm:text-[13px]">
                       {flag.name}
                     </span>
-                    <span className="text-cg-neutral-500 truncate font-mono text-[10px] sm:text-[11px]">
-                      {flag.key}
-                    </span>
                   </div>
                   <div className="text-cg-neutral-300 mt-0.5 truncate text-[10px] sm:text-[11px]">
                     {flag.description}
