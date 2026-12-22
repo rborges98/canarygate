@@ -17,7 +17,7 @@ flag := client.GetFlag("new-checkout", &canarygate.FlagEvaluationContext{
 // *FlagData or nil
 ```
 
-The `UserID` in the context is used to evaluate rollout flags consistently: the same user always gets the same result. When the context or `UserID` is empty, a per-instance anonymous ID is used.
+The `UserID` in the context is used to evaluate rollout flags consistently: the same user always gets the same result. Always pass a stable identifier (any unique value per user — user ID, email, session ID, etc.). When the context or `UserID` is empty, a per-instance anonymous ID is used, so on the server all requests share the same bucket or change when the process restarts.
 
 ### Safe check
 

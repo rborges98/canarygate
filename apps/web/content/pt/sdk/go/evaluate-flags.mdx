@@ -17,7 +17,7 @@ flag := client.GetFlag("new-checkout", &canarygate.FlagEvaluationContext{
 // *FlagData or nil
 ```
 
-O `UserID` no contexto é usado para avaliar flags de rollout de forma consistente: o mesmo usuário sempre recebe o mesmo resultado. Quando o contexto ou o `UserID` estiver vazio, é usado um ID anônimo por instância.
+O `UserID` no contexto é usado para avaliar flags de rollout de forma consistente: o mesmo usuário sempre recebe o mesmo resultado. Sempre passe um identificador estável (qualquer valor único por usuário — ID do usuário, email, ID de sessão, etc.). Quando o contexto ou o `UserID` estiver vazio, é usado um ID anônimo por instância, então no servidor todas as requisições compartilham o mesmo bucket ou ele muda quando o processo reinicia.
 
 ### Verificação segura
 

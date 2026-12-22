@@ -16,7 +16,7 @@ aliases: ['percentage rollout', 'gradual rollout']
 
 Quando uma flag é do tipo `rollout`, o CanaryGate determina se um usuário específico deve ver a funcionalidade com base em:
 
-1. O **userId** do usuário (informado nas opções do SDK ou implícito)
+1. O **userId** do usuário (informado no contexto de avaliação da flag ou implícito)
 2. A **chave da flag** (`key`)
 3. O **percentual** configurado no dashboard
 
@@ -25,22 +25,65 @@ O cálculo usa um hash determinístico: o mesmo usuário com o mesmo userId semp
 ## Configurando no SDK
 
 ```ts
-const canary = new CanaryGate('cg_pub_your_public_key', {
-  userId: currentUser.id // or a stable anonymous string
-})
+const canary = new CanaryGate('cg_pub_your_public_key')
 await canary.init()
 
-const flag = canary.getFlag('new-dashboard')
+const flag = canary.getFlag('new-dashboard', {
+  userId: currentUser.id // qualquer ID estável e único por usuário
+})
 if (flag?.enabled) {
   // this user is in the rollout
 }
 ```
 
-<Callout type="info">
-  Se você não passar um `userId`, o SDK usa um ID anônimo estável, gerado e
-  persistido no `localStorage` (navegador) ou em memória (Node.js). Usuários
-  anônimos também são tratados de forma determinística.
+<Callout type="warning">
+  É obrigatório passar um identificador estável do usuário ao avaliar flags de
+  rollout. Pode ser qualquer valor que identifique o usuário de forma única e
+  consistente — ID do usuário, email, ID de sessão, ID do dispositivo, etc. Sem
+  o `userId`, o SDK usa um ID anônimo (persistido no `localStorage` no navegador
+  ou em memória no Node.js): no servidor todas as requisições caem no mesmo
+  bucket, ou o bucket muda quando o processo reinicia.
 </Callout>
+
+## Testando a distribuição
+
+O split por percentual acontece dentro do SDK: a flag fica ativa quando `hashString("${key}:${userId}") % 100 < rolloutPercent`. Para verificar se um rollout de 50% realmente atinge ~50% dos usuários, avalie a flag para muitos IDs **distintos**:
+
+```ts
+let enabled = 0
+const N = 10_000
+
+for (let i = 0; i < N; i++) {
+  const flag = canary.getFlag('new-dashboard', { userId: crypto.randomUUID() })
+  if (flag?.enabled) enabled++
+}
+
+const ratio = enabled / N
+console.log(ratio) // ~0.50
+```
+
+### Margem de erro
+
+A amostragem é binomial, então o resultado varia aproximadamente `1.96 * sqrt(p * (1 - p) / N)` (confiança de 95%). Para `p = 0.5`:
+
+| Amostras (`N`) | Faixa esperada (95%) |
+| -------------- | --------------------- |
+| 100            | 50% ± 9,8%            |
+| 1.000          | 50% ± 3,1%            |
+| 10.000         | 50% ± 1,0%            |
+| 100.000        | 50% ± 0,3%            |
+
+Use pelo menos 10.000 IDs distintos para uma verificação com significado estatístico. Repetir o mesmo `userId` não aumenta o poder da amostra — o resultado é determinístico e sempre igual.
+
+### Influência do tipo de ID
+
+O hash é calculado sobre a string exata, então o resultado depende um pouco do formato do ID:
+
+- **IDs aleatórios** (UUID, cuid, hashes aleatórios, emails reais): distribuem de forma uniforme, ~50% dentro da margem de erro acima.
+- **IDs numéricos sequenciais** (`user-0`, `user-1`, …): intervalos curtos podem desviar bastante em amostras pequenas (ex.: 10 mil IDs sequenciais mediram ~44% com corte em 50%, enquanto 50 mil+ convergiram para ~50%). Se seus IDs são sequenciais, teste com um `N` maior ou gere IDs no formato UUID.
+- **IDs com prefixo fixo** (`user-0001`): o comportamento é o mesmo dos sequenciais — prefira amostras maiores.
+
+Confirme também a stickiness: o mesmo `userId` deve retornar o mesmo resultado em chamadas repetidas, e aumentar o percentual só deve adicionar usuários (quem entrou em 25% continua dentro em 50%).
 
 ## Aumentando o percentual
 

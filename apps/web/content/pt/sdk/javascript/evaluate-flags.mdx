@@ -6,7 +6,7 @@ keywords:
 aliases: ['getFlag', 'getFlags', 'read flags']
 ---
 
-## `getFlag(key)`
+## `getFlag(key, context?)`
 
 Retorna os dados de uma flag específica, ou `undefined` se a flag não existir.
 
@@ -14,6 +14,24 @@ Retorna os dados de uma flag específica, ou `undefined` se a flag não existir.
 const flag = canary.getFlag('new-checkout')
 // FlagData | undefined
 ```
+
+### Passando um ID de usuário para flags de rollout
+
+Flags de rollout são avaliadas por usuário. Sempre passe um identificador
+estável no contexto de avaliação — qualquer valor que identifique o usuário de
+forma única e consistente (ID do usuário, email, ID de sessão, ID do
+dispositivo, etc.):
+
+```ts
+const flag = canary.getFlag('new-dashboard', { userId: currentUser.id })
+// FlagData | undefined
+```
+
+<Callout type="warning">
+  Sem `userId`, o SDK usa um ID anônimo (persistido no `localStorage` no
+  navegador ou em memória no Node.js). No servidor, todas as requisições passam a
+  compartilhar o mesmo bucket, ou o bucket muda quando o processo reinicia.
+</Callout>
 
 ### Verificação segura com coalescência nula (nullish coalescing)
 
@@ -54,7 +72,9 @@ if (maintenance?.enabled) {
 ### Flag de rollout
 
 ```ts
-const newDashboard = canary.getFlag('new-dashboard')
+const newDashboard = canary.getFlag('new-dashboard', {
+  userId: currentUser.id
+})
 
 // flag.enabled is true or false based on userId and percentage
 if (newDashboard?.enabled) {
