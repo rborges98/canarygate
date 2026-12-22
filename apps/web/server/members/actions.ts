@@ -5,19 +5,12 @@ import { Resend } from 'resend'
 import { revalidatePath } from 'next/cache'
 import { logServerError } from '@canarygate/logger'
 import { apiFetch } from '../api-fetch'
+import { RESEND_SENDER } from '@/shared/email-sender'
 
 const API_BASE = process.env.API_URL ?? 'http://localhost:3001'
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'
-const IS_PRODUCTION = process.env.NODE_ENV === 'production'
-const IS_BUILD_TIME = !process.env.NEXT_RUNTIME
 
 const resend = new Resend(process.env.RESEND_API_KEY)
-const RESEND_SENDER =
-  process.env.RESEND_SENDER ?? 'CanaryGate <onboarding@resend.dev>'
-
-if (IS_PRODUCTION && !IS_BUILD_TIME && !process.env.RESEND_SENDER) {
-  throw new Error('[web members] RESEND_SENDER must be set in production')
-}
 
 function invalidateMemberPages() {
   revalidatePath('/orgs')

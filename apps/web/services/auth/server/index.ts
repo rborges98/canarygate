@@ -12,6 +12,7 @@ import {
 import { Resend } from 'resend'
 import { createLogger } from '@canarygate/logger'
 import { EARLY_ACCESS_ACTIVE } from '@/shared/early-access'
+import { RESEND_SENDER } from '@/shared/email-sender'
 
 import 'server-only'
 
@@ -70,12 +71,6 @@ if (
 const RESEND_API_KEY = getRequiredEnv('RESEND_API_KEY')
 
 const resend = new Resend(RESEND_API_KEY)
-const RESEND_SENDER =
-  process.env.RESEND_SENDER ?? 'CanaryGate <onboarding@resend.dev>'
-
-if (IS_PRODUCTION && !IS_BUILD_TIME && !process.env.RESEND_SENDER) {
-  throw new Error('[web auth] RESEND_SENDER must be set in production')
-}
 
 const log = createLogger({ service: 'canarygate-web-auth' })
 
