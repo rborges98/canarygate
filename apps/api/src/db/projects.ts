@@ -9,8 +9,32 @@ function generateApiKey() {
   return `cg_live_${crypto.randomUUID().replace(/-/g, '')}`
 }
 
+function generatePublicKey() {
+  return `cg_pub_${crypto.randomUUID().replace(/-/g, '')}`
+}
+
 export function hashApiKey(apiKey: string) {
   return createHash('sha256').update(apiKey).digest('hex')
+}
+
+const projectSafeColumns = {
+  id: true,
+  orgId: true,
+  name: true,
+  slug: true,
+  active: true,
+  createdAt: true,
+  updatedAt: true
+} as const
+
+const projectSafeReturning = {
+  id: projects.id,
+  orgId: projects.orgId,
+  name: projects.name,
+  slug: projects.slug,
+  active: projects.active,
+  createdAt: projects.createdAt,
+  updatedAt: projects.updatedAt
 }
 
 export async function findProjectByApiKey(
@@ -30,6 +54,37 @@ export async function findProjectByApiKey(
     )
     throw error
   }
+}
+
+export async function findProjectByPublicKey(
+  publicKey: string,
+  log?: FastifyBaseLogger
+) {
+  try {
+    return (
+      (await db.query.projects.findFirst({
+        where: eq(projects.publicKey, publicKey)
+      })) ?? null
+    )
+  } catch (error) {
+    log?.error(
+      { err: error, scope: 'db.projects.findProjectByPublicKey' },
+      'Failed in db.projects.findProjectByPublicKey'
+    )
+    throw error
+  }
+}
+
+export async function findProjectBySdkKey(
+  sdkKey: string,
+  log?: FastifyBaseLogger
+) {
+  const byPublicKey = await findProjectByPublicKey(sdkKey, log)
+  if (byPublicKey) {
+    return byPublicKey
+  }
+
+  return findProjectByApiKey(sdkKey, log)
 }
 
 export async function listProjectsByOrg(
@@ -80,7 +135,12 @@ export async function listProjectsByOrg(
     }
 
     const [projs, totalResult] = await Promise.all([
-      db.query.projects.findMany({ where, limit: pageSize, offset }),
+      db.query.projects.findMany({
+        where,
+        columns: projectSafeColumns,
+        limit: pageSize,
+        offset
+      }),
       db.select({ total: count() }).from(projects).where(where)
     ])
 
@@ -128,7 +188,8 @@ export async function getProjectBySlug(
   try {
     return (
       (await db.query.projects.findFirst({
-        where: and(eq(projects.orgId, orgId), eq(projects.slug, slug))
+        where: and(eq(projects.orgId, orgId), eq(projects.slug, slug)),
+        columns: projectSafeColumns
       })) ?? null
     )
   } catch (error) {
@@ -194,7 +255,8 @@ export async function getProjectById(
 ) {
   try {
     const project = await db.query.projects.findFirst({
-      where: and(eq(projects.id, projectId), eq(projects.orgId, orgId))
+      where: and(eq(projects.id, projectId), eq(projects.orgId, orgId)),
+      columns: projectSafeColumns
     })
 
     if (!project) {
@@ -222,6 +284,7 @@ export async function createProject(
 ) {
   try {
     const rawApiKey = generateApiKey()
+    const publicKey = generatePublicKey()
     const [project] = await db
       .insert(projects)
       .values({
@@ -230,10 +293,11 @@ export async function createProject(
         name: data.name,
         slug: data.slug,
         apiKey: hashApiKey(rawApiKey),
+        publicKey,
         active: true
       })
-      .returning()
-    return { ...project, apiKey: rawApiKey, flagCount: 0 }
+      .returning(projectSafeReturning)
+    return { ...project, apiKey: rawApiKey, publicKey, flagCount: 0 }
   } catch (error) {
     log?.error(
       {
@@ -259,7 +323,7 @@ export async function updateProject(
       .update(projects)
       .set({ name: data.name, slug: data.slug, updatedAt: new Date() })
       .where(and(eq(projects.id, projectId), eq(projects.orgId, orgId)))
-      .returning()
+      .returning(projectSafeReturning)
     return updated ?? null
   } catch (error) {
     log?.error(
@@ -303,7 +367,8 @@ export async function toggleProject(
 ) {
   try {
     const project = await db.query.projects.findFirst({
-      where: and(eq(projects.id, projectId), eq(projects.orgId, orgId))
+      where: and(eq(projects.id, projectId), eq(projects.orgId, orgId)),
+      columns: projectSafeColumns
     })
 
     if (!project) {
@@ -314,7 +379,7 @@ export async function toggleProject(
       .update(projects)
       .set({ active: !project.active, updatedAt: new Date() })
       .where(eq(projects.id, projectId))
-      .returning()
+      .returning(projectSafeReturning)
     return updated ?? null
   } catch (error) {
     log?.error(
@@ -340,6 +405,75 @@ export async function getApiKey(
     log?.error(
       { err: error, scope: 'db.projects.getApiKey', orgId, projectId },
       'Failed in db.projects.getApiKey'
+    )
+    throw error
+  }
+}
+
+export async function getOrCreatePublicKey(
+  orgId: string,
+  projectId: string,
+  log?: FastifyBaseLogger
+): Promise<string | null> {
+  try {
+    const project = await db.query.projects.findFirst({
+      where: and(eq(projects.id, projectId), eq(projects.orgId, orgId)),
+      columns: { id: true, publicKey: true }
+    })
+
+    if (!project) {
+      return null
+    }
+
+    if (project.publicKey) {
+      return project.publicKey
+    }
+
+    const publicKey = generatePublicKey()
+    const [updated] = await db
+      .update(projects)
+      .set({ publicKey, updatedAt: new Date() })
+      .where(and(eq(projects.id, projectId), eq(projects.orgId, orgId)))
+      .returning({ publicKey: projects.publicKey })
+
+    return updated?.publicKey ?? null
+  } catch (error) {
+    log?.error(
+      {
+        err: error,
+        scope: 'db.projects.getOrCreatePublicKey',
+        orgId,
+        projectId
+      },
+      'Failed in db.projects.getOrCreatePublicKey'
+    )
+    throw error
+  }
+}
+
+export async function regeneratePublicKey(
+  orgId: string,
+  projectId: string,
+  log?: FastifyBaseLogger
+): Promise<{ publicKey: string } | null> {
+  try {
+    const publicKey = generatePublicKey()
+    const [updated] = await db
+      .update(projects)
+      .set({ publicKey, updatedAt: new Date() })
+      .where(and(eq(projects.id, projectId), eq(projects.orgId, orgId)))
+      .returning({ publicKey: projects.publicKey })
+
+    return updated?.publicKey ? { publicKey: updated.publicKey } : null
+  } catch (error) {
+    log?.error(
+      {
+        err: error,
+        scope: 'db.projects.regeneratePublicKey',
+        orgId,
+        projectId
+      },
+      'Failed in db.projects.regeneratePublicKey'
     )
     throw error
   }

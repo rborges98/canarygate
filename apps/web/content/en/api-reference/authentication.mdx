@@ -1,0 +1,84 @@
+---
+title: Authentication
+description: How to authenticate with the CanaryGate APIs.
+keywords: ['authentication', 'auth', 'api auth', 'bearer token', 'api key']
+aliases: ['auth', 'api auth', 'authentication']
+searchBoost: 7
+---
+
+## API Keys
+
+Each project has **two keys**, created at:
+
+**Dashboard → Project → Settings → Keys**
+
+| Key     | Prefix    | Where to use                                                     |
+| ------- | --------- | ---------------------------------------------------------------- |
+| Public  | `cg_pub_` | Browser and public clients. Read-only.                           |
+| Secret  | `cg_live_` | Servers, server-side SDKs, and integrations. Never in browsers.  |
+
+### Format
+
+```
+cg_pub_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+cg_live_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+```
+
+## Sending the API Key
+
+The SDK public endpoints are authenticated with the `X-Api-Key` header:
+
+```http
+GET /sdk/flags
+X-Api-Key: cg_pub_your_key_here
+```
+
+Optionally, select the environment with the `X-Environment: <slug>` header or the `?environment=<slug>` query. Without it, the project's default environment is used.
+
+### Example with fetch
+
+```ts
+const baseUrl =
+  process.env.CANARYGATE_BASE_URL ?? 'https://api.canarygate.dev'
+
+const response = await fetch(`${baseUrl}/sdk/flags`, {
+  headers: {
+    'X-Api-Key': process.env.CANARYGATE_KEY!
+  }
+})
+```
+
+### Example with curl
+
+```bash
+curl https://api.canarygate.dev/sdk/flags \
+  -H "X-Api-Key: cg_live_your_key_here"
+```
+
+## Authentication errors
+
+Errors return a JSON body with a `message` field:
+
+```json
+{
+  "message": "Missing API key"
+}
+```
+
+| Status | Description                                                        |
+| ------ | ------------------------------------------------------------------ |
+| `401`  | `X-Api-Key` header missing or invalid                              |
+| `403`  | Project deactivated, or SSE stream requested from a browser        |
+| `404`  | Project or environment not found                                   |
+
+## Security
+
+<Callout type="warning">
+  Use the **public** key (`cg_pub_`) in the browser. The **secret** key
+  (`cg_live_`) is server-only and must never be exposed in browser code, public
+  repositories, or `NEXT_PUBLIC_` variables.
+</Callout>
+
+The public key grants read-only access to the SDK endpoints (`/sdk/flags` and `/sdk/stream`). If it is exposed, rotate it under **Settings → Keys**.
+
+The admin API used by the dashboard is session-authenticated (`/orgs/:orgId/projects/:projectId/flags`) and is not exposed as a public API key.

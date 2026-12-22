@@ -1,0 +1,68 @@
+---
+title: SSE e Tempo Real
+description: Como o CanaryGate entrega atualizações de flags em tempo real via Server-Sent Events.
+keywords: ['sse', 'server-sent events', 'realtime', 'real-time', 'live updates']
+aliases: ['server-sent events', 'realtime', 'real-time']
+---
+
+## Como funciona
+
+Quando você chama `canary.init()`, o SDK abre uma conexão **SSE (Server-Sent Events)** com a API do CanaryGate. Essa conexão permanece aberta e recebe eventos automaticamente quando as flags mudam.
+
+```
+SDK → init() → HTTP fetch (initial flag load)
+             ↓
+          SSE stream (persistent connection)
+             ↓
+     dashboard change → SSE event → SDK updates local cache
+```
+
+## Do dashboard ao cliente: latência
+
+Quando você altera uma flag no dashboard:
+
+1. A alteração é salva no banco de dados
+2. Um evento é publicado no Redis Pub/Sub
+3. O servidor SSE recebe o evento e o transmite para todos os clientes conectados
+4. O SDK do cliente recebe o evento e atualiza o cache local
+
+Latência típica: **< 500ms** da alteração no dashboard até o cliente recebê-la.
+
+## Reconexão automática
+
+O `EventSource` nativo se reconecta automaticamente em caso de queda de rede. O SDK também detecta quando a conexão expira e se reconecta — você não precisa gerenciar isso manualmente.
+
+## Verificando se os dados estão atualizados
+
+```ts
+// Check if data might be stale
+if (canary.isStale()) {
+  // The SSE connection has been interrupted for longer than X time
+  // You may want to reload or show a warning to the user
+}
+
+// Last successful sync
+const lastSync = canary.getLastSyncAt()
+console.log('Data synchronized at:', lastSync)
+```
+
+## Comportamento offline
+
+Se a conexão SSE cair:
+
+- As flags retornam os **últimos valores conhecidos** (cache local)
+- `isStale()` retorna `true` após o timeout configurado
+- A reconexão é automática quando a rede volta
+
+## Desconectando
+
+```ts
+// Important: disconnect when you no longer need the SDK
+// (e.g., component unmount, server shutdown)
+canary.disconnect()
+```
+
+<Callout type="info">
+  Em ambientes de teste ou scripts de execução única, chame `disconnect()` logo
+  após `init()` para evitar que o processo fique aberto aguardando eventos SSE.
+</Callout>

@@ -1,6 +1,7 @@
 'use client'
 
 import { motion } from 'motion/react'
+import { useTranslations } from 'next-intl'
 import { cn } from '@/shared/utils'
 import { TiltCard } from '@/components/ui/tilt-card'
 import type { PricingPlan } from './pricing-plans'
@@ -26,6 +27,7 @@ export function PricingCard({
   contentClassName,
   priceSlot
 }: PricingCardProps) {
+  const t = useTranslations('home')
   const isStarter = plan.variant === 'starter'
   const isEnterprise = plan.variant === 'enterprise'
 
@@ -46,7 +48,7 @@ export function PricingCard({
       {isEnterprise && (
         <span className="border-cg-yellow-300/30 bg-cg-yellow-300/10 text-cg-yellow-200 flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[9px] font-semibold tracking-[0.18em] uppercase">
           <span className="bg-cg-yellow-300 h-1 w-1 rounded-full" />
-          Coming soon
+          {t('pricing.comingSoon')}
         </span>
       )}
     </div>

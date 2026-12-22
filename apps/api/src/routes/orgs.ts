@@ -10,6 +10,7 @@ import {
 import * as historyDb from '../db/history.ts'
 import * as orgsDb from '../db/orgs.ts'
 import { assertOrgCreationAllowed } from '../billing/enforcement.ts'
+import { withBillingLock } from '../billing/lock.ts'
 import {
   nameSchema,
   orgParamsSchema,
@@ -61,38 +62,52 @@ export default async function orgsRoutes(app: FastifyInstance) {
     },
     handler: async (request, reply) => {
       try {
-        const allowed = await assertOrgCreationAllowed(
-          request.userId,
+        const result = await withBillingLock(
+          `org-create:${request.userId}`,
+          async () => {
+            const allowed = await assertOrgCreationAllowed(
+              request.userId,
+              request.log
+            )
+            if (!allowed.ok) {
+              return { ok: false as const, allowed }
+            }
+
+            const [creator] = await db
+              .select({ earlyAccess: users.earlyAccess })
+              .from(users)
+              .where(eq(users.id, request.userId))
+              .limit(1)
+
+            const org = await orgsDb.createOrg(
+              request.body,
+              request.userId,
+              allowed.plan,
+              Boolean(creator?.earlyAccess),
+              request.log
+            )
+            return { ok: true as const, org }
+          },
           request.log
         )
-        if (!allowed.ok) {
-          return reply.status(403).send({ code: 'plan_limit', message: allowed.message })
+
+        if (!result.ok) {
+          return reply
+            .status(403)
+            .send({ code: 'plan_limit', message: result.allowed.message })
         }
 
-        const [creator] = await db
-          .select({ earlyAccess: users.earlyAccess })
-          .from(users)
-          .where(eq(users.id, request.userId))
-          .limit(1)
-
-        const org = await orgsDb.createOrg(
-          request.body,
-          request.userId,
-          allowed.plan,
-          Boolean(creator?.earlyAccess),
-          request.log
-        )
         request.log.info(
           {
             scope: 'route.orgs.create',
-            orgId: org.id,
-            slug: org.slug,
+            orgId: result.org.id,
+            slug: result.org.slug,
             userId: request.userId
           },
           'Org created'
         )
         reply.status(201)
-        return org
+        return result.org
       } catch (error) {
         const dbError = error as { code?: string }
         if (dbError.code === '23505') {

@@ -52,13 +52,13 @@ describe('auth route rate limiting', () => {
 
     for (let i = 0; i < 5; i++) {
       const res = await route.POST(
-        otpRequest('/api/auth/sign-in/email-otp', '203.0.113.10')
+        otpRequest('/api/auth/email-otp/send-verification-otp', '203.0.113.10')
       )
       expect(res.status).toBe(200)
     }
 
     const blocked = await route.POST(
-      otpRequest('/api/auth/sign-in/email-otp', '203.0.113.10')
+      otpRequest('/api/auth/email-otp/send-verification-otp', '203.0.113.10')
     )
 
     expect(blocked.status).toBe(429)
@@ -72,13 +72,13 @@ describe('auth route rate limiting', () => {
 
     for (let i = 0; i < 10; i++) {
       const res = await route.POST(
-        otpRequest('/api/auth/sign-in/email-otp/verify', '203.0.113.11')
+        otpRequest('/api/auth/email-otp/verify-email', '203.0.113.11')
       )
       expect(res.status).toBe(200)
     }
 
     const blocked = await route.POST(
-      otpRequest('/api/auth/sign-in/email-otp/verify', '203.0.113.11')
+      otpRequest('/api/auth/email-otp/verify-email', '203.0.113.11')
     )
 
     expect(blocked.status).toBe(429)
@@ -91,17 +91,17 @@ describe('auth route rate limiting', () => {
 
     for (let i = 0; i < 5; i++) {
       await route.POST(
-        otpRequest('/api/auth/sign-in/email-otp', '203.0.113.12')
+        otpRequest('/api/auth/email-otp/send-verification-otp', '203.0.113.12')
       )
     }
 
     const blockedSend = await route.POST(
-      otpRequest('/api/auth/sign-in/email-otp', '203.0.113.12')
+      otpRequest('/api/auth/email-otp/send-verification-otp', '203.0.113.12')
     )
     expect(blockedSend.status).toBe(429)
 
     const verify = await route.POST(
-      otpRequest('/api/auth/sign-in/email-otp/verify', '203.0.113.12')
+      otpRequest('/api/auth/email-otp/verify-email', '203.0.113.12')
     )
     expect(verify.status).toBe(200)
   })
@@ -128,13 +128,13 @@ describe('auth route rate limiting', () => {
     expect(mocks.handler.GET).toHaveBeenCalledTimes(1)
   })
 
-  it('keys on the first entry of x-forwarded-for', async () => {
+  it('keys on the last entry of x-forwarded-for', async () => {
     const route = await importRoute()
 
     for (let i = 0; i < 5; i++) {
       const res = await route.POST(
         otpRequest(
-          '/api/auth/sign-in/email-otp',
+          '/api/auth/email-otp/send-verification-otp',
           '198.51.100.7, 203.0.113.99'
         )
       )
@@ -142,19 +142,25 @@ describe('auth route rate limiting', () => {
     }
 
     const blocked = await route.POST(
-      otpRequest('/api/auth/sign-in/email-otp', '198.51.100.7, 203.0.113.99')
+      otpRequest(
+        '/api/auth/email-otp/send-verification-otp',
+        '198.51.100.7, 203.0.113.99'
+      )
     )
     expect(blocked.status).toBe(429)
 
     const other = await route.POST(
-      otpRequest('/api/auth/sign-in/email-otp', '203.0.113.99')
+      otpRequest(
+        '/api/auth/email-otp/send-verification-otp',
+        '198.51.100.7, 203.0.113.100'
+      )
     )
     expect(other.status).toBe(200)
   })
 
   it('falls back to x-real-ip when x-forwarded-for is absent', async () => {
     const route = await importRoute()
-    const request = new Request('http://localhost/api/auth/sign-in/email-otp', {
+    const request = new Request('http://localhost/api/auth/email-otp/send-verification-otp', {
       method: 'POST',
       headers: { 'x-real-ip': '192.0.2.55' }
     })
@@ -168,7 +174,7 @@ describe('auth route rate limiting', () => {
 
   it('uses unknown as the key when no IP headers exist', async () => {
     const route = await importRoute()
-    const request = otpRequest('/api/auth/sign-in/email-otp')
+    const request = otpRequest('/api/auth/email-otp/send-verification-otp')
 
     for (let i = 0; i < 5; i++) {
       expect((await route.POST(request)).status).toBe(200)

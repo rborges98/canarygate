@@ -1,0 +1,50 @@
+---
+title: Self-hosting
+description: Run CanaryGate on your own infrastructure using Docker Compose.
+---
+
+CanaryGate is open source. You can run the full stack on your own infrastructure.
+
+## Requirements
+
+- Docker and Docker Compose
+
+The `docker-compose.yml` already provisions PostgreSQL and Redis; local or external instances are optional.
+
+## Quick start
+
+Clone the repository and start the stack:
+
+```bash
+git clone https://github.com/rborges98/canarygate.git
+cd canarygate
+docker compose up --build -d
+```
+
+This starts the `postgres`, `redis`, `migrate`, `api`, and `web` services. The `migrate` service applies the database migrations. There is no `worker` service.
+
+## Environment variables
+
+See the repository README for the full list of environment variables.
+
+To test email/OTP locally, create a `.env` file at the repository root with `RESEND_API_KEY` and `RESEND_SENDER`. In production, the sender domain must be verified in Resend.
+
+## Deployment options
+
+| Option                            | Cost   | Notes                                               |
+| --------------------------------- | ------ | --------------------------------------------------- |
+| [Render free](https://render.com) | $0     | Sleeps after 15 min — use UptimeRobot to keep awake |
+| [Fly.io free](https://fly.io)     | $0     | Always-on, 3 shared VMs included                    |
+| [Railway](https://railway.com)    | ~$5/mo | Simplest DX, no hibernation                         |
+| VPS (Oracle Cloud Always Free)    | $0     | 4 ARM cores + 24 GB RAM — most headroom             |
+
+The server-side SDK uses SSE for real-time flag updates and reconnects automatically if the connection drops; the browser SDK uses polling. Platforms with request timeouts (like Render) are still viable.
+
+## Keep-alive on Render free
+
+If you deploy the API to Render's free tier, set up a periodic ping to prevent hibernation:
+
+1. Create a free monitor on [UptimeRobot](https://uptimerobot.com) pointing to `https://your-api.onrender.com/health`
+2. Set the interval to 5 minutes
+
+The API's `/health` endpoint responds with `200 OK` and keeps the service awake.

@@ -1,8 +1,8 @@
 import type { FastifyInstance } from 'fastify'
 import { Receiver } from '@upstash/qstash'
-import { and, eq, inArray, lt } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import { db } from '@canarygate/database/client'
-import { flagEnvironments, history } from '@canarygate/database/schema'
+import { flagEnvironments } from '@canarygate/database/schema'
 import {
   calcIntervalMs,
   type AutoRolloutJobData,
@@ -11,6 +11,7 @@ import {
 import { publishFlagEvent } from '../pubsub/flag-events.ts'
 import { getProjectWebhookConfig } from '../db/projects.ts'
 import { deliverFlagWebhook } from '../services/webhook-delivery.ts'
+import { processHistoryRetention } from '../services/history-retention.ts'
 import { getRequiredEnv } from '../utils/env.ts'
 import {
   getQStashClient,
@@ -72,7 +73,8 @@ export async function webhookRoutes(app: FastifyInstance) {
     const isValid = await receiver
       .verify({
         signature,
-        body: request.body
+        body: request.body,
+        url: getQStashWebhookUrl('/webhook')
       })
       .catch(() => false)
 
@@ -417,60 +419,14 @@ export async function webhookRoutes(app: FastifyInstance) {
     }
 
     if (type === 'history-retention') {
-      const retentionDaysValue = Number(
-        process.env.HISTORY_RETENTION_DAYS ?? 90
-      )
-      const retentionDays =
-        Number.isFinite(retentionDaysValue) && retentionDaysValue > 0
-          ? retentionDaysValue
-          : 90
-      const cutoff = new Date(Date.now() - retentionDays * 86400000)
-      const batchSize = 5000
-      const maxBatches = 20
-      let deleted = 0
-
       try {
-        for (let batch = 0; batch < maxBatches; batch++) {
-          const rows = await db
-            .select({ id: history.id })
-            .from(history)
-            .where(lt(history.createdAt, cutoff))
-            .limit(batchSize)
-
-          if (rows.length === 0) {
-            break
-          }
-
-          const deletedRows = await db
-            .delete(history)
-            .where(inArray(history.id, rows.map((row) => row.id)))
-            .returning()
-
-          deleted += deletedRows.length
-
-          if (rows.length < batchSize) {
-            break
-          }
-        }
-
-        log.info(
-          {
-            scope: 'webhook.jobs.processHistoryRetentionJob',
-            deleted,
-            retentionDays,
-            cutoff: cutoff.toISOString()
-          },
-          'Processed history retention job'
-        )
-
+        const { deleted } = await processHistoryRetention(log)
         return reply.status(200).send({ success: true, deleted })
       } catch (error) {
         log.error(
           {
             err: error,
-            scope: 'webhook.jobs.processHistoryRetentionJob',
-            retentionDays,
-            cutoff: cutoff.toISOString()
+            scope: 'webhook.jobs.processHistoryRetentionJob'
           },
           'Failed to process history retention job'
         )

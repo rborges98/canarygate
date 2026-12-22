@@ -21,6 +21,17 @@ const WEB_BASE_URL = getRequiredUrl(
 )
 const BETTER_AUTH_SECRET = getRequiredEnv('BETTER_AUTH_SECRET', 'api auth')
 
+if (
+  IS_PRODUCTION &&
+  (BETTER_AUTH_SECRET.length < 32 ||
+    BETTER_AUTH_SECRET === 'local-dev-secret-change-me-32chars-min!' ||
+    /placeholder/i.test(BETTER_AUTH_SECRET))
+) {
+  throw new Error(
+    '[api auth] BETTER_AUTH_SECRET must be a unique value with at least 32 characters in production'
+  )
+}
+
 export const auth = betterAuth({
   session: {
     expiresIn: IS_PRODUCTION ? 60 * 60 * 24 * 7 : 60 * 60 * 24,

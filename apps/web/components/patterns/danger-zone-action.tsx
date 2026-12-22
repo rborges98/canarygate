@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { Modal } from '@/components/ui/modal'
 import { cn } from '@/shared/utils'
 
@@ -25,10 +26,11 @@ export function DangerZoneAction({
   confirmTitle,
   confirmDescription,
   confirmLabel,
-  cancelLabel = 'Cancel',
+  cancelLabel,
   isPending = false,
   className
 }: DangerZoneActionProps) {
+  const t = useTranslations('common')
   const [isConfirmOpen, setIsConfirmOpen] = useState(false)
   const [isConfirming, setIsConfirming] = useState(false)
 
@@ -113,7 +115,7 @@ export function DangerZoneAction({
             disabled={!onAction || isBusy}
             className="border-cg-red-200 bg-cg-red-300 text-cg-red-100 hover:bg-cg-red-200 flex-1 rounded-lg border py-2.5 text-[12px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {isBusy ? 'Working...' : (confirmLabel ?? actionLabel)}
+            {isBusy ? t('working') : (confirmLabel ?? actionLabel)}
           </button>
           <button
             type="button"
@@ -121,7 +123,7 @@ export function DangerZoneAction({
             disabled={isBusy}
             className="border-cg-bg-100 bg-cg-bg-100 text-cg-neutral-300 flex-1 rounded-lg border py-2.5 text-[12px] transition-colors hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {cancelLabel}
+            {cancelLabel ?? t('cancel')}
           </button>
         </div>
       </Modal>

@@ -1,8 +1,9 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
-import { motion, AnimatePresence, useScroll, useInView } from 'motion/react'
+import { motion, AnimatePresence, useInView } from 'motion/react'
 import { Calendar } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/shared/utils'
 
@@ -10,24 +11,33 @@ type MockupProps = {
   isInView: boolean
 }
 
+type FlagDescriptionKey =
+  | 'mock.flags.newCheckout'
+  | 'mock.flags.aiSearch'
+  | 'mock.flags.darkMode'
+
 type MockFlag = {
   key: string
-  description: string
+  descriptionKey: FlagDescriptionKey
   status: 'enabled' | 'disabled' | 'rollout'
   rollout?: number
 }
 
 const CONTROL_FLAGS: MockFlag[] = [
-  { key: 'new-checkout', description: 'New checkout flow', status: 'enabled' },
+  {
+    key: 'new-checkout',
+    descriptionKey: 'mock.flags.newCheckout',
+    status: 'enabled'
+  },
   {
     key: 'ai-search-beta',
-    description: 'AI-powered search',
+    descriptionKey: 'mock.flags.aiSearch',
     status: 'rollout',
     rollout: 25
   },
   {
     key: 'dark-mode-v2',
-    description: 'Dark mode redesign',
+    descriptionKey: 'mock.flags.darkMode',
     status: 'disabled'
   }
 ]
@@ -47,6 +57,8 @@ const STATUS_BADGE_COLOR: Record<
 }
 
 function ControlFlag({ flag }: { flag: MockFlag }) {
+  const t = useTranslations('home')
+
   return (
     <div className="border-cg-bg-100 bg-cg-white-300 grid grid-cols-[auto_1fr_auto] items-center gap-3 rounded-lg border px-4 py-3">
       <div
@@ -61,7 +73,7 @@ function ControlFlag({ flag }: { flag: MockFlag }) {
           {flag.key}
         </div>
         <div className="text-cg-neutral-300 mt-0.5 text-[11px]">
-          {flag.description}
+          {t(flag.descriptionKey)}
         </div>
       </div>
       {flag.status === 'rollout' && flag.rollout !== undefined ? (
@@ -78,13 +90,18 @@ function ControlFlag({ flag }: { flag: MockFlag }) {
           </span>
         </div>
       ) : flag.status !== 'rollout' ? (
-        <Badge color={STATUS_BADGE_COLOR[flag.status]}>{flag.status}</Badge>
+        <Badge color={STATUS_BADGE_COLOR[flag.status]}>
+          {flag.status === 'enabled'
+            ? t('mock.status.enabled')
+            : t('mock.status.disabled')}
+        </Badge>
       ) : null}
     </div>
   )
 }
 
 function FlagControlMockup({ isInView }: MockupProps) {
+  const t = useTranslations('home')
   const [flags, setFlags] = useState<MockFlag[]>(CONTROL_FLAGS)
 
   useEffect(() => {
@@ -118,14 +135,16 @@ function FlagControlMockup({ isInView }: MockupProps) {
           <div className="h-3 w-3 rounded-full bg-green-500/60" />
         </div>
         <span className="text-cg-neutral-300 font-mono text-xs">
-          Feature flags — Production
+          {t('mock.featureFlagsProduction')}
         </span>
         <div className="flex items-center gap-1.5">
           <span className="relative flex h-2 w-2">
             <span className="bg-cg-green-100 absolute inline-flex h-full w-full animate-ping rounded-full opacity-75" />
             <span className="bg-cg-green-100 relative inline-flex h-2 w-2 rounded-full" />
           </span>
-          <span className="text-cg-green-100 font-mono text-xs">Live</span>
+          <span className="text-cg-green-100 font-mono text-xs">
+            {t('mock.live')}
+          </span>
         </div>
       </div>
       <div className="flex flex-col gap-1.5 p-3">
@@ -140,6 +159,7 @@ function FlagControlMockup({ isInView }: MockupProps) {
 const ROLLOUT_STEPS = [5, 25, 50, 100]
 
 function RolloutMockup({ isInView }: MockupProps) {
+  const t = useTranslations('home')
   const [stepIndex, setStepIndex] = useState(1)
 
   useEffect(() => {
@@ -160,11 +180,13 @@ function RolloutMockup({ isInView }: MockupProps) {
             payment-v2
           </span>
           <span className="text-cg-neutral-300 text-[10px]">
-            New payment flow · Production
+            {t('mock.rollout.subtitle', {
+              env: t('mock.environments.production')
+            })}
           </span>
         </div>
         <span className="text-cg-green-100 border-cg-green-200/30 bg-cg-green-300/10 rounded-full border px-2 py-0.5 font-mono text-[10px]">
-          active
+          {t('mock.rollout.active')}
         </span>
       </div>
 
@@ -182,8 +204,9 @@ function RolloutMockup({ isInView }: MockupProps) {
           </motion.span>
         </AnimatePresence>
         <span className="text-cg-neutral-300 text-xs">
-          ~{Math.round(percent * 28.5).toLocaleString()}K users receiving this
-          feature
+          {t('mock.rollout.usersReceiving', {
+            count: Math.round(percent * 28.5).toLocaleString()
+          })}
         </span>
       </div>
 
@@ -234,13 +257,14 @@ function getScheduledTarget() {
 }
 
 const COUNTDOWN_UNITS = [
-  { key: 'd', label: 'days' },
-  { key: 'h', label: 'hours' },
-  { key: 'm', label: 'min' },
-  { key: 's', label: 'sec' }
+  { key: 'd', labelKey: 'mock.countdown.d' },
+  { key: 'h', labelKey: 'mock.countdown.h' },
+  { key: 'm', labelKey: 'mock.countdown.m' },
+  { key: 's', labelKey: 'mock.countdown.s' }
 ] as const
 
 function ScheduledMockup({ isInView }: MockupProps) {
+  const t = useTranslations('home')
   const [now, setNow] = useState(() => Date.now())
   const [target] = useState(getScheduledTarget)
 
@@ -272,18 +296,22 @@ function ScheduledMockup({ isInView }: MockupProps) {
             new-pricing
           </span>
           <span className="text-cg-neutral-300 text-[10px]">
-            New pricing page · Production
+            {t('mock.schedule.subtitle', {
+              env: t('mock.environments.production')
+            })}
           </span>
         </div>
         <span className="border-cg-yellow-200/30 bg-cg-yellow-300/10 text-cg-yellow-200 rounded-full border px-2 py-0.5 font-mono text-[10px]">
-          scheduled
+          {t('mock.schedule.scheduled')}
         </span>
       </div>
 
       <div className="px-5 py-6">
         <div className="mb-4 flex items-center gap-2">
           <Calendar size={13} className="text-cg-yellow-200" strokeWidth={2} />
-          <span className="text-cg-neutral-300 text-[11px]">Goes live on</span>
+          <span className="text-cg-neutral-300 text-[11px]">
+            {t('mock.schedule.goesLiveOn')}
+          </span>
           <span className="text-cg-neutral-200 font-mono text-[11px] font-semibold">
             {targetLabel}
           </span>
@@ -292,7 +320,7 @@ function ScheduledMockup({ isInView }: MockupProps) {
         <div className="grid grid-cols-4 gap-2">
           {COUNTDOWN_UNITS.map((unit) => (
             <div
-              key={unit.label}
+              key={unit.key}
               className="bg-cg-bg-200 flex flex-col items-center gap-1 rounded-lg py-3"
             >
               <AnimatePresence mode="wait">
@@ -308,7 +336,7 @@ function ScheduledMockup({ isInView }: MockupProps) {
                 </motion.span>
               </AnimatePresence>
               <span className="text-cg-neutral-300 text-[9px]">
-                {unit.label}
+                {t(unit.labelKey)}
               </span>
             </div>
           ))}
@@ -317,10 +345,10 @@ function ScheduledMockup({ isInView }: MockupProps) {
         <div className="bg-cg-bg-200 mt-4 flex items-center gap-3 rounded-lg px-3 py-2.5">
           <div className="flex flex-1 flex-col gap-0.5">
             <span className="text-cg-neutral-300 text-[10px]">
-              Auto-enables at scheduled time
+              {t('mock.schedule.autoEnables')}
             </span>
             <span className="text-cg-neutral-300 text-[10px]">
-              No deploy required · Created by Ana R.
+              {t('mock.schedule.noDeployRequired', { author: 'Ana R.' })}
             </span>
           </div>
           <span className="text-cg-yellow-200 text-base">⏱</span>
@@ -388,6 +416,7 @@ const INCOMING_EVENTS: Omit<LiveEvent, 'id' | 'ago'>[] = [
 ]
 
 function RealtimeMockup({ isInView }: MockupProps) {
+  const t = useTranslations('home')
   const [events, setEvents] = useState<LiveEvent[]>(INITIAL_EVENTS)
   const nextIdRef = useRef(10)
   const nextEventIndexRef = useRef(0)
@@ -415,11 +444,11 @@ function RealtimeMockup({ isInView }: MockupProps) {
             <span className="bg-cg-green-100 relative inline-flex h-2 w-2 rounded-full" />
           </span>
           <span className="text-cg-neutral-300 font-mono text-[11px]">
-            SSE · connected
+            {t('mock.realtime.connected')}
           </span>
         </div>
         <span className="text-cg-neutral-300 font-mono text-[10px]">
-          stream
+          {t('mock.realtime.stream')}
         </span>
       </div>
 
@@ -465,7 +494,7 @@ function RealtimeMockup({ isInView }: MockupProps) {
       <div className="border-cg-bg-100 border-t px-4 py-2.5">
         <div className="flex items-center justify-between">
           <span className="text-cg-neutral-300 font-mono text-[10px]">
-            avg propagation
+            {t('mock.realtime.avgPropagation')}
           </span>
           <span className="text-cg-indigo-200 font-mono text-[10px] font-semibold">
             47ms
@@ -476,13 +505,25 @@ function RealtimeMockup({ isInView }: MockupProps) {
   )
 }
 
+type AuditActionKey =
+  | 'mock.audit.changedRolloutOf'
+  | 'mock.audit.toggled'
+  | 'mock.audit.created'
+  | 'mock.audit.deleted'
+
+type AuditTimeKey =
+  | 'mock.audit.twoMinutesAgo'
+  | 'mock.audit.eighteenMinutesAgo'
+  | 'mock.audit.oneHourAgo'
+  | 'mock.audit.yesterday'
+
 type AuditEntry = {
   id: number
   actorEmail: string
-  actionDescription: string
+  actionKey: AuditActionKey
   flag: string
   env: string
-  time: string
+  timeKey: AuditTimeKey
   dotColor: string
   changes?: {
     kind: 'toggle' | 'rollout'
@@ -502,39 +543,39 @@ const AUDIT_ENTRIES: AuditEntry[] = [
   {
     id: 1,
     actorEmail: 'ana@team.dev',
-    actionDescription: 'changed rollout of',
+    actionKey: 'mock.audit.changedRolloutOf',
     flag: 'payment-v2',
     env: 'production',
-    time: '2 minutes ago',
+    timeKey: 'mock.audit.twoMinutesAgo',
     dotColor: ACTION_DOT_COLOR.rollout_updated,
     changes: { kind: 'rollout', beforeLabel: '25%', afterLabel: '50%' }
   },
   {
     id: 2,
     actorEmail: 'carlos@team.dev',
-    actionDescription: 'toggled',
+    actionKey: 'mock.audit.toggled',
     flag: 'ai-search-beta',
     env: 'staging',
-    time: '18 minutes ago',
+    timeKey: 'mock.audit.eighteenMinutesAgo',
     dotColor: ACTION_DOT_COLOR.toggled,
     changes: { kind: 'toggle', beforeLabel: 'disabled', afterLabel: 'enabled' }
   },
   {
     id: 3,
     actorEmail: 'maria@team.dev',
-    actionDescription: 'created',
+    actionKey: 'mock.audit.created',
     flag: 'beta-pricing',
     env: 'production',
-    time: '1 hour ago',
+    timeKey: 'mock.audit.oneHourAgo',
     dotColor: ACTION_DOT_COLOR.created
   },
   {
     id: 4,
     actorEmail: 'joao@team.dev',
-    actionDescription: 'deleted',
+    actionKey: 'mock.audit.deleted',
     flag: 'legacy-auth',
     env: 'development',
-    time: 'yesterday',
+    timeKey: 'mock.audit.yesterday',
     dotColor: ACTION_DOT_COLOR.deleted
   }
 ]
@@ -548,6 +589,8 @@ function ChangesWord({ children }: { children: React.ReactNode }) {
 }
 
 function TogglePill({ isEnabled }: { isEnabled: boolean }) {
+  const t = useTranslations('home')
+
   return (
     <span
       className={cn(
@@ -555,7 +598,7 @@ function TogglePill({ isEnabled }: { isEnabled: boolean }) {
         isEnabled ? 'text-cg-green-100' : 'text-cg-red-100'
       )}
     >
-      {isEnabled ? 'enabled' : 'disabled'}
+      {isEnabled ? t('mock.status.enabled') : t('mock.status.disabled')}
     </span>
   )
 }
@@ -569,14 +612,16 @@ function RolloutPill({ value }: { value: string }) {
 }
 
 function AuditMockup() {
+  const t = useTranslations('home')
+
   return (
     <div className="border-cg-bg-100 bg-cg-bg-100 overflow-hidden rounded-xl border shadow-xl">
       <div className="border-cg-bg-100 flex items-center justify-between border-b px-5 py-3">
         <span className="text-cg-neutral-300 text-sm font-semibold">
-          History
+          {t('mock.audit.history')}
         </span>
         <span className="text-cg-neutral-500 font-mono text-[10px]">
-          128 entries
+          {t('mock.audit.entries', { count: 128 })}
         </span>
       </div>
 
@@ -605,7 +650,7 @@ function AuditMockup() {
                   {entry.actorEmail}
                 </span>
                 <span className="text-cg-neutral-400 text-[11px]">
-                  {entry.actionDescription}
+                  {t(entry.actionKey)}
                 </span>
                 <span className="text-cg-indigo-200 font-mono text-[11px] font-semibold">
                   {entry.flag}
@@ -614,7 +659,7 @@ function AuditMockup() {
 
               {entry.changes && (
                 <div className="mt-1.5 flex flex-wrap items-center gap-1">
-                  <ChangesWord>changed from</ChangesWord>
+                  <ChangesWord>{t('mock.audit.changedFrom')}</ChangesWord>
                   {entry.changes.kind === 'rollout' ? (
                     <RolloutPill value={entry.changes.beforeLabel} />
                   ) : (
@@ -622,7 +667,7 @@ function AuditMockup() {
                       isEnabled={entry.changes.beforeLabel === 'enabled'}
                     />
                   )}
-                  <ChangesWord>to</ChangesWord>
+                  <ChangesWord>{t('mock.audit.to')}</ChangesWord>
                   {entry.changes.kind === 'rollout' ? (
                     <RolloutPill value={entry.changes.afterLabel} />
                   ) : (
@@ -635,7 +680,7 @@ function AuditMockup() {
 
               <div className="mt-0.5 flex items-center gap-1.5">
                 <span className="text-cg-neutral-500 font-mono text-[10px]">
-                  {entry.time}
+                  {t(entry.timeKey)}
                 </span>
                 <span className="text-cg-neutral-600 text-[10px]">·</span>
                 <span className="text-cg-neutral-500 font-mono text-[10px]">
@@ -650,158 +695,149 @@ function AuditMockup() {
   )
 }
 
-type TabItem = {
-  number: string
-  title: string
-  description: string
-  Mockup: (props: MockupProps) => React.ReactNode
-}
-
-const TABS: TabItem[] = [
+const TABS = [
   {
     number: '01',
-    title: 'Flag control',
-    description:
-      'Create, enable, disable, or adjust any flag from the dashboard. Changes propagate in milliseconds — no deploys.',
+    titleKey: 'tabs.items.flagControl.title',
+    descriptionKey: 'tabs.items.flagControl.description',
     Mockup: FlagControlMockup
   },
   {
     number: '02',
-    title: 'Gradual rollout',
-    description:
-      'Release to 5%, 25%, 50%, or 100% of users. Watch the numbers, increase at your own pace.',
+    titleKey: 'tabs.items.gradualRollout.title',
+    descriptionKey: 'tabs.items.gradualRollout.description',
     Mockup: RolloutMockup
   },
   {
     number: '03',
-    title: 'Scheduled release',
-    description:
-      'Set a flag to go live automatically at a specific date and time. No manual deploys, no staying up at midnight.',
+    titleKey: 'tabs.items.scheduledRelease.title',
+    descriptionKey: 'tabs.items.scheduledRelease.description',
     Mockup: ScheduledMockup
   },
   {
     number: '04',
-    title: 'Real-time SSE',
-    description:
-      'Flag changes reach every connected client in under 100ms via Server-Sent Events. No polling, no delays.',
+    titleKey: 'tabs.items.realtime.title',
+    descriptionKey: 'tabs.items.realtime.description',
     Mockup: RealtimeMockup
   },
   {
     number: '05',
-    title: 'Audit trail',
-    description:
-      'Every change is logged with author, timestamp, and environment. Always know who changed what and when.',
+    titleKey: 'tabs.items.auditTrail.title',
+    descriptionKey: 'tabs.items.auditTrail.description',
     Mockup: AuditMockup
   }
-]
+] as const
+
+const AUTO_ADVANCE_MS = 5000
 
 export function V2InteractiveTabs() {
+  const t = useTranslations('home')
   const [activeTab, setActiveTab] = useState(0)
+  const [isPaused, setIsPaused] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
 
   const inView = useInView(containerRef, { amount: 0.2 })
 
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ['start start', 'end end']
-  })
-
   useEffect(() => {
-    const unsubscribe = scrollYProgress.on('change', (v) => {
-      const idx = Math.min(Math.floor(v * TABS.length), TABS.length - 1)
-      setActiveTab(idx)
-    })
-    return unsubscribe
-  }, [scrollYProgress])
+    if (!inView || isPaused) return
+    const timeout = setTimeout(() => {
+      setActiveTab((prev) => (prev + 1) % TABS.length)
+    }, AUTO_ADVANCE_MS)
+    return () => clearTimeout(timeout)
+  }, [inView, isPaused, activeTab])
 
   const ActiveMockup = TABS[activeTab].Mockup
 
   return (
     <div
       ref={containerRef}
-      style={{ height: '350vh' }}
-      className="relative hidden md:block"
+      className="border-cg-bg-100 bg-cg-bg-600 border-t"
     >
-      <section className="border-cg-bg-100 bg-cg-bg-600 sticky top-0 h-screen overflow-hidden border-t">
-        <div className="mx-auto flex h-full max-w-6xl flex-col justify-center px-4 sm:px-8">
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-            className="mb-10 flex flex-col gap-3"
-          >
-            <h2 className="text-cg-neutral-100 text-3xl font-semibold sm:text-4xl">
-              Control every change in production.
-            </h2>
-            <p className="text-cg-neutral-300 text-base">
-              From flag creation to gradual rollout to real-time audit.
-            </p>
-          </motion.div>
+      <section className="mx-auto flex max-w-6xl flex-col px-4 py-20 sm:px-8 sm:py-28">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5 }}
+          className="mb-10 flex flex-col gap-3"
+        >
+          <h2 className="text-cg-neutral-100 text-3xl font-semibold sm:text-4xl">
+            {t('tabs.sectionTitle')}
+          </h2>
+          <p className="text-cg-neutral-300 text-base">
+            {t('tabs.sectionSubtitle')}
+          </p>
+        </motion.div>
 
-          <div className="grid grid-cols-1 gap-12 lg:grid-cols-2 lg:gap-16">
-            <div className="flex flex-col gap-1">
-              {TABS.map((tab, i) => (
-                <div
-                  key={tab.number}
+        <div
+          className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-16"
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+        >
+          <div className="flex flex-col gap-1">
+            {TABS.map((tab, i) => (
+              <button
+                key={tab.number}
+                type="button"
+                onClick={() => setActiveTab(i)}
+                aria-pressed={activeTab === i}
+                className={cn(
+                  'flex w-full items-start gap-4 rounded-xl p-4 text-left transition-colors duration-300',
+                  activeTab === i ? 'bg-cg-bg-100' : 'hover:bg-cg-bg-100/60'
+                )}
+              >
+                <span
                   className={cn(
-                    'flex items-start gap-4 rounded-xl p-4 transition-colors duration-300',
-                    activeTab === i ? 'bg-cg-bg-100' : ''
+                    'mt-0.5 shrink-0 font-mono text-sm font-bold transition-colors duration-300',
+                    activeTab === i
+                      ? 'text-cg-indigo-200'
+                      : 'text-cg-neutral-300'
                   )}
                 >
-                  <span
+                  {tab.number}
+                </span>
+                <div className="min-w-0">
+                  <p
                     className={cn(
-                      'mt-0.5 shrink-0 font-mono text-sm font-bold transition-colors duration-300',
+                      'text-sm font-semibold transition-colors duration-300',
                       activeTab === i
-                        ? 'text-cg-indigo-200'
+                        ? 'text-cg-neutral-100'
                         : 'text-cg-neutral-300'
                     )}
                   >
-                    {tab.number}
-                  </span>
-                  <div className="min-w-0">
-                    <p
-                      className={cn(
-                        'text-sm font-semibold transition-colors duration-300',
-                        activeTab === i
-                          ? 'text-cg-neutral-100'
-                          : 'text-cg-neutral-300'
-                      )}
-                    >
-                      {tab.title}
-                    </p>
-                    <AnimatePresence>
-                      {activeTab === i && (
-                        <motion.p
-                          className="text-cg-neutral-300 mt-1 text-sm leading-relaxed"
-                          initial={{ opacity: 0, height: 0 }}
-                          animate={{ opacity: 1, height: 'auto' }}
-                          exit={{ opacity: 0, height: 0 }}
-                          transition={{ duration: 0.25 }}
-                        >
-                          {tab.description}
-                        </motion.p>
-                      )}
-                    </AnimatePresence>
-                  </div>
+                    {t(tab.titleKey)}
+                  </p>
+                  <AnimatePresence>
+                    {activeTab === i && (
+                      <motion.p
+                        className="text-cg-neutral-300 mt-1 text-sm leading-relaxed"
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.25 }}
+                      >
+                        {t(tab.descriptionKey)}
+                      </motion.p>
+                    )}
+                  </AnimatePresence>
                 </div>
-              ))}
-            </div>
+              </button>
+            ))}
+          </div>
 
-            <div className="relative">
-              <div className="bg-cg-indigo-800/20 pointer-events-none absolute inset-0 -z-10 rounded-2xl blur-3xl" />
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={activeTab}
-                  initial={{ opacity: 0, x: 16 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -16 }}
-                  transition={{ duration: 0.3, ease: 'easeOut' }}
-                >
-                  <ActiveMockup isInView={inView} />
-                </motion.div>
-              </AnimatePresence>
-            </div>
+          <div className="relative">
+            <div className="bg-cg-indigo-800/20 pointer-events-none absolute inset-0 -z-10 rounded-2xl blur-3xl" />
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeTab}
+                initial={{ opacity: 0, x: 16 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -16 }}
+                transition={{ duration: 0.3, ease: 'easeOut' }}
+              >
+                <ActiveMockup isInView={inView} />
+              </motion.div>
+            </AnimatePresence>
           </div>
         </div>
       </section>

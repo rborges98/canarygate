@@ -1,0 +1,98 @@
+---
+title: Webhooks
+description: Receive HTTP notifications when flags change state.
+keywords:
+  [
+    'webhooks',
+    'notifications',
+    'outbound events',
+    'http callbacks',
+    'integrations'
+  ]
+aliases: ['webhook notifications', 'outbound events']
+---
+
+## What are webhooks
+
+Webhooks allow CanaryGate to **notify your infrastructure** when a flag is created, updated, or deleted — without polling.
+
+Use webhooks to:
+
+- Invalidate server-side caches when a flag changes
+- Record changes in your own audit system
+- Trigger conditional builds or deploys
+- Integrate with Slack, PagerDuty, or monitoring systems
+
+## Configuration
+
+Each project can have a **single webhook**, configured at **Dashboard → Project → Settings → Webhooks**:
+
+1. Open the project's **Settings → Webhooks**
+2. Enter the endpoint URL
+3. Save
+
+The URL must be **HTTPS** and publicly reachable — CanaryGate validates the URL to prevent SSRF. There is no event selection, no multiple webhooks, and no delivery history in the dashboard.
+
+## Available events
+
+| Event                  | Triggered when                                 |
+| ---------------------- | ---------------------------------------------- |
+| `flag.created`         | A new flag is created                          |
+| `flag.updated`         | A flag is edited                               |
+| `flag.toggled`         | A flag is enabled or disabled                  |
+| `flag.rollout_updated` | A flag's rollout percentage is changed         |
+| `flag.deleted`         | A flag is deleted                              |
+
+All events are sent to the configured webhook.
+
+## Payload
+
+```json
+{
+  "event": "flag.updated",
+  "projectId": "proj_abc123",
+  "projectSlug": "my-app",
+  "flag": {
+    "key": "new-checkout",
+    "name": "New Checkout",
+    "type": "boolean",
+    "enabled": true,
+    "rolloutPercent": 0,
+    "updatedAt": "2025-01-01T00:00:00.000Z"
+  },
+  "environment": {
+    "slug": "production"
+  },
+  "timestamp": "2025-01-01T00:00:00.000Z",
+  "actorEmail": "dev@example.com"
+}
+```
+
+`actorEmail` is optional and only present when an identified user is behind the change.
+
+## Security
+
+CanaryGate signs each request with an `X-Canarygate-Signature` header in the `sha256=<hex>` format (HMAC-SHA256 of the raw body using the project's webhook secret). Always validate the signature before processing the payload:
+
+```ts
+import { createHmac, timingSafeEqual } from 'crypto'
+
+function verifyWebhook(rawBody: string, signature: string, secret: string) {
+  const expected = `sha256=${createHmac('sha256', secret)
+    .update(rawBody)
+    .digest('hex')}`
+
+  const received = Buffer.from(signature)
+  const computed = Buffer.from(expected)
+
+  return (
+    received.length === computed.length && timingSafeEqual(received, computed)
+  )
+}
+```
+
+The secret is configured and rotated in the project's **Settings → Webhooks** — store it in an environment variable.
+
+## Retries
+
+Deliveries are sent via QStash with `retries: 3`. There is no delivery history in the dashboard.

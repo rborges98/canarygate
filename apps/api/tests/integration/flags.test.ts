@@ -79,6 +79,10 @@ vi.mock('../../src/billing/enforcement.ts', () => ({
   assertFlagCreationAllowed: vi.fn(),
 }))
 
+vi.mock('../../src/billing/lock.ts', () => ({
+  withBillingLock: async <T>(_key: string, fn: () => Promise<T>) => fn(),
+}))
+
 import * as flagsDb from '../../src/db/flags.ts'
 import * as environmentsDb from '../../src/db/environments.ts'
 import { getProjectWebhookConfig } from '../../src/db/projects.ts'

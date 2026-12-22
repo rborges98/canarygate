@@ -1,0 +1,100 @@
+---
+title: Tipos TypeScript
+description: Referência completa dos tipos exportados pelo pacote @canarygate/sdk.
+keywords: ['typescript types', 'ts types', 'typings', 'sdk types', 'TypeScript']
+aliases: ['ts types', 'typing', 'types']
+---
+
+## `CanaryGate`
+
+A classe principal do SDK.
+
+```ts
+class CanaryGate {
+  constructor(apiKey: string, options?: CanaryGateOptions)
+  init(): Promise<void>
+  getFlag(key: string): FlagData | undefined
+  getFlags(): FlagData[]
+  isStale(): boolean
+  getLastSyncAt(): string | null
+  disconnect(): void
+}
+```
+
+## `CanaryGateOptions`
+
+```ts
+type CanaryGateOptions = {
+  /** Environment slug. Defaults to the project default environment. */
+  environment?: string
+  /** Browser polling interval in ms. Default: 30000, clamped to a 3000ms minimum (0 disables). Throws if set on the server entry. */
+  pollIntervalMs?: number
+  /** Initial stream reconnect delay in ms. Default: 5000. Server-only; throws if set on the browser entry. */
+  reconnectDelay?: number
+  /** Maximum stream reconnect delay in ms. Default: 30000. Server-only. */
+  maxReconnectDelay?: number
+  /** Time in ms without a server heartbeat before reconnecting the stream. Default: 65000. Server-only. */
+  heartbeatTimeoutMs?: number
+  /** Called whenever the evaluated flag set changes (polling refresh or SSE event), with the updated flags. Never called on initial load. */
+  onUpdate?: (flags: FlagData[]) => void
+}
+```
+
+A URL base da API não é uma opção — ela é resolvida a partir da variável de ambiente `CANARYGATE_BASE_URL` (ou `NEXT_PUBLIC_CANARYGATE_BASE_URL` em navegadores), com padrão `https://api.canarygate.dev`. Defina a variável ao hospedar por conta própria (self-hosting) ou durante o desenvolvimento local.
+
+## `FlagData`
+
+Tipo de união que representa qualquer flag.
+
+```ts
+type FlagData = BooleanFlagData | RolloutFlagData
+```
+
+## `BooleanFlagData`
+
+```ts
+type BooleanFlagData = {
+  key: string
+  type: 'boolean'
+  enabled: boolean
+}
+```
+
+## `RolloutFlagData`
+
+```ts
+type RolloutFlagData = {
+  key: string
+  type: 'rollout'
+  enabled: boolean
+  percent: number
+}
+```
+
+## Refinamento por tipo
+
+Use `type` para um refinamento seguro:
+
+```ts
+const flag = canary.getFlag('new-dashboard')
+
+if (flag?.type === 'rollout') {
+  // TypeScript knows flag is RolloutFlagData here
+  console.log(flag.percent)
+}
+```
+
+## Exportações completas
+
+```ts
+import {
+  CanaryGate,
+  type CanaryGateOptions,
+  type FlagData,
+  type BooleanFlagData,
+  type RolloutFlagData
+} from '@canarygate/sdk/client'
+
+// Both entry points export the same types:
+import { type FlagData as ServerFlagData } from '@canarygate/sdk/server'
+```

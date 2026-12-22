@@ -167,6 +167,23 @@ export async function getApiKey(
   return data.apiKey
 }
 
+export async function getPublicKey(
+  orgId: string,
+  projectId: string
+): Promise<string | null> {
+  await getSessionOrRedirect()
+
+  const res = await apiFetch(
+    `${API_BASE}/orgs/${orgId}/projects/${projectId}/public-key`
+  )
+  if (!res.ok) {
+    return null
+  }
+
+  const data: { publicKey: string } = await res.json()
+  return data.publicKey
+}
+
 export async function getWebhook(
   orgId: string,
   projectId: string

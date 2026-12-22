@@ -2,15 +2,16 @@
 
 import { motion, useReducedMotion } from 'motion/react'
 import type { MotionProps, TargetAndTransition, Transition } from 'motion/react'
-import Link from 'next/link'
+import { useTranslations } from 'next-intl'
+import { Link } from '@/i18n/navigation'
 
 const FEATURE_PILLS = [
-  'Gradual rollout',
-  'Scheduled rollout',
-  'Instant rollback',
-  'Real-time SSE',
-  'Open source'
-]
+  'hero.pills.gradualRollout',
+  'hero.pills.scheduledRollout',
+  'hero.pills.instantRollback',
+  'hero.pills.realtimeSse',
+  'hero.pills.openSource'
+] as const
 
 const SPRING_GENTLE: Transition = { type: 'spring', stiffness: 65, damping: 18 }
 const SPRING_SOFT: Transition = { type: 'spring', stiffness: 80, damping: 16 }
@@ -71,6 +72,7 @@ function getEntranceProps(
 }
 
 export function V2Hero() {
+  const t = useTranslations('home')
   const prefersReducedMotion = useReducedMotion()
   const reduced = Boolean(prefersReducedMotion)
 
@@ -99,7 +101,7 @@ export function V2Hero() {
           >
             <span className="border-cg-indigo-600/50 bg-cg-indigo-950/50 text-cg-indigo-200 inline-flex items-center gap-2 rounded-full border px-3 py-1 font-mono text-[10px] sm:text-xs">
               <span className="bg-cg-green-100 h-1.5 w-1.5 animate-pulse rounded-full" />
-              Open source feature flags
+              {t('hero.badge')}
             </span>
           </motion.div>
 
@@ -114,7 +116,7 @@ export function V2Hero() {
                 spring: SPRING_GENTLE
               })}
             >
-              Deploy on Friday.
+              {t('hero.headlineFirstLine')}
             </motion.span>
             <br />
             <motion.span
@@ -127,7 +129,7 @@ export function V2Hero() {
                 spring: SPRING_GENTLE
               })}
             >
-              Sleep on Saturday.
+              {t('hero.headlineSecondLine')}
             </motion.span>
           </h1>
 
@@ -140,8 +142,7 @@ export function V2Hero() {
               blur: 8
             })}
           >
-            Feature flags that just work. Create, toggle, and roll out — no
-            YAML, no complexity.
+            {t('hero.subtitle')}
           </motion.p>
 
           <motion.div
@@ -158,13 +159,13 @@ export function V2Hero() {
               href="/login"
               className="bg-cg-indigo-400 hover:bg-cg-indigo-300 inline-flex items-center rounded-lg px-6 py-3 text-sm font-semibold text-white transition-colors"
             >
-              Start free →
+              {t('hero.ctaPrimary')}
             </Link>
             <Link
               href="/docs"
               className="border-cg-bg-100 text-cg-neutral-300 hover:text-cg-neutral-100 inline-flex items-center rounded-lg border px-6 py-3 text-sm font-semibold transition-colors"
             >
-              View docs
+              {t('hero.ctaSecondary')}
             </Link>
           </motion.div>
 
@@ -177,7 +178,7 @@ export function V2Hero() {
               blur: 4
             })}
           >
-            No passwords. Sign up and log in with just your email.
+            {t('hero.passwordlessHint')}
           </motion.p>
 
           <div className="flex flex-wrap justify-center gap-2">
@@ -193,7 +194,7 @@ export function V2Hero() {
                   spring: SPRING_SNAPPY
                 })}
               >
-                {pill}
+                {t(pill)}
               </motion.span>
             ))}
           </div>

@@ -1,3 +1,5 @@
+import type { _Translator, Messages } from 'next-intl'
+
 export type PricingPlan = {
   variant: 'free' | 'starter' | 'enterprise'
   name: string
@@ -6,50 +8,57 @@ export type PricingPlan = {
   features: string[]
 }
 
-export function getPricingPlans(earlyAccess: boolean): PricingPlan[] {
+type HomeTranslator = _Translator<Messages, 'home'>
+
+export function getPricingPlans(
+  earlyAccess: boolean,
+  t: HomeTranslator
+): PricingPlan[] {
   return [
     {
       variant: 'free',
       name: 'Free',
-      tagline: 'For solo developers. Start today.',
-      price: '$0 forever',
+      tagline: t('pricing.plans.free.tagline'),
+      price: t('pricing.plans.free.price'),
       features: [
-        '1 project · 50 flags per project',
-        '1 member (solo)',
-        'Boolean flags + Rollout %',
-        '3 environments',
-        '7-day audit history',
-        'SSE real-time updates'
+        t('pricing.plans.free.features.0'),
+        t('pricing.plans.free.features.1'),
+        t('pricing.plans.free.features.2'),
+        t('pricing.plans.free.features.3'),
+        t('pricing.plans.free.features.4'),
+        t('pricing.plans.free.features.5')
       ]
     },
     {
       variant: 'starter',
       name: 'Starter',
       tagline: earlyAccess
-        ? 'Your free org, with Starter limits.'
-        : 'For growing teams.',
-      price: earlyAccess ? 'Free in early access' : 'Coming soon',
+        ? t('pricing.plans.starter.taglineEarlyAccess')
+        : t('pricing.plans.starter.taglineDefault'),
+      price: earlyAccess
+        ? t('pricing.plans.starter.priceEarlyAccess')
+        : t('pricing.plans.starter.priceDefault'),
       features: [
-        '10 projects · 100 flags per project',
-        'Up to 10 members',
-        'Webhooks',
-        '6-month audit history',
-        'Priority support',
-        'SSE real-time updates'
+        t('pricing.plans.starter.features.0'),
+        t('pricing.plans.starter.features.1'),
+        t('pricing.plans.starter.features.2'),
+        t('pricing.plans.starter.features.3'),
+        t('pricing.plans.starter.features.4'),
+        t('pricing.plans.starter.features.5')
       ]
     },
     {
       variant: 'enterprise',
       name: 'Enterprise',
-      tagline: 'For teams that need full control.',
-      price: 'Premium · with billing',
+      tagline: t('pricing.plans.enterprise.tagline'),
+      price: t('pricing.plans.enterprise.price'),
       features: [
-        'Unlimited projects · unlimited flags',
-        'Unlimited members',
-        'Auto-rollout + Schedule',
-        '1-year audit history + CSV',
-        'Webhooks',
-        '24/7 priority support'
+        t('pricing.plans.enterprise.features.0'),
+        t('pricing.plans.enterprise.features.1'),
+        t('pricing.plans.enterprise.features.2'),
+        t('pricing.plans.enterprise.features.3'),
+        t('pricing.plans.enterprise.features.4'),
+        t('pricing.plans.enterprise.features.5')
       ]
     }
   ]

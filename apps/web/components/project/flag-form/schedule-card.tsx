@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { useFormContext, useWatch, Controller } from 'react-hook-form'
 import { cn } from '@/shared/utils'
 import { Calendar } from 'lucide-react'
@@ -26,6 +27,7 @@ export function ScheduleCard({
   initialScheduleEnabled,
   initialScheduleDate
 }: Props) {
+  const t = useTranslations('flags')
   const { control, register, setValue } = useFormContext<FlagFormData>()
   const [type, scheduleEnabled, scheduleAction] = useWatch({
     control,
@@ -109,14 +111,14 @@ export function ScheduleCard({
                     field.value ? 'text-white' : 'text-cg-neutral-300'
                   )}
                 >
-                  Schedule
+                  {t('schedule.title')}
                 </p>
                 <ToggleSwitch
                   checked={field.value}
                   onCheckedChange={() =>
                     handleToggle(field.value, field.onChange)
                   }
-                  label="Schedule"
+                  label={t('schedule.title')}
                 />
               </div>
               <Modal
@@ -125,14 +127,13 @@ export function ScheduleCard({
               >
                 <div className="p-5">
                   <p className="text-cg-neutral-300 mb-1 font-sans text-[10px] tracking-wider uppercase">
-                    Schedule
+                    {t('schedule.title')}
                   </p>
                   <h2 className="mb-2 text-[15px] font-semibold text-white">
-                    Cancel scheduled action?
+                    {t('schedule.cancelTitle')}
                   </h2>
                   <p className="text-cg-neutral-300 mb-5 text-[13px] leading-relaxed">
-                    This flag has a pending schedule that hasn't fired yet.
-                    Disabling it will cancel the scheduled action.
+                    {t('schedule.cancelDescription')}
                   </p>
                   <div className="flex gap-2">
                     <button
@@ -140,14 +141,14 @@ export function ScheduleCard({
                       onClick={() => setShowCancelModal(false)}
                       className="border-cg-bg-100 text-cg-neutral-300 hover:text-cg-neutral-100 flex-1 rounded-lg border px-4 py-2.5 text-[13px] transition-colors"
                     >
-                      Keep schedule
+                      {t('schedule.keep')}
                     </button>
                     <button
                       type="button"
                       onClick={() => confirmCancel(field.onChange)}
                       className="bg-cg-red-300 border-cg-red-200 text-cg-red-100 flex-1 rounded-lg border px-4 py-2.5 text-[13px] font-semibold transition-colors"
                     >
-                      Cancel schedule
+                      {t('schedule.cancel')}
                     </button>
                   </div>
                 </div>
@@ -164,7 +165,7 @@ export function ScheduleCard({
         >
           <div>
             <label htmlFor="flag-schedule-date" className={labelCls}>
-              Date &amp; time
+              {t('schedule.dateTime')}
             </label>
 
             <input
@@ -186,7 +187,7 @@ export function ScheduleCard({
 
           {!isRolloutType && (
             <div>
-              <label className={labelCls}>Action</label>
+              <label className={labelCls}>{t('schedule.action')}</label>
               <Controller
                 name="scheduleAction"
                 control={control}
@@ -196,13 +197,13 @@ export function ScheduleCard({
                       [
                         {
                           value: 'enable' as ScheduleAction,
-                          label: 'Enabled',
+                          label: t('schedule.enabled'),
                           active:
                             'bg-cg-green-300 text-cg-green-100 border border-cg-green-200'
                         },
                         {
                           value: 'disable' as ScheduleAction,
-                          label: 'Disabled',
+                          label: t('schedule.disabled'),
                           active:
                             'bg-cg-red-300 text-cg-red-100 border border-cg-red-200'
                         }
@@ -241,7 +242,7 @@ export function ScheduleCard({
               render={({ field }) => (
                 <>
                   <div className="mb-2 flex items-center justify-between">
-                    <label className={labelCls}>Rollout %</label>
+                    <label className={labelCls}>{t('schedule.rolloutPercent')}</label>
                     <span className="text-cg-neutral-100 font-mono text-[13px] font-semibold">
                       {field.value}%
                     </span>

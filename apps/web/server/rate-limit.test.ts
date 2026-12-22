@@ -63,30 +63,36 @@ describe('createRateLimiter', () => {
 })
 
 describe('getOtpRateLimitKind', () => {
-  it('returns send for the send OTP endpoint', () => {
+  it('returns send for the send OTP endpoints', () => {
     expect(
-      getOtpRateLimitKind('/api/auth/sign-in/email-otp', 'POST')
+      getOtpRateLimitKind('/api/auth/email-otp/send-verification-otp', 'POST')
+    ).toBe('send')
+    expect(
+      getOtpRateLimitKind('/api/auth/email-otp/request-password-reset', 'POST')
     ).toBe('send')
   })
 
-  it('returns verify for the verify OTP endpoint', () => {
+  it('returns verify for the verify OTP endpoints', () => {
     expect(
-      getOtpRateLimitKind('/api/auth/sign-in/email-otp/verify', 'POST')
+      getOtpRateLimitKind('/api/auth/sign-in/email-otp', 'POST')
+    ).toBe('verify')
+    expect(
+      getOtpRateLimitKind('/api/auth/email-otp/verify-email', 'POST')
     ).toBe('verify')
   })
 
   it('handles trailing slashes', () => {
     expect(
-      getOtpRateLimitKind('/api/auth/sign-in/email-otp/', 'POST')
+      getOtpRateLimitKind('/api/auth/email-otp/send-verification-otp/', 'POST')
     ).toBe('send')
     expect(
-      getOtpRateLimitKind('/api/auth/sign-in/email-otp/verify/', 'POST')
+      getOtpRateLimitKind('/api/auth/sign-in/email-otp/', 'POST')
     ).toBe('verify')
   })
 
   it('returns null for non-POST methods', () => {
     expect(
-      getOtpRateLimitKind('/api/auth/sign-in/email-otp', 'GET')
+      getOtpRateLimitKind('/api/auth/email-otp/send-verification-otp', 'GET')
     ).toBeNull()
   })
 

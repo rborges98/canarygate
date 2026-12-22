@@ -1,4 +1,5 @@
-import Link from 'next/link'
+import { useTranslations } from 'next-intl'
+import { Link } from '@/i18n/navigation'
 import { cn } from '@/shared/utils'
 
 type ProjectCardProps = {
@@ -9,6 +10,8 @@ type ProjectCardProps = {
 }
 
 export function ProjectCard({ orgSlug, name, slug, active }: ProjectCardProps) {
+  const t = useTranslations('orgs')
+
   return (
     <Link href={`/orgs/${orgSlug}/projects/${slug}/flags`}>
       <div className="border-cg-bg-100 bg-cg-white-300 hover:border-cg-indigo-600 hover:bg-cg-indigo-950 group cursor-pointer rounded-xl border p-4 transition-all">
@@ -27,7 +30,7 @@ export function ProjectCard({ orgSlug, name, slug, active }: ProjectCardProps) {
               active ? 'text-cg-green-100' : 'text-cg-red-100'
             )}
           >
-            {active ? 'Active' : 'Inactive'}
+            {active ? t('projects.status.active') : t('projects.status.inactive')}
           </span>
         </div>
         <div className="mb-0.5 text-[14px] font-semibold text-white">

@@ -1,0 +1,84 @@
+---
+title: Autenticação
+description: Como autenticar nas APIs do CanaryGate.
+keywords: ['authentication', 'auth', 'api auth', 'bearer token', 'api key']
+aliases: ['auth', 'api auth', 'authentication']
+searchBoost: 7
+---
+
+## Chaves de API
+
+Cada projeto possui **duas chaves**, criadas em:
+
+**Dashboard → Projeto → Configurações → Chaves**
+
+| Chave   | Prefixo   | Onde usar                                                        |
+| ------- | --------- | ---------------------------------------------------------------- |
+| Pública | `cg_pub_` | Navegador e clientes públicos. Somente leitura.                  |
+| Secreta | `cg_live_` | Servidores, SDKs server-side e integrações. Nunca no navegador. |
+
+### Formato
+
+```
+cg_pub_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+cg_live_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+```
+
+## Enviando a chave de API
+
+Os endpoints públicos do SDK são autenticados pelo cabeçalho `X-Api-Key`:
+
+```http
+GET /sdk/flags
+X-Api-Key: cg_pub_your_key_here
+```
+
+Opcionalmente, selecione o environment com o cabeçalho `X-Environment: <slug>` ou com a query `?environment=<slug>`. Sem essa informação, o environment padrão do projeto é usado.
+
+### Exemplo com fetch
+
+```ts
+const baseUrl =
+  process.env.CANARYGATE_BASE_URL ?? 'https://api.canarygate.dev'
+
+const response = await fetch(`${baseUrl}/sdk/flags`, {
+  headers: {
+    'X-Api-Key': process.env.CANARYGATE_KEY!
+  }
+})
+```
+
+### Exemplo com curl
+
+```bash
+curl https://api.canarygate.dev/sdk/flags \
+  -H "X-Api-Key: cg_live_your_key_here"
+```
+
+## Erros de autenticação
+
+Os erros retornam um JSON com o campo `message`:
+
+```json
+{
+  "message": "Missing API key"
+}
+```
+
+| Status | Descrição                                                          |
+| ------ | ------------------------------------------------------------------ |
+| `401`  | Cabeçalho `X-Api-Key` ausente ou inválido                          |
+| `403`  | Projeto desativado, ou stream SSE chamado a partir de um navegador |
+| `404`  | Projeto ou environment não encontrado                              |
+
+## Segurança
+
+<Callout type="warning">
+  Use a chave **pública** (`cg_pub_`) no navegador. A chave **secreta**
+  (`cg_live_`) é exclusiva de servidores e nunca deve ser exposta em código de
+  navegador, repositórios públicos ou variáveis `NEXT_PUBLIC_`.
+</Callout>
+
+A chave pública concede somente leitura aos endpoints do SDK (`/sdk/flags` e `/sdk/stream`). Se ela for exposta, rotacione-a em **Configurações → Chaves**.
+
+A API administrativa usada pelo dashboard é autenticada por sessão (`/orgs/:orgId/projects/:projectId/flags`) e não é exposta como API pública com chave.

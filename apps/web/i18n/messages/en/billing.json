@@ -1,0 +1,10 @@
+{
+  "upgrade": {
+    "title": "Upgrade plan",
+    "limitTitle": "You have reached your {plan} limit",
+    "defaultDescription": "The {plan} plan allows a limited amount of {feature} per organization. Upgrade to unlock more.",
+    "plansInfo": "Starter unlocks 10 projects, 100 flags and up to 10 members per org. Enterprise removes the limits entirely.",
+    "cta": "Upgrade (coming soon)",
+    "notNow": "Not now"
+  }
+}

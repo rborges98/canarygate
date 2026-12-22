@@ -1,0 +1,75 @@
+---
+title: Quickstart
+description: Do zero à sua primeira flag em menos de 5 minutos.
+keywords:
+  ['quickstart', 'getting started', 'first flag', 'feature flags', 'sdk']
+aliases: ['getting started', 'first steps']
+searchBoost: 9
+---
+
+## Antes de começar
+
+Este quickstart parte do princípio de que você já:
+
+- instalou o SDK
+- tem uma chave pública válida
+- criou pelo menos um projeto e um environment no dashboard
+
+Se você ainda não fez isso, volte para [Instalação](/docs/getting-started/installation).
+
+## 1. Inicialize o cliente
+
+Crie uma chave pública em **Configurações → Chaves** e inicialize o SDK:
+
+```ts
+import { CanaryGate } from '@canarygate/sdk/client'
+
+const canary = new CanaryGate('cg_pub_your_public_key')
+
+try {
+  await canary.init()
+} catch (error) {
+  console.error('Failed to initialize CanaryGate', error)
+}
+```
+
+O `init()` faz a busca inicial das flags e guarda o snapshot em cache. Para atualizações em tempo real, use o ponto de entrada do servidor (`@canarygate/sdk/server`) — ela abre um stream SSE automaticamente. O ponto de entrada do navegador (`@canarygate/sdk/client`) se atualiza via polling (`pollIntervalMs`). Se o `init()` falhar, sua aplicação deve decidir se continua com um fallback local, desativa a feature temporariamente ou exibe uma mensagem operacional.
+
+## 2. Avalie uma flag com um fallback seguro
+
+```ts
+const flag = canary.getFlag('new-checkout')
+
+if (!flag) {
+  // the flag does not exist yet, the key is wrong, or init failed
+}
+
+if (flag?.enabled ?? false) {
+  // new checkout
+} else {
+  // current checkout
+}
+```
+
+Use `flag?.enabled ?? false` quando quiser um fallback seguro para o estado desligado. Isso evita que a aplicação quebre quando a flag ainda não existe ou quando o carregamento inicial não terminou como esperado.
+
+## 3. Desconecte quando fizer sentido
+
+```ts
+// In an SPA: during component cleanup / before unmount
+canary.disconnect()
+```
+
+<Callout type="info">
+  A conexão SSE é persistente na entrada de servidor. Em processos de vida curta,
+  chame `disconnect()`. O ponto de entrada do navegador também interrompe o polling com
+  `disconnect()`.
+</Callout>
+
+Em aplicações client tradicionais, você normalmente mantém a conexão aberta durante toda a sessão. Em scripts, jobs e processos de vida curta, feche-a explicitamente quando não precisar mais de atualizações.
+
+## Próximos passos
+
+- [Crie sua primeira flag no dashboard](/docs/getting-started/create-first-flag)
+- [Entenda os tipos de flag](/docs/concepts/flags)
+- [Veja padrões de inicialização mais completos](/docs/sdk/javascript/initialization)

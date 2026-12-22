@@ -1,0 +1,97 @@
+{
+  "tabs": {
+    "flags": "Flags",
+    "members": "Members",
+    "history": "History",
+    "settings": "Settings"
+  },
+  "create": {
+    "title": "Create project",
+    "subtitle": "Add a new project to your organization",
+    "nameLabel": "Project name",
+    "namePlaceholder": "My App",
+    "slugLabel": "Slug",
+    "slugPlaceholder": "my-app",
+    "submit": "Create project",
+    "submitting": "Creating…",
+    "cancel": "Cancel",
+    "errorCreate": "Failed to create project"
+  },
+  "settings": {
+    "general": {
+      "title": "General",
+      "nameLabel": "Name",
+      "slugLabel": "Slug",
+      "save": "Save changes",
+      "saving": "Saving…",
+      "saved": "Project saved",
+      "errorSave": "Failed to save project"
+    },
+    "publicKey": {
+      "title": "Public key (browser SDK)",
+      "description": "Use this key in the browser SDK. It is public, read-only and safe to expose in your app.",
+      "empty": "Generating…",
+      "copy": "Copy",
+      "copied": "Copied!",
+      "regenerate": "↻ Regenerate public key",
+      "regenerating": "Regenerating…",
+      "regenerated": "Public key regenerated",
+      "errorRegenerate": "Failed to regenerate public key"
+    },
+    "apiKey": {
+      "title": "Secret key (server SDK)",
+      "description": "Use this key in server SDKs. Never expose it in the browser or in public code.",
+      "copy": "Copy",
+      "copied": "Copied!",
+      "reveal": "Reveal",
+      "hide": "Hide",
+      "regenerateHint": "Regenerate the key to get a new one",
+      "securityNote": "For security, your key is only shown right after it is generated. Regenerate it to get a new one.",
+      "regenerate": "↻ Regenerate key",
+      "regenerating": "Regenerating…",
+      "regenerated": "API key regenerated",
+      "errorRegenerate": "Failed to regenerate API key"
+    },
+    "webhook": {
+      "title": "Webhook",
+      "description": "Receive a POST request when a flag changes.",
+      "urlLabel": "Webhook URL",
+      "urlPlaceholder": "https://your-app.com/webhook",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Webhook saved",
+      "errorSave": "Failed to save webhook"
+    },
+    "toggle": {
+      "reactivate": {
+        "title": "Reactivate project",
+        "description": "Restore this project to the regular project list for all members with access.",
+        "action": "Reactivate project",
+        "confirmTitle": "Reactivate project?",
+        "confirmDescription": "This will make the project visible again to every member who already has access to it.",
+        "confirmLabel": "Reactivate project"
+      },
+      "deactivate": {
+        "title": "Deactivate project",
+        "description": "Inactive projects are hidden from regular members. Project admins and org owners can still access them.",
+        "action": "Deactivate project",
+        "confirmTitle": "Deactivate project?",
+        "confirmDescription": "Regular members will stop seeing this project in the project list. Project admins and org owners will still be able to access it.",
+        "confirmLabel": "Deactivate project"
+      },
+      "updating": "Updating…",
+      "reactivated": "Project reactivated",
+      "deactivated": "Project deactivated",
+      "error": "Failed to update project status"
+    },
+    "delete": {
+      "title": "Delete project",
+      "description": "Permanently delete this project and all of its flags. This action cannot be undone.",
+      "action": "Delete project",
+      "confirmTitle": "Delete project?",
+      "confirmDescription": "This permanently removes the project, its flags and related history. You will not be able to recover it later.",
+      "confirmLabel": "Delete project",
+      "error": "Failed to delete project"
+    }
+  }
+}

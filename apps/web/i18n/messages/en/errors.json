@@ -1,0 +1,31 @@
+{
+  "tryAgain": "Try again",
+  "backToHome": "Back to home",
+  "goToLogin": "Go to login",
+  "goToOrganizations": "Go to organizations",
+  "notFound": {
+    "badge": "404 · Not found",
+    "title": "This page slipped past the gate.",
+    "description": "The URL may be wrong, the resource may no longer exist, or you may need to sign in before opening this area."
+  },
+  "generic": {
+    "badge": "Something went wrong",
+    "title": "The gate needs a moment.",
+    "description": "An unexpected error happened while loading this page. Try again, or head back home and come in through the front door."
+  },
+  "session": {
+    "badge": "Session expired",
+    "title": "Your session has expired.",
+    "description": "Sign in again to keep using the dashboard. Your data is safe — we will pick up right where you left off."
+  },
+  "connection": {
+    "badge": "Connection issue",
+    "title": "We couldn't reach the gate.",
+    "description": "Your connection dropped while we were loading this area. Check your network and try again."
+  },
+  "planLimit": {
+    "badge": "Plan limit",
+    "title": "This action is beyond your current plan.",
+    "description": "Your plan does not cover this action right now. Upgrade or free up usage to keep going."
+  }
+}

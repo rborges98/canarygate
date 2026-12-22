@@ -1,0 +1,33 @@
+{
+  "searchPlaceholder": "Filter by flag or member...",
+  "allEnvironments": "All environments",
+  "noEntries": "No entries found",
+  "loadingMore": "Loading more entries...",
+  "showingAll": "{count, plural, one {Showing # entry} other {Showing all # entries}}",
+  "enabled": "enabled",
+  "disabled": "disabled",
+  "changedFrom": "changed from",
+  "to": "to",
+  "action": {
+    "created": "created",
+    "deleted": "deleted",
+    "toggled": "toggled",
+    "rolloutUpdated": "changed rollout of",
+    "updated": "updated"
+  },
+  "actionFilter": {
+    "all": "All actions",
+    "created": "Created",
+    "deleted": "Deleted",
+    "toggled": "Toggled",
+    "rolloutUpdated": "Rollout changed",
+    "updated": "Updated"
+  },
+  "time": {
+    "justNow": "just now",
+    "minutesAgo": "{count, plural, one {# minute ago} other {# minutes ago}}",
+    "hoursAgo": "{count, plural, one {# hour ago} other {# hours ago}}",
+    "yesterday": "yesterday",
+    "daysAgo": "{count, plural, one {# day ago} other {# days ago}}"
+  }
+}

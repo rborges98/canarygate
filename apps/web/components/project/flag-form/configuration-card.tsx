@@ -1,6 +1,7 @@
 'use client'
 
 import { useFormContext, useWatch, Controller } from 'react-hook-form'
+import { useTranslations } from 'next-intl'
 import { cn } from '@/shared/utils'
 import { ToggleLeft, BarChart2, Rocket, SlidersHorizontal } from 'lucide-react'
 import { Slider } from '@/components/ui/slider'
@@ -8,6 +9,7 @@ import { ToggleSwitch } from '@/components/ui/toggle-switch'
 import type { FlagFormData, FlagType } from './shared'
 
 export function ConfigurationCard() {
+  const t = useTranslations('flags')
   const { control, setValue } = useFormContext<FlagFormData>()
   const [type, defaultEnabled, rolloutPercent] = useWatch({
     control,
@@ -27,7 +29,7 @@ export function ConfigurationCard() {
       <div className="mb-4 flex items-center gap-2">
         <SlidersHorizontal size={14} className="text-cg-neutral-300" />
         <span className="text-[13px] font-semibold text-white">
-          Configuration
+          {t('configuration.title')}
         </span>
       </div>
 
@@ -37,14 +39,14 @@ export function ConfigurationCard() {
             {
               value: 'boolean' as FlagType,
               Icon: ToggleLeft,
-              label: 'Boolean',
-              desc: 'Simple ON/OFF switch for features. Best for rapid deployments.'
+              label: t('configuration.boolean.label'),
+              desc: t('configuration.boolean.description')
             },
             {
               value: 'rollout' as FlagType,
               Icon: BarChart2,
-              label: 'Rollout',
-              desc: 'Percentage-based gradual release. Ideal for controlled rollouts.'
+              label: t('configuration.rollout.label'),
+              desc: t('configuration.rollout.description')
             }
           ] as const
         ).map(({ value, Icon, label, desc }) => {
@@ -106,7 +108,7 @@ export function ConfigurationCard() {
                   )}
                 />
                 <span className="text-[12px] font-semibold text-white">
-                  Default State
+                  {t('configuration.defaultState')}
                 </span>
               </div>
             </div>
@@ -117,7 +119,9 @@ export function ConfigurationCard() {
                   defaultEnabled ? 'text-cg-green-100' : 'text-cg-red-100'
                 )}
               >
-                {defaultEnabled ? 'ENABLED' : 'DISABLED'}
+                {defaultEnabled
+                  ? t('configuration.enabled')
+                  : t('configuration.disabled')}
               </span>
               <Controller
                 name="defaultEnabled"
@@ -155,7 +159,7 @@ export function ConfigurationCard() {
             <div className="mb-3 flex items-center gap-2">
               <Rocket size={13} className="text-cg-indigo-200" />
               <span className="text-[12px] font-semibold text-white">
-                Rollout Strategy
+                {t('configuration.rolloutStrategy')}
               </span>
             </div>
             <div className="mb-3 flex items-baseline justify-between">
@@ -163,7 +167,7 @@ export function ConfigurationCard() {
                 {rolloutPercent}%
               </span>
               <span className="text-cg-red-100 font-mono text-[10px]">
-                {falsePercent}% disabled
+                {t('configuration.disabledPercent', { value: falsePercent })}
               </span>
             </div>
             <Controller

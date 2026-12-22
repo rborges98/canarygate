@@ -1,0 +1,57 @@
+---
+title: Tempo real e SSE
+description: Como reagir a atualizações de flags em tempo real com o SDK Go.
+keywords: ['sse', 'realtime', 'real-time', 'live updates', 'subscriptions', 'go']
+aliases: ['server-sent events', 'realtime', 'real-time']
+---
+
+## Conexão automática
+
+`Init()` sempre começa com uma requisição de snapshot que carrega as flags atuais. Quando `Options.Stream` é `true`, o cliente então abre uma conexão SSE (`/sdk/stream`) e as flags são atualizadas em segundo plano sem polling.
+
+```go
+client := canarygate.New("cg_key", canarygate.Options{
+    Stream: true,
+})
+
+if err := client.Init(); err != nil {
+    log.Fatal(err)
+}
+defer client.Disconnect()
+
+// From this point on, client.GetFlag() always returns the latest
+// value without needing a manual refetch
+```
+
+Se a conexão cair, o cliente reconecta com backoff exponencial (`ReconnectDelay`, limitado por `MaxReconnectDelay`). Quando o cache está desatualizado no momento da reconexão, o snapshot é buscado novamente antes de os eventos do stream serem processados. Se nenhum dado chegar dentro de `HeartbeatTimeoutMs`, a conexão é abortada e uma reconexão é disparada.
+
+## `IsStale()`
+
+Retorna `true` quando a última sincronização de flags falhou ou a conexão de stream está inativa (por exemplo, durante uma reconexão). Use isso para detectar um estado degradado.
+
+```go
+if client.IsStale() {
+    // Data may be stale
+    // Consider reloading or showing a warning to the user
+}
+```
+
+## `GetLastSyncAt()`
+
+Retorna o timestamp ISO (`*string`) da última sincronização bem-sucedida, ou `nil` se `Init()` ainda não tiver sido concluído.
+
+```go
+if lastSync := client.GetLastSyncAt(); lastSync != nil {
+    log.Printf("Flags updated at %s", *lastSync)
+}
+```
+
+## `Disconnect()`
+
+Fecha a conexão de stream (se houver) e libera recursos. Sempre chame isso no encerramento:
+
+```go
+defer client.Disconnect()
+```
+
+Após `Disconnect()`, `GetFlag()` continua retornando os últimos valores conhecidos, mas o cliente não recebe mais atualizações.

@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useRef, useState, useTransition } from 'react'
-import Link from 'next/link'
+import { useTranslations } from 'next-intl'
+import { Link } from '@/i18n/navigation'
 import { Badge, type BadgeColor } from '@/components/ui/badge'
 import { SearchInput } from '@/components/ui/search-input'
 import { PlanGatedLink } from '@/components/billing/plan-gated-link'
@@ -65,6 +66,18 @@ export function FlagsList({
   plan = 'free',
   createFlagBlocked = false
 }: Props) {
+  const t = useTranslations('flags')
+  const filterLabels: Record<FilterTab, string> = {
+    all: t('list.filters.all'),
+    enabled: t('list.filters.enabled'),
+    disabled: t('list.filters.disabled'),
+    rollout: t('list.filters.rollout')
+  }
+  const statusLabels: Record<FlagItem['status'], string> = {
+    enabled: t('list.status.enabled'),
+    disabled: t('list.status.disabled'),
+    rollout: t('list.status.rollout')
+  }
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState<FilterTab>('all')
   const [items, setItems] = useState(flags)
@@ -73,6 +86,14 @@ export function FlagsList({
   const [isPending, startTransition] = useTransition()
   const [sentinelVisible, setSentinelVisible] = useState(false)
   const sentinelRef = useRef<HTMLDivElement>(null)
+  const [previousFlags, setPreviousFlags] = useState(flags)
+
+  if (flags !== previousFlags) {
+    setPreviousFlags(flags)
+    setItems(flags)
+    setServerTotal(total)
+    setCurrentPage(page)
+  }
 
   const hasMore = items.length < serverTotal
 
@@ -99,8 +120,8 @@ export function FlagsList({
       return
     }
 
-    setSentinelVisible(false)
     startTransition(async () => {
+      setSentinelVisible(false)
       const next = await loadMoreFlags(
         orgId,
         projectId,
@@ -127,6 +148,7 @@ export function FlagsList({
   const filtered = items.filter((f) => {
     const matchesSearch =
       f.key.toLowerCase().includes(search.toLowerCase()) ||
+      f.name.toLowerCase().includes(search.toLowerCase()) ||
       f.description.toLowerCase().includes(search.toLowerCase())
     const matchesFilter = filter === 'all' || f.status === filter
     return matchesSearch && matchesFilter
@@ -138,7 +160,7 @@ export function FlagsList({
         <SearchInput
           value={search}
           onChange={setSearch}
-          placeholder="Search flags..."
+          placeholder={t('list.searchPlaceholder')}
           className="w-full min-w-0 sm:w-auto sm:flex-1"
         />
 
@@ -155,7 +177,7 @@ export function FlagsList({
                     : 'border-cg-bg-100 text-cg-neutral-500 hover:text-cg-neutral-300'
                 )}
               >
-                {tab}
+                {filterLabels[tab]}
               </button>
             )
           )}
@@ -165,28 +187,28 @@ export function FlagsList({
           href={`/orgs/${orgSlug}/projects/${projectSlug}/flags/new`}
           blocked={createFlagBlocked}
           plan={plan}
-          featureLabel="feature flags"
+          featureLabel={t('featureLabel')}
           className="bg-cg-indigo-300 hover:bg-cg-indigo-400 w-full rounded-lg px-4 py-2 text-center text-[11px] font-semibold text-white transition-colors sm:ml-auto sm:w-fit sm:text-[12px]"
         >
-          + New flag
+          {t('list.newFlag')}
         </PlanGatedLink>
       </div>
 
       <div className="flex flex-col gap-1.5">
         {items.length === 0 ? (
           <div className="flex flex-col items-center gap-3 py-16 text-center">
-            <p className="text-cg-neutral-200 font-sans text-[13px] font-semibold">No flags yet</p>
+            <p className="text-cg-neutral-200 font-sans text-[13px] font-semibold">{t('list.emptyTitle')}</p>
             <p className="text-cg-neutral-500 font-sans text-[11px] leading-relaxed max-w-xs">
-              This environment has no feature flags. Create your first flag to start controlling feature rollouts.
+              {t('list.emptyDescription')}
             </p>
             <PlanGatedLink
               href={`/orgs/${orgSlug}/projects/${projectSlug}/flags/new`}
               blocked={createFlagBlocked}
               plan={plan}
-              featureLabel="feature flags"
+              featureLabel={t('featureLabel')}
               className="bg-cg-indigo-300 hover:bg-cg-indigo-400 mt-1 rounded-lg px-4 py-2 text-[12px] font-semibold text-white transition-colors"
             >
-              + Create flag
+              {t('list.createFlag')}
             </PlanGatedLink>
           </div>
         ) : (
@@ -205,8 +227,13 @@ export function FlagsList({
                   )}
                 />
                 <div className="min-w-0">
-                  <div className="truncate font-mono text-[12px] font-semibold text-white sm:text-[13px]">
-                    {flag.key}
+                  <div className="flex min-w-0 items-baseline gap-2">
+                    <span className="truncate text-[12px] font-semibold text-white sm:text-[13px]">
+                      {flag.name}
+                    </span>
+                    <span className="text-cg-neutral-500 truncate font-mono text-[10px] sm:text-[11px]">
+                      {flag.key}
+                    </span>
                   </div>
                   <div className="text-cg-neutral-300 mt-0.5 truncate text-[10px] sm:text-[11px]">
                     {flag.description}
@@ -226,16 +253,16 @@ export function FlagsList({
                   </div>
                 ) : (
                   <Badge color={FLAG_STATUS_BADGE_COLOR[flag.status]}>
-                    {flag.status}
+                    {statusLabels[flag.status]}
                   </Badge>
                 )}
               </Link>
             ))}
             {filtered.length === 0 && (
               <div className="flex flex-col items-center gap-2 py-16 text-center">
-                <p className="text-cg-neutral-200 font-sans text-[13px] font-semibold">No flags match your search</p>
+                <p className="text-cg-neutral-200 font-sans text-[13px] font-semibold">{t('list.noResultsTitle')}</p>
                 <p className="text-cg-neutral-500 font-sans text-[11px]">
-                  Try a different name or clear your filters.
+                  {t('list.noResultsDescription')}
                 </p>
               </div>
             )}
@@ -246,12 +273,12 @@ export function FlagsList({
       {items.length > 0 && hasMore && <div ref={sentinelRef} aria-hidden />}
       {isPending && hasMore && (
         <div className="text-cg-neutral-500 mt-4 py-2 text-center font-mono text-[11px]">
-          Loading more flags...
+          {t('list.loadingMore')}
         </div>
       )}
       {items.length > 0 && !hasMore && (
         <div className="text-cg-neutral-600 mt-4 text-center font-mono text-[10px]">
-          Showing all {serverTotal} flags
+          {t('list.showingAll', { count: serverTotal })}
         </div>
       )}
     </div>

@@ -16,24 +16,37 @@ const appDir = path.resolve(scriptDir, '..')
 const contentDir = path.join(appDir, 'content')
 const outputFile = path.join(appDir, 'public', 'docs-search-data.json')
 
+const LOCALES = ['pt', 'en']
+
 const SECTION_LABELS = {
-  '': 'Documentation',
-  'getting-started': 'Getting Started',
-  concepts: 'Concepts',
-  guides: 'Guides',
-  'api-reference': 'API Reference',
-  sdk: 'SDK',
-  'sdk/javascript': 'SDK / JavaScript'
+  en: {
+    '': 'Documentation',
+    'getting-started': 'Getting Started',
+    concepts: 'Concepts',
+    guides: 'Guides',
+    'api-reference': 'API Reference',
+    sdk: 'SDK',
+    'sdk/javascript': 'SDK / JavaScript'
+  },
+  pt: {
+    '': 'Documentação',
+    'getting-started': 'Primeiros passos',
+    concepts: 'Conceitos',
+    guides: 'Guias',
+    'api-reference': 'Referência da API',
+    sdk: 'SDK',
+    'sdk/javascript': 'SDK / JavaScript'
+  }
 }
 
 const SECTION_ORDER = {
-  Documentation: 0,
-  'Getting Started': 1,
-  Concepts: 2,
-  Guides: 3,
-  'SDK / JavaScript': 4,
-  SDK: 5,
-  'API Reference': 6
+  '': 0,
+  'getting-started': 1,
+  concepts: 2,
+  guides: 3,
+  'sdk/javascript': 4,
+  sdk: 5,
+  'api-reference': 6
 }
 
 async function collectMdxFiles(directoryPath) {
@@ -43,10 +56,6 @@ async function collectMdxFiles(directoryPath) {
       const entryPath = path.join(directoryPath, entry.name)
 
       if (entry.isDirectory()) {
-        if (directoryPath === contentDir && entry.name === 'docs') {
-          return []
-        }
-
         return collectMdxFiles(entryPath)
       }
 
@@ -121,14 +130,26 @@ function humanizeSegment(value) {
     .join(' ')
 }
 
-function deriveSectionLabel(slugSegments) {
+function deriveSectionLabel(slugSegments, locale) {
+  const pathKey = slugSegments.slice(0, 2).join('/')
+  const parentKey = slugSegments[0] ?? ''
+  const labels = SECTION_LABELS[locale] ?? SECTION_LABELS.en
+
+  return (
+    labels[pathKey] ??
+    labels[parentKey] ??
+    humanizeSegment(parentKey || 'documentation')
+  )
+}
+
+function deriveSectionOrder(slugSegments) {
   const pathKey = slugSegments.slice(0, 2).join('/')
   const parentKey = slugSegments[0] ?? ''
 
   return (
-    SECTION_LABELS[pathKey] ??
-    SECTION_LABELS[parentKey] ??
-    humanizeSegment(parentKey || 'documentation')
+    SECTION_ORDER[pathKey] ??
+    SECTION_ORDER[parentKey] ??
+    Number.MAX_SAFE_INTEGER
   )
 }
 
@@ -232,8 +253,8 @@ function normalizeKeywords(frontmatter, slugSegments, sectionLabel) {
 
 function sortEntries(left, right) {
   const sectionDelta =
-    (SECTION_ORDER[left.section] ?? Number.MAX_SAFE_INTEGER) -
-    (SECTION_ORDER[right.section] ?? Number.MAX_SAFE_INTEGER)
+    (left.sectionOrder ?? Number.MAX_SAFE_INTEGER) -
+    (right.sectionOrder ?? Number.MAX_SAFE_INTEGER)
 
   if (sectionDelta !== 0) {
     return sectionDelta
@@ -253,57 +274,70 @@ function sortEntries(left, right) {
 }
 
 async function main() {
-  const files = await collectMdxFiles(contentDir)
+  const entries = (
+    await Promise.all(
+      LOCALES.map(async (locale) => {
+        const localeDir = path.join(contentDir, locale)
+        const files = await collectMdxFiles(localeDir)
 
-  const entries = await Promise.all(
-    files.map(async (filePath) => {
-      const fileContents = await fs.readFile(filePath, 'utf8')
-      const { data, content } = matter(fileContents, { engines: yamlEngine })
+        return Promise.all(
+          files.map(async (filePath) => {
+            const fileContents = await fs.readFile(filePath, 'utf8')
+            const { data, content } = matter(fileContents, {
+              engines: yamlEngine
+            })
 
-      if (data.searchable === false) {
-        return null
-      }
+            if (data.searchable === false) {
+              return null
+            }
 
-      const relativeFilePath = path.relative(contentDir, filePath)
-      const slug = toSlugSegments(relativeFilePath)
-      const url = slug.length > 0 ? `/docs/${slug.join('/')}` : '/docs'
-      const section = deriveSectionLabel(slug)
-      const textContent = stripMdx(content)
-      const headings = extractHeadings(content)
-      const title =
-        normalizeString(data.title) ??
-        humanizeSegment(slug.at(-1) ?? 'documentation')
-      const description =
-        normalizeString(data.description) ?? extractSummary(data, textContent)
-      const summary = extractSummary(data, textContent)
-      const aliases = normalizeStringArray(data.aliases)
-      const searchBoost =
-        normalizeNumber(data.searchBoost) ?? (data.asIndexPage ? 3 : 1)
+            const relativeFilePath = path.relative(localeDir, filePath)
+            const slug = toSlugSegments(relativeFilePath)
+            const url = slug.length > 0 ? `/docs/${slug.join('/')}` : '/docs'
+            const section = deriveSectionLabel(slug, locale)
+            const textContent = stripMdx(content)
+            const headings = extractHeadings(content)
+            const title =
+              normalizeString(data.title) ??
+              humanizeSegment(slug.at(-1) ?? 'documentation')
+            const description =
+              normalizeString(data.description) ??
+              extractSummary(data, textContent)
+            const summary = extractSummary(data, textContent)
+            const aliases = normalizeStringArray(data.aliases)
+            const searchBoost =
+              normalizeNumber(data.searchBoost) ??
+              (data.asIndexPage ? 3 : 1)
 
-      return {
-        id: slug.length > 0 ? slug.join('/') : 'index',
-        slug,
-        url,
-        title,
-        description,
-        summary,
-        section,
-        subsection: deriveSubsectionLabel(slug),
-        headings,
-        keywords: normalizeKeywords(data, slug, section),
-        aliases,
-        content: textContent,
-        readingTimeMinutes: estimateReadingTime(textContent),
-        searchable: data.searchable !== false,
-        isIndexPage: Boolean(data.asIndexPage),
-        searchBoost,
-        canonical: normalizeString(data.canonical),
-        ogTitle: normalizeString(data.ogTitle),
-        ogDescription: normalizeString(data.ogDescription),
-        ogImage: normalizeString(data.ogImage)
-      }
-    })
-  )
+            return {
+              id: `${locale}:${slug.length > 0 ? slug.join('/') : 'index'}`,
+              locale,
+              slug,
+              url,
+              title,
+              description,
+              summary,
+              section,
+              sectionOrder: deriveSectionOrder(slug),
+              subsection: deriveSubsectionLabel(slug),
+              headings,
+              keywords: normalizeKeywords(data, slug, section),
+              aliases,
+              content: textContent,
+              readingTimeMinutes: estimateReadingTime(textContent),
+              searchable: data.searchable !== false,
+              isIndexPage: Boolean(data.asIndexPage),
+              searchBoost,
+              canonical: normalizeString(data.canonical),
+              ogTitle: normalizeString(data.ogTitle),
+              ogDescription: normalizeString(data.ogDescription),
+              ogImage: normalizeString(data.ogImage)
+            }
+          })
+        )
+      })
+    )
+  ).flat()
 
   const searchEntries = entries.filter(Boolean).sort(sortEntries)
 

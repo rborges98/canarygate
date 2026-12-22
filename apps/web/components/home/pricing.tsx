@@ -1,6 +1,7 @@
 'use client'
 
-import Link from 'next/link'
+import { useTranslations } from 'next-intl'
+import { Link } from '@/i18n/navigation'
 import { motion } from 'motion/react'
 import { ShimmerBadge } from '@/components/ui/shimmer-badge'
 import { getPricingPlans } from './pricing-plans'
@@ -11,7 +12,9 @@ type V2PricingProps = {
 }
 
 export function V2Pricing({ earlyAccess }: V2PricingProps) {
-  const plans = getPricingPlans(earlyAccess)
+  const t = useTranslations('home')
+  const plans = getPricingPlans(earlyAccess, t)
+
   return (
     <section className="border-cg-bg-100 border-t py-16 sm:py-28">
       <div className="mx-auto max-w-6xl px-4 sm:px-8">
@@ -23,12 +26,12 @@ export function V2Pricing({ earlyAccess }: V2PricingProps) {
           className="mb-12 flex flex-col gap-3"
         >
           <h2 className="text-cg-neutral-100 text-3xl font-semibold sm:text-4xl">
-            Your next deploy can be your safest one.
+            {t('pricing.heading')}
           </h2>
           <p className="text-cg-neutral-300 text-base">
             {earlyAccess
-              ? 'Plans are per organization: your first organization is free, and you can join as many others as you want. If you\u2019re in early access, your free organization is upgraded to Starter plan limits at no cost — Enterprise is the only paid plan. No credit card, no per-seat math.'
-              : 'Plans are per organization: your first organization is free, and you can join as many others as you want. Pricing is still being finalized — what you see today are the limits each plan includes.'}
+              ? t('pricing.subtitleEarlyAccess')
+              : t('pricing.subtitleDefault')}
           </p>
         </motion.div>
 
@@ -36,8 +39,8 @@ export function V2Pricing({ earlyAccess }: V2PricingProps) {
           {earlyAccess && (
             <div className="absolute -top-4 left-1/2 z-10 -translate-x-1/2 sm:-top-5">
               <ShimmerBadge
-                label="🚀 Early access · Starter limits, free"
-                shortLabel="🚀 Early access"
+                label={t('pricing.earlyAccessBadge')}
+                shortLabel={t('pricing.earlyAccessShortBadge')}
               />
             </div>
           )}
@@ -58,23 +61,21 @@ export function V2Pricing({ earlyAccess }: V2PricingProps) {
         >
           <h3 className="text-cg-neutral-100 text-2xl font-bold sm:text-3xl">
             {earlyAccess
-              ? 'Try everything. Tell us what you\u2019d pay for.'
-              : 'Plans are per organization.'}
+              ? t('pricing.bottomHeadingEarlyAccess')
+              : t('pricing.bottomHeadingDefault')}
           </h3>
           <p className="text-cg-neutral-400 leading-relaxed">
             {earlyAccess
-              ? 'In early access, your free organization already has the Starter limits — every feature unlocked, no card required. Enterprise is next, and it ships with billing. Your first organization is free, and you can be invited to as many others as you want.'
-              : 'Your first organization is free for solo use, and you can be invited to as many others as you want. Starter and Enterprise cover what teams get next — pricing lands once billing ships.'}
+              ? t('pricing.bottomParagraphEarlyAccess')
+              : t('pricing.bottomParagraphDefault')}
           </p>
           <Link
             href="/login"
             className="bg-cg-indigo-400 hover:bg-cg-indigo-300 inline-flex items-center self-start rounded-lg px-6 py-3 text-sm font-semibold text-white transition-colors"
           >
-            Get started free →
+            {t('pricing.cta')}
           </Link>
-          <p className="text-cg-neutral-500 text-sm">
-            No credit card. No contracts. Your account is your email.
-          </p>
+          <p className="text-cg-neutral-500 text-sm">{t('pricing.note')}</p>
         </motion.div>
       </div>
     </section>

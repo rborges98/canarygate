@@ -1,0 +1,101 @@
+---
+title: Tempo real e SSE
+description: Como reagir a atualizações de flags em tempo real.
+keywords: ['sse', 'realtime', 'real-time', 'live updates', 'subscriptions']
+aliases: ['server-sent events', 'realtime', 'real-time']
+---
+
+## Conexão automática
+
+SSE é exclusivo do ponto de entrada do servidor e está sempre ativo — não há opção para ativá-lo ou desativá-lo. O ponto de entrada do navegador nunca usa SSE; ele recebe atualizações via polling nativo (`pollIntervalMs`).
+
+`init()` sempre começa com uma requisição de snapshot que carrega as flags atuais. As atualizações em tempo real dependem do ponto de entrada:
+
+- **Navegador (`@canarygate/sdk/client`):** nunca usa SSE. As flags são carregadas via requisição de snapshot (`/sdk/flags`) e atualizadas automaticamente por polling a cada `pollIntervalMs` (padrão `30000`, limitado a um mínimo de `3000`ms, `0` desativa). Isso evita milhares de conexões SSE abertas vindas de navegadores.
+- **Servidor (`@canarygate/sdk/server`, para Node.js, Deno, Bun, Edge):** sempre abre uma conexão SSE após o snapshot. As flags passam então a ser atualizadas em segundo plano, sem polling.
+
+```ts
+// Server, real-time: snapshot + SSE stream (always on)
+import { CanaryGate } from '@canarygate/sdk/server'
+
+const realtimeClient = new CanaryGate('cg_key')
+await realtimeClient.init()
+
+// From this point on, realtimeClient.getFlag() always returns
+// the latest value without needing a manual refetch
+```
+
+Se o ponto de entrada do servidor for usado onde existe um `window` (navegador), o construtor lança erro; importe de `@canarygate/sdk/client` em vez disso. Da mesma forma, o ponto de entrada do cliente lança erro se usado em um ambiente sem `window`.
+
+## Reagindo a mudanças (React)
+
+Para que componentes React reflitam as mudanças de flags em tempo real, você precisa de um mecanismo de reatividade. O SDK não inclui integrações nativas para React, mas a implementação é simples:
+
+```tsx
+import { CanaryGate } from '@canarygate/sdk/client'
+import { useState, useEffect, useRef } from 'react'
+
+function useFlagEnabled(client: CanaryGate, key: string): boolean {
+  const [enabled, setEnabled] = useState(
+    () => client.getFlag(key)?.enabled ?? false
+  )
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const current = client.getFlag(key)?.enabled ?? false
+      setEnabled(current)
+    }, 500)
+
+    return () => clearInterval(interval)
+  }, [client, key])
+
+  return enabled
+}
+```
+
+<Callout type="info">
+  No servidor o stream SSE está sempre ativo; em navegadores, prefira o polling
+  integrado do SDK (`pollIntervalMs`). Como o SDK já faz polling internamente,
+  o `setInterval` do exemplo acima não é estritamente necessário — mas é
+  seguro mantê-lo.
+</Callout>
+
+## `isStale()`
+
+Retorna `true` quando a última sincronização de flags falhou ou a conexão do stream está caída (por exemplo, durante uma reconexão). Use-o para detectar um estado degradado.
+
+```ts
+if (client.isStale()) {
+  // Data may be stale
+  // Consider reloading or showing a warning to the user
+}
+```
+
+Use `isStale()` para monitorar a saúde da conexão em dashboards críticos.
+
+## `getLastSyncAt()`
+
+Retorna o timestamp ISO (`string | null`) da última sincronização bem-sucedida, ou `null` se `init()` ainda não tiver sido concluído.
+
+```ts
+const lastSync = client.getLastSyncAt()
+if (lastSync) {
+  console.log('Flags updated', Date.now() - new Date(lastSync).getTime(), 'ms ago')
+}
+```
+
+## `disconnect()`
+
+Fecha a conexão do stream (se houver) e libera os recursos. Sempre chame isto no encerramento:
+
+```ts
+// React:
+useEffect(() => {
+  return () => client.disconnect()
+}, [])
+
+// Node.js / script:
+process.on('SIGTERM', () => client.disconnect())
+```
+
+Após `disconnect()`, `getFlag()` continua retornando os últimos valores conhecidos, mas não receberá mais atualizações.

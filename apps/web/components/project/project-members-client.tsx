@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useMemo } from 'react'
+import { useTranslations } from 'next-intl'
 import { UserPlus } from 'lucide-react'
 import { Modal } from '@/components/ui/modal'
 import { Select } from '@/components/ui/select'
@@ -25,6 +26,8 @@ export function ProjectMembersClient({
   projectId,
   members: initialMembers
 }: Props) {
+  const t = useTranslations('members')
+  const tc = useTranslations('common')
   const plan = useOrgPlan()
   const [members] = useState<MemberItem[]>(initialMembers)
   const [inviteOpen, setInviteOpen] = useState(false)
@@ -34,6 +37,13 @@ export function ProjectMembersClient({
   const [inviting, setInviting] = useState(false)
   const [search, setSearch] = useState('')
   const [roleFilter, setRoleFilter] = useState('all')
+
+  const roleFilters = [
+    { value: 'all', label: t('filters.all') },
+    { value: 'owner', label: t('filters.owner') },
+    { value: 'admin', label: t('filters.admin') },
+    { value: 'member', label: t('filters.member') }
+  ] as const
 
   const projectMembers = useMemo(() => {
     return members
@@ -73,13 +83,13 @@ export function ProjectMembersClient({
         setUpgradeOpen(true)
         return
       }
-      toast.error(res.message ?? 'Failed to send invite')
+      toast.error(res.message ?? t('errors.sendInvite'))
       return
     }
     setInviteEmail('')
     setInviteRole('MEMBER')
     setInviteOpen(false)
-    toast.success('Invite sent')
+    toast.success(t('inviteSent'))
   }
 
   return (
@@ -88,34 +98,34 @@ export function ProjectMembersClient({
         <SearchInput
           value={search}
           onChange={setSearch}
-          placeholder="Search members..."
+          placeholder={t('searchMembers')}
           className="w-full lg:min-w-0"
         />
         <div className="flex flex-1 flex-wrap items-center gap-1.5">
-          {(['all', 'owner', 'admin', 'member'] as const).map((role) => (
+          {roleFilters.map((role) => (
             <button
-              key={role}
-              onClick={() => setRoleFilter(role)}
+              key={role.value}
+              onClick={() => setRoleFilter(role.value)}
               className={cn(
                 'rounded-md border px-3 py-1.5 font-mono text-[11px] font-semibold transition-colors',
-                roleFilter === role
+                roleFilter === role.value
                   ? 'border-cg-indigo-600 bg-cg-indigo-950 text-cg-indigo-100'
                   : 'border-cg-bg-100 text-cg-neutral-500 hover:text-cg-neutral-300'
               )}
             >
-              {role}
+              {role.label}
             </button>
           ))}
           <button
             onClick={() => setInviteOpen(true)}
             className="bg-cg-indigo-300 hover:bg-cg-indigo-400 ml-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-white transition-colors md:h-9 md:w-auto md:px-4 md:py-2"
-            aria-label="Invite to project"
+            aria-label={t('inviteToProject')}
           >
             <span className="md:hidden">
               <UserPlus size={16} strokeWidth={2} />
             </span>
             <span className="hidden text-[12px] font-semibold md:inline">
-              + Invite to project
+              + {t('inviteToProject')}
             </span>
           </button>
         </div>
@@ -127,10 +137,10 @@ export function ProjectMembersClient({
             (p) => p.projectId === projectId
           )
           const roleLabel = member.isOwner
-            ? 'Owner'
+            ? t('roles.owner')
             : projectAccess?.role === 'ADMIN'
-              ? 'Admin'
-              : 'Member'
+              ? t('roles.admin')
+              : t('roles.member')
 
           return (
             <div
@@ -155,7 +165,7 @@ export function ProjectMembersClient({
         {projectMembers.length === 0 && (
           <div className="border-cg-bg-100 flex items-center justify-center rounded-lg border py-12">
             <p className="text-cg-neutral-600 font-mono text-[11px]">
-              No members yet
+              {t('noMembersYet')}
             </p>
           </div>
         )}
@@ -169,10 +179,10 @@ export function ProjectMembersClient({
             </div>
             <div>
               <h3 className="mb-1 text-[15px] font-bold text-white">
-                Invite to project
+                {t('inviteToProject')}
               </h3>
               <p className="text-cg-neutral-300 text-[12px] leading-5">
-                They&apos;ll be added to the org and get access to this project.
+                {t('inviteProjectDescription')}
               </p>
             </div>
           </div>
@@ -181,7 +191,7 @@ export function ProjectMembersClient({
         <div className="flex flex-col gap-3 px-6 py-4">
           <div>
             <label className="text-cg-neutral-400 mb-1.5 block font-sans text-[11px]">
-              Email
+              {t('email')}
             </label>
             <input
               type="email"
@@ -193,12 +203,12 @@ export function ProjectMembersClient({
           </div>
           <div>
             <label className="text-cg-neutral-400 mb-1.5 block font-sans text-[11px]">
-              Project role
+              {t('projectRole')}
             </label>
             <Select
               options={[
-                { value: 'MEMBER', label: 'Member' },
-                { value: 'ADMIN', label: 'Admin' }
+                { value: 'MEMBER', label: t('roles.member') },
+                { value: 'ADMIN', label: t('roles.admin') }
               ]}
               value={inviteRole}
               onChange={(e) =>
@@ -214,13 +224,13 @@ export function ProjectMembersClient({
             onClick={handleSendInvite}
             disabled={inviting || !inviteEmail.trim()}
           >
-            {inviting ? 'Sending...' : 'Send invite'}
+            {inviting ? t('sending') : t('sendInvite')}
           </button>
           <button
             className="border-cg-bg-100 bg-cg-bg-100 text-cg-neutral-300 flex-1 rounded-lg border py-2.5 text-[12px] transition-colors hover:text-white"
             onClick={() => setInviteOpen(false)}
           >
-            Cancel
+            {tc('cancel')}
           </button>
         </div>
       </Modal>
@@ -229,7 +239,7 @@ export function ProjectMembersClient({
         open={upgradeOpen}
         onClose={() => setUpgradeOpen(false)}
         plan={plan}
-        featureLabel="team members"
+        featureLabel={t('teamMembers')}
       />
     </div>
   )

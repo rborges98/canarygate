@@ -6,7 +6,7 @@ import {
   flagEnvironments,
   environments
 } from '@canarygate/database/schema'
-import { hashApiKey, findProjectByApiKey } from '../db/projects.ts'
+import { hashApiKey, findProjectBySdkKey } from '../db/projects.ts'
 import { subscribe, unsubscribe } from '../sse/flag-emitter.ts'
 import { getFlagSnapshot, setFlagSnapshot } from '../cache/sdk-flags-cache.ts'
 
@@ -45,7 +45,7 @@ export function resolveSdkStreamAuthentication(input: {
 }
 
 type SdkProjectRow = NonNullable<
-  Awaited<ReturnType<typeof findProjectByApiKey>>
+  Awaited<ReturnType<typeof findProjectBySdkKey>>
 >
 type SdkEnvironmentRow = NonNullable<
   Awaited<ReturnType<typeof resolveEnvironment>>
@@ -76,7 +76,7 @@ async function resolveProjectAndEnvironment(
   apiKey: string,
   environmentSlug?: string
 ): Promise<ResolvedSdkProject> {
-  const project = await findProjectByApiKey(apiKey)
+  const project = await findProjectBySdkKey(apiKey)
   if (!project) {
     return { status: 'not-found' }
   }

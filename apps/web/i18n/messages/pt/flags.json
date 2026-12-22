@@ -1,0 +1,114 @@
+{
+  "featureLabel": "flags",
+  "list": {
+    "searchPlaceholder": "Buscar flags...",
+    "newFlag": "+ Nova flag",
+    "createFlag": "+ Criar flag",
+    "emptyTitle": "Nenhuma flag ainda",
+    "emptyDescription": "Este ambiente não tem flags. Crie sua primeira flag para começar a controlar os rollouts.",
+    "noResultsTitle": "Nenhuma flag corresponde à sua busca",
+    "noResultsDescription": "Tente outro nome ou limpe seus filtros.",
+    "loadingMore": "Carregando mais flags...",
+    "showingAll": "{count, plural, one {Exibindo # flag} other {Exibindo todas as # flags}}",
+    "filters": {
+      "all": "Todas",
+      "enabled": "Ativadas",
+      "disabled": "Desativadas",
+      "rollout": "Rollout"
+    },
+    "status": {
+      "enabled": "Ativada",
+      "disabled": "Desativada",
+      "rollout": "Rollout"
+    }
+  },
+  "header": {
+    "newTitle": "Nova flag",
+    "editTitle": "Editar flag",
+    "id": "ID: {key}",
+    "cancel": "Cancelar",
+    "saving": "Salvando…",
+    "createFlag": "Criar flag",
+    "saveChanges": "Salvar alterações"
+  },
+  "generalInfo": {
+    "title": "Informações gerais",
+    "name": "Nome da flag",
+    "namePlaceholder": "ex.: Acesso ao painel beta",
+    "key": "Chave",
+    "description": "Descrição",
+    "descriptionPlaceholder": "Descreva o propósito e o ciclo de vida desta flag..."
+  },
+  "configuration": {
+    "title": "Configuração",
+    "boolean": {
+      "label": "Booleano",
+      "description": "Chave liga/desliga simples para funcionalidades. Ideal para deploys rápidos."
+    },
+    "rollout": {
+      "label": "Rollout",
+      "description": "Rollout gradual baseado em percentual. Ideal para rollouts controlados."
+    },
+    "defaultState": "Estado padrão",
+    "enabled": "ATIVADA",
+    "disabled": "DESATIVADA",
+    "rolloutStrategy": "Estratégia de rollout",
+    "disabledPercent": "{value}% desativado"
+  },
+  "autoRollout": {
+    "title": "Auto-rollout",
+    "onlyRollout": "Disponível apenas para flags de rollout",
+    "increaseBy": "Aumentar em",
+    "maxRollout": "Rollout máximo",
+    "interval": "Intervalo",
+    "options": {
+      "hours": "Horas",
+      "days": "Dias",
+      "weeks": "Semanas"
+    },
+    "units": {
+      "hours": "{count, plural, one {hora} other {horas}}",
+      "days": "{count, plural, one {dia} other {dias}}",
+      "weeks": "{count, plural, one {semana} other {semanas}}"
+    },
+    "summary": "+{increaseBy}% a cada {everyValue} {unit} · concluído em {doneIn}",
+    "nextIncrease": "Próximo aumento: {date}"
+  },
+  "schedule": {
+    "title": "Agendamento",
+    "cancelTitle": "Cancelar ação agendada?",
+    "cancelDescription": "Esta flag tem um agendamento pendente que ainda não foi executado. Desativá-la cancelará a ação agendada.",
+    "keep": "Manter agendamento",
+    "cancel": "Cancelar agendamento",
+    "dateTime": "Data e hora",
+    "action": "Ação",
+    "enabled": "Ativada",
+    "disabled": "Desativada",
+    "rolloutPercent": "Rollout %"
+  },
+  "replicate": {
+    "title": "Ambientes",
+    "replicateToAll": "Replicar para todos",
+    "selectAtLeastOne": "Selecione pelo menos um ambiente"
+  },
+  "form": {
+    "somethingWentWrong": "Algo deu errado",
+    "saved": "Flag salva",
+    "created": "Flag criada",
+    "selectAtLeastOne": "Selecione pelo menos um ambiente",
+    "deleteFailed": "Falha ao excluir a flag",
+    "delete": {
+      "title": "Excluir flag",
+      "description": "Exclua esta flag permanentemente. Esta ação não pode ser desfeita.",
+      "actionLabel": "Excluir flag",
+      "confirmTitle": "Excluir flag?",
+      "confirmDescription": "Isso remove permanentemente a configuração da flag, as regras de rollout e o histórico de alterações vinculados a ela. Não será possível recuperá-la depois.",
+      "confirmLabel": "Excluir flag"
+    }
+  },
+  "environments": {
+    "production": "Produção",
+    "staging": "Homologação",
+    "development": "Desenvolvimento"
+  }
+}

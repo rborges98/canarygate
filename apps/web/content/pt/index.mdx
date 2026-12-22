@@ -1,0 +1,84 @@
+---
+title: Introdução
+description: O que é o CanaryGate e por que usar feature flags.
+keywords:
+  [
+    'canarygate',
+    'feature flags',
+    'gradual rollout',
+    'real-time updates',
+    'documentation'
+  ]
+aliases: ['docs', 'documentation']
+searchBoost: 10
+asIndexPage: true
+---
+
+## O que é o CanaryGate?
+
+CanaryGate é uma plataforma de **feature flag** para times que precisam lançar mudanças com mais segurança, sem depender de um novo deploy para ligar, desligar ou liberar uma feature gradualmente em produção.
+
+Com o CanaryGate você pode:
+
+- Ligar ou desligar features na hora, **sem fazer novo deploy**
+- Liberar mudanças gradualmente para um percentual crescente de usuários
+- Agendar ativações automáticas em um horário específico
+- Receber atualizações **em tempo real** via SSE, para que o SDK se atualize sem polling
+- Organizar flags por projeto e environment, com trilha de auditoria completa
+
+## Quando faz sentido usar o CanaryGate
+
+Use o CanaryGate quando você quer:
+
+- Subir código antes de expor a feature para todo mundo
+- Reduzir o risco do rollout com fases como `5% -> 25% -> 100%`
+- Reverter rapidamente uma mudança problemática sem um novo deploy
+- Separar comportamentos por environment, projeto ou organização
+- Medir o impacto de uma feature antes de abri-la para toda a base de usuários
+
+Se hoje você controla lançamentos com env vars, branches de longa duração ou deploys manuais para ativar features, o CanaryGate substitui esse fluxo por uma camada de controle operacional mais previsível.
+
+## Caminho recomendado para começar
+
+Para chegar à sua primeira flag em produção sem travar no meio do caminho, siga esta sequência:
+
+1. **Prepare a configuração no dashboard**: organização, projeto, environment e API Key.
+2. **Instale e inicialize o SDK** na sua aplicação.
+3. **Crie sua primeira flag** e valide o comportamento no código.
+
+Esse fluxo evita o problema de onboarding mais comum: chegar à etapa do SDK sem uma Chave de API pronta, ou criar uma flag sem clareza sobre o tipo e o environment dela.
+
+## Comece por aqui
+
+<Cards>
+  <Cards.Card title="Instalação" href="/docs/getting-started/installation" />
+  <Cards.Card title="Quickstart" href="/docs/getting-started/quickstart" />
+  <Cards.Card
+    title="Criar a Primeira Flag"
+    href="/docs/getting-started/create-first-flag"
+  />
+  <Cards.Card title="SDK JavaScript" href="/docs/sdk/javascript" />
+  <Cards.Card title="SDK Go" href="/docs/sdk/go" />
+</Cards>
+
+## O que você vai aprender nas primeiras páginas
+
+### Instalação
+
+Explica os requisitos, onde obter sua API Key e como preparar a aplicação para inicializar o SDK corretamente.
+
+### Quickstart
+
+Mostra a integração mínima necessária para conectar o SDK, carregar as flags e tratar o caminho básico de sucesso e falha.
+
+### Criar a Primeira Flag
+
+Mostra como escolher entre uma flag booleana e um rollout, como nomear a flag e como validar o resultado no código.
+
+## Código aberto
+
+O CanaryGate é código aberto. O código-fonte completo está disponível no [GitHub](https://github.com/canarygate/canarygate) — você pode inspecionar o código, contribuir ou fazer self-host na sua própria infraestrutura.
+
+A versão hospedada em [canarygate.io](https://canarygate.io) é a oferta gerenciada: sem infraestrutura para manter. No momento ela é gratuita durante a fase beta, com preços planejados para o futuro.
+
+Se você preferir fazer self-host, veja a [configuração com docker-compose no repositório](https://github.com/canarygate/canarygate).

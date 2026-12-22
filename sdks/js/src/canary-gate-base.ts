@@ -13,6 +13,7 @@ const DEFAULT_HEARTBEAT_TIMEOUT_MS = 65_000
 const DEFAULT_POLL_INTERVAL_MS = 30_000
 const MIN_POLL_INTERVAL_MS = 3_000
 const DEFAULT_BASE_URL = 'https://api.canarygate.dev'
+const FETCH_TIMEOUT_MS = 15_000
 
 function resolveBaseUrl(): string {
   if (
@@ -170,7 +171,10 @@ export class CanaryGateBase {
     try {
       const headers: Record<string, string> = { 'X-Api-Key': this.apiKey }
       if (this.environment) headers['X-Environment'] = this.environment
-      const res = await fetch(`${this.baseUrl}/sdk/flags`, { headers })
+      const res = await fetch(`${this.baseUrl}/sdk/flags`, {
+        headers,
+        signal: AbortSignal.timeout(FETCH_TIMEOUT_MS)
+      })
       if (!res.ok) {
         console.error(
           `[canarygate] Failed to fetch flags: ${res.status} ${res.statusText}`

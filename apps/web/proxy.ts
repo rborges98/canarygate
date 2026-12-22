@@ -1,5 +1,7 @@
+import createMiddleware from 'next-intl/middleware'
 import { NextRequest, NextResponse } from 'next/server'
 import { getSessionCookie } from 'better-auth/cookies'
+import { routing } from './i18n/routing'
 
 const PUBLIC_PATHS = [
   '/',
@@ -14,8 +16,24 @@ const PUBLIC_PATHS = [
   '/opengraph-image'
 ]
 
+const intlMiddleware = createMiddleware(routing)
+
+const LOCALE_PREFIX = /^\/(pt|en)(?=\/|$)/
+
+function stripLocale(pathname: string) {
+  return pathname.replace(LOCALE_PREFIX, '') || '/'
+}
+
+function localeFromPath(pathname: string) {
+  return pathname.match(LOCALE_PREFIX)?.[1]
+}
+
 function isPublicAssetPath(pathname: string) {
   return /\.[^/]+$/.test(pathname)
+}
+
+function isApiPath(pathname: string) {
+  return pathname === '/api' || pathname.startsWith('/api/')
 }
 
 function isPublicPath(pathname: string) {
@@ -31,17 +49,21 @@ function isPublicPath(pathname: string) {
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
 
-  if (isPublicAssetPath(pathname) || isPublicPath(pathname)) {
+  if (!isPublicAssetPath(pathname)) {
+    const pathnameWithoutLocale = stripLocale(pathname)
+
+    if (!isPublicPath(pathnameWithoutLocale) && !getSessionCookie(request)) {
+      const locale = localeFromPath(pathname)
+      const loginPath = locale === 'en' ? '/en/login' : '/login'
+      return NextResponse.redirect(new URL(loginPath, request.url))
+    }
+  }
+
+  if (isApiPath(pathname) || isPublicAssetPath(pathname)) {
     return NextResponse.next()
   }
 
-  const sessionCookie = getSessionCookie(request)
-
-  if (!sessionCookie) {
-    return NextResponse.redirect(new URL('/login', request.url))
-  }
-
-  return NextResponse.next()
+  return intlMiddleware(request)
 }
 
 export const config = {

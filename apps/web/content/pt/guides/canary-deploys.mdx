@@ -1,0 +1,90 @@
+---
+title: Canary Deploys
+description: Use rollout flags para expor novas versões de forma gradual e fazer rollback sem redeploy.
+keywords:
+  [
+    'canary deploy',
+    'canary release',
+    'progressive delivery',
+    'rollback',
+    'rollout'
+  ]
+aliases: ['progressive delivery', 'canary release']
+---
+
+## O que é um canary deploy
+
+Um **canary deploy** é a prática de expor uma nova versão do software a uma pequena porcentagem dos usuários antes de fazer o rollout completo. Se algo der errado, você reverte na hora — sem redeploy.
+
+Com o CanaryGate, você faz canary deploys no nível da feature, não no nível da infraestrutura.
+
+## Configurando o canary
+
+### 1. Crie uma flag de rollout
+
+```ts
+// In the dashboard: New Flag → Type: Rollout
+// key: "v2-engine"
+```
+
+### 2. Inicialize com userId
+
+```ts
+const client = new CanaryGate(process.env.CANARYGATE_KEY!, {
+  userId: currentUser.id // Stable ID — the same user always sees the same result
+})
+await client.init()
+```
+
+### 3. Aumente a porcentagem aos poucos
+
+| Fase            | %    | Duração sugerida            |
+| --------------- | ---- | --------------------------- |
+| Canary inicial  | 5%   | 1-2h monitorando erros      |
+| Expansão        | 20%  | 4-8h                        |
+| Rampa           | 50%  | 24h                         |
+| GA              | 100% | —                           |
+
+Ajuste a porcentagem no dashboard. A mudança chega aos clientes em tempo real.
+
+### 4. Avalie no código
+
+```ts
+const useV2 = client.getFlag('v2-engine')?.enabled ?? false
+
+if (useV2) {
+  return await processWithV2Engine(data)
+} else {
+  return await processWithV1Engine(data)
+}
+```
+
+## Rollback instantâneo
+
+Se você detectar um problema, volte a porcentagem para 0% no dashboard — sem redeploy e sem downtime.
+
+## Com auto-rollout
+
+Configure aumentos automáticos de porcentagem com um agendamento:
+
+```
+10:00 → 5%
+14:00 → 25%
+next day 09:00 → 50%
+48h later → 100%
+```
+
+O CanaryGate executa cada etapa automaticamente. Você ainda pode pausar ou reverter manualmente a qualquer momento.
+
+## Limpeza
+
+Quando a feature estiver em 100% e estável, remova a flag do código e apague-a no dashboard para manter o projeto organizado.
+
+```ts
+// Before (with flag):
+const isNewEngine = client.getFlag('v2-engine')?.enabled ?? false
+if (isNewEngine) { ... }
+
+// After (100% rollout, flag removed):
+// Permanent code without conditional
+```

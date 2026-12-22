@@ -1,6 +1,7 @@
 'use client'
 
 import { useSelectedLayoutSegments } from 'next/navigation'
+import { useTranslations } from 'next-intl'
 import { Nav } from '@/components/branding/nav'
 import { TabNav } from '@/components/ui/tab-nav'
 import type { SessionUser } from '@/shared/auth'
@@ -25,6 +26,7 @@ export function OrgShell({
   user,
   projects
 }: OrgShellProps) {
+  const t = useTranslations('orgs')
   const segments = useSelectedLayoutSegments().filter(
     (segment) => !(segment.startsWith('(') && segment.endsWith(')'))
   )
@@ -48,9 +50,9 @@ export function OrgShell({
       <Nav org={{ label: orgName, orgSlug }} user={user} projects={projects} />
       <TabNav
         tabs={[
-          { label: 'Projects', href: `/orgs/${orgSlug}/projects` },
-          { label: 'Members', href: `/orgs/${orgSlug}/members` },
-          { label: 'Settings', href: `/orgs/${orgSlug}/settings` }
+          { label: t('shell.tabs.projects'), href: `/orgs/${orgSlug}/projects` },
+          { label: t('shell.tabs.members'), href: `/orgs/${orgSlug}/members` },
+          { label: t('shell.tabs.settings'), href: `/orgs/${orgSlug}/settings` }
         ]}
       />
       <div className="relative z-10 flex-1 overflow-y-auto">{children}</div>

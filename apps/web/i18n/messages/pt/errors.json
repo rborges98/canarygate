@@ -1,0 +1,31 @@
+{
+  "tryAgain": "Tentar novamente",
+  "backToHome": "Voltar ao início",
+  "goToLogin": "Ir para o login",
+  "goToOrganizations": "Ir para organizações",
+  "notFound": {
+    "badge": "404 · Não encontrado",
+    "title": "Esta página escapou pelo portão.",
+    "description": "A URL pode estar errada, o recurso pode não existir mais, ou você pode precisar entrar antes de abrir esta área."
+  },
+  "generic": {
+    "badge": "Algo deu errado",
+    "title": "O portão precisa de um instante.",
+    "description": "Um erro inesperado aconteceu ao carregar esta página. Tente novamente ou volte ao início e entre pela porta da frente."
+  },
+  "session": {
+    "badge": "Sessão expirada",
+    "title": "Sua sessão expirou.",
+    "description": "Entre novamente para continuar usando o painel. Seus dados estão seguros — retomaremos de onde você parou."
+  },
+  "connection": {
+    "badge": "Problema de conexão",
+    "title": "Não conseguimos alcançar o portão.",
+    "description": "Sua conexão caiu enquanto carregávamos esta área. Verifique sua rede e tente novamente."
+  },
+  "planLimit": {
+    "badge": "Limite do plano",
+    "title": "Esta ação não está incluída no seu plano atual.",
+    "description": "Seu plano não cobre esta ação no momento. Faça upgrade ou reduza o uso para continuar."
+  }
+}

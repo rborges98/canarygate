@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import { Badge } from '@/components/ui/badge'
 import {
   ProjectAccessForm,
@@ -27,6 +28,9 @@ export function ProjectRow({
   onEditCancel,
   onRemove
 }: ProjectRowProps) {
+  const t = useTranslations('members')
+  const tc = useTranslations('common')
+
   if (isEditing) {
     return (
       <ProjectAccessForm
@@ -34,7 +38,7 @@ export function ProjectRow({
         defaultValues={editDefaultValues}
         onConfirm={onEditSave}
         onCancel={onEditCancel}
-        confirmLabel="Save"
+        confirmLabel={tc('save')}
       />
     )
   }
@@ -43,20 +47,22 @@ export function ProjectRow({
     <div className="hover:bg-cg-white-300 flex items-center gap-3 rounded-lg px-3 py-2 transition-colors">
       <div className="flex min-w-0 flex-1 items-center gap-2">
         <span className="font-mono text-[12px] text-white">{project.name}</span>
-        {project.role === 'ADMIN' && <Badge color="indigo">ADMIN</Badge>}
+        {project.role === 'ADMIN' && (
+          <Badge color="indigo">{t('roles.admin').toUpperCase()}</Badge>
+        )}
       </div>
       <div className="flex shrink-0 items-center gap-3">
         <button
           className="text-cg-indigo-100 font-sans text-[11px] transition-colors hover:text-white"
           onClick={onEditStart}
         >
-          Edit
+          {tc('edit')}
         </button>
         <button
           className="text-cg-red-100 font-sans text-[11px] transition-colors hover:text-white"
           onClick={onRemove}
         >
-          Remove
+          {t('remove')}
         </button>
       </div>
     </div>

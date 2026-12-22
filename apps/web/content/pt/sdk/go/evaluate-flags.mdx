@@ -1,0 +1,95 @@
+---
+title: Avaliando flags
+description: Como ler os estados das flags usando o SDK Go.
+keywords:
+  ['evaluate flags', 'getFlag', 'getFlags', 'read flags', 'flag evaluation', 'go']
+aliases: ['getFlag', 'getFlags', 'read flags']
+---
+
+## `GetFlag(key, ctx)`
+
+Retorna os dados de uma flag específica ou `nil` se a flag não existir.
+
+```go
+flag := client.GetFlag("new-checkout", &canarygate.FlagEvaluationContext{
+    UserID: "user-42",
+})
+// *FlagData or nil
+```
+
+O `UserID` no contexto é usado para avaliar flags de rollout de forma consistente: o mesmo usuário sempre recebe o mesmo resultado. Quando o contexto ou o `UserID` estiver vazio, é usado um ID anônimo por instância.
+
+### Verificação segura
+
+```go
+if flag != nil && flag.Enabled {
+    // Flag is enabled for this user
+}
+```
+
+## `GetFlags(ctx)`
+
+Retorna todas as flags do environment como um slice (lista).
+
+```go
+flags := client.GetFlags(&canarygate.FlagEvaluationContext{UserID: "user-42"})
+
+for _, flag := range flags {
+    fmt.Println(flag.Key, flag.Enabled)
+}
+```
+
+## Exemplos por tipo de flag
+
+### Flag booleana
+
+```go
+maintenance := client.GetFlag("maintenance-mode", ctx)
+if maintenance != nil && maintenance.Enabled {
+    return maintenancePage()
+}
+```
+
+### Flag de rollout
+
+```go
+newDashboard := client.GetFlag("new-dashboard", ctx)
+
+// flag.Enabled is true or false based on userId and percentage
+if newDashboard != nil && newDashboard.Enabled {
+    return newDashboardPage()
+}
+
+// To see the configured percentage:
+if newDashboard != nil && newDashboard.Type == "rollout" {
+    fmt.Printf("%d%% of users will see this feature\n", newDashboard.Percent)
+}
+```
+
+## Antes de `Init()`
+
+Se você chamar `GetFlag()` antes de `Init()`, a flag retornará `nil` (o cache local ainda está vazio).
+
+```go
+client := canarygate.New("cg_key", canarygate.Options{})
+// Do not do this:
+client.GetFlag("feature", ctx) // nil
+
+// Do this instead:
+if err := client.Init(); err != nil {
+    log.Fatal(err)
+}
+client.GetFlag("feature", ctx) // *FlagData or nil
+```
+
+## Flags que não existem
+
+Se a flag não existir no environment, `GetFlag()` retorna `nil`. Sempre faça uma verificação de nil para evitar quebrar o fluxo da aplicação:
+
+```go
+// If 'new-feature' does not exist in the environment, enabled will be false
+enabled := false
+if flag := client.GetFlag("new-feature", ctx); flag != nil {
+    enabled = flag.Enabled
+}
+```

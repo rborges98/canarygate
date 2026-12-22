@@ -1,0 +1,63 @@
+---
+title: Rollout Gradual
+description: Como funciona o rollout por percentual e o hash determinístico de userId.
+keywords:
+  [
+    'rollout',
+    'gradual rollout',
+    'percentage rollout',
+    'sticky hashing',
+    'userId'
+  ]
+aliases: ['percentage rollout', 'gradual rollout']
+---
+
+## Como funciona o rollout
+
+Quando uma flag é do tipo `rollout`, o CanaryGate determina se um usuário específico deve ver a funcionalidade com base em:
+
+1. O **userId** do usuário (informado nas opções do SDK ou implícito)
+2. A **chave da flag** (`key`)
+3. O **percentual** configurado no dashboard
+
+O cálculo usa um hash determinístico: o mesmo usuário com o mesmo userId sempre receberá o mesmo resultado para o mesmo percentual. Isso garante **stickiness** — o usuário não alterna entre versões.
+
+## Configurando no SDK
+
+```ts
+const canary = new CanaryGate('cg_pub_your_public_key', {
+  userId: currentUser.id // or a stable anonymous string
+})
+await canary.init()
+
+const flag = canary.getFlag('new-dashboard')
+if (flag?.enabled) {
+  // this user is in the rollout
+}
+```
+
+<Callout type="info">
+  Se você não passar um `userId`, o SDK usa um ID anônimo estável, gerado e
+  persistido no `localStorage` (navegador) ou em memória (Node.js). Usuários
+  anônimos também são tratados de forma determinística.
+</Callout>
+
+## Aumentando o percentual
+
+Fluxo típico de deploy canário:
+
+| Fase       | Percentual | Ação                                  |
+| ---------- | ---------- | ------------------------------------- |
+| Beta       | 5%         | Monitorar métricas e erros            |
+| Expansão   | 25%        | Confirmar estabilidade                |
+| Ramp       | 50%        | Metade do tráfego                     |
+| GA         | 100%       | Funcionalidade disponível para todos  |
+
+Cada ajuste de percentual é entregue em tempo real via SSE para todos os clientes conectados.
+
+## Rollout manual vs automático
+
+- **Manual**: você ajusta o percentual manualmente pelo dashboard
+- **Automático**: configure um agendamento que aumenta o percentual automaticamente em horários definidos
+
+Veja [Agendamento e Auto-rollout](/docs/concepts/schedule-auto-rollout) para mais detalhes.

@@ -1,7 +1,8 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
 import { useForm, Controller } from 'react-hook-form'
+import { useTranslations } from 'next-intl'
+import { useRouter } from '@/i18n/navigation'
 import { authClient } from '@/services/auth/client'
 import {
   InputOTP,
@@ -22,6 +23,7 @@ const OTP_FETCH_OPTIONS = {
 } as const
 
 export function VerifyForm({ email }: Props) {
+  const t = useTranslations('auth')
   const router = useRouter()
   const {
     control,
@@ -38,7 +40,7 @@ export function VerifyForm({ email }: Props) {
     })
     if (error) {
       setError('otp', {
-        message: error.message ?? 'Invalid or expired code. Please try again.'
+        message: error.message ?? t('verify.invalidCode')
       })
       return
     }
@@ -64,13 +66,13 @@ export function VerifyForm({ email }: Props) {
       </div>
 
       <h2 className="mb-1 text-[20px] font-bold text-white">
-        Enter verification code
+        {t('verify.title')}
       </h2>
       <p id="verify-instruction" className="text-cg-neutral-300 mb-1 text-[12px]">
-        We sent a 6-digit code to
+        {t('verify.sentTo')}
       </p>
       <p id="verify-email" className="text-cg-neutral-300 mb-6 font-sans text-[13px]">
-        {email ?? 'your email'}
+        {email ?? t('verify.yourEmail')}
       </p>
 
       <form onSubmit={handleSubmit(onSubmit)} className="w-full">
@@ -86,7 +88,7 @@ export function VerifyForm({ email }: Props) {
               disabled={isSubmitting}
               autoFocus
               containerClassName="w-full justify-center"
-              aria-label="Verification code"
+              aria-label={t('verify.codeAriaLabel')}
               aria-describedby="verify-instruction verify-email"
             >
               <InputOTPGroup>
@@ -109,7 +111,7 @@ export function VerifyForm({ email }: Props) {
 
         <div className="bg-cg-white-300 border-cg-bg-100 mt-6 mb-6 w-full rounded-lg border px-4 py-3">
           <p className="text-cg-neutral-400 font-sans text-[11px]">
-            ⏱ Expires in 5 minutes
+            {t('verify.expiresIn', { minutes: 5 })}
           </p>
         </div>
 
@@ -118,7 +120,7 @@ export function VerifyForm({ email }: Props) {
           disabled={!isValid || isSubmitting}
           className="border-cg-indigo-300 hover:bg-cg-indigo-300 bg-cg-indigo-400 mb-6 w-full rounded-lg border py-3 text-[13px] font-semibold transition duration-300 disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {isSubmitting ? 'Verifying...' : 'Verify code'}
+          {isSubmitting ? t('verify.verifying') : t('verify.submit')}
         </button>
       </form>
 
@@ -128,7 +130,7 @@ export function VerifyForm({ email }: Props) {
           disabled={isSubmitting}
           className="btn-ghost w-full text-[12px]"
         >
-          Didn&apos;t receive the code? Resend →
+          {t('verify.resend')}
         </button>
       </div>
     </div>

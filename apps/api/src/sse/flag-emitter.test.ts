@@ -211,16 +211,18 @@ describe('emitFlagEvent', () => {
     emitFlagEvent(projectId, 'flag-updated', { key: 'b' })
 
     expect(res.write).toHaveBeenCalledTimes(1)
+    expect(res.write.mock.calls[0][0] as string).toContain('"key":"a"')
 
     const drainHandler = res.on.mock.calls[0]?.[1] as () => void
     expect(typeof drainHandler).toBe('function')
     drainHandler()
 
-    expect(res.write).toHaveBeenCalledTimes(3)
+    expect(res.write).toHaveBeenCalledTimes(2)
+    expect(res.write.mock.calls[1][0] as string).toContain('"key":"b"')
     expect(res.removeListener).toHaveBeenCalledWith('drain', drainHandler)
 
     emitFlagEvent(projectId, 'flag-updated', { key: 'c' })
-    expect(res.write).toHaveBeenCalledTimes(4)
+    expect(res.write).toHaveBeenCalledTimes(3)
 
     unsubscribe(projectId, asResponse(res))
   })
@@ -232,7 +234,7 @@ describe('emitFlagEvent', () => {
 
     subscribe(projectId, asResponse(res), { ip: '1.2.3.4', apiKey: 'key-overflow' })
 
-    for (let i = 0; i < 65; i++) {
+    for (let i = 0; i < 66; i++) {
       emitFlagEvent(projectId, 'flag-updated', { index: i })
     }
 

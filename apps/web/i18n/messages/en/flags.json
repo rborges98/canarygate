@@ -1,0 +1,114 @@
+{
+  "featureLabel": "feature flags",
+  "list": {
+    "searchPlaceholder": "Search flags...",
+    "newFlag": "+ New flag",
+    "createFlag": "+ Create flag",
+    "emptyTitle": "No flags yet",
+    "emptyDescription": "This environment has no feature flags. Create your first flag to start controlling feature rollouts.",
+    "noResultsTitle": "No flags match your search",
+    "noResultsDescription": "Try a different name or clear your filters.",
+    "loadingMore": "Loading more flags...",
+    "showingAll": "{count, plural, one {Showing all # flag} other {Showing all # flags}}",
+    "filters": {
+      "all": "All",
+      "enabled": "Enabled",
+      "disabled": "Disabled",
+      "rollout": "Rollout"
+    },
+    "status": {
+      "enabled": "Enabled",
+      "disabled": "Disabled",
+      "rollout": "Rollout"
+    }
+  },
+  "header": {
+    "newTitle": "New Flag",
+    "editTitle": "Edit Flag",
+    "id": "ID: {key}",
+    "cancel": "Cancel",
+    "saving": "Saving...",
+    "createFlag": "Create Flag",
+    "saveChanges": "Save Changes"
+  },
+  "generalInfo": {
+    "title": "General Info",
+    "name": "Flag name",
+    "namePlaceholder": "e.g. Beta Dashboard Access",
+    "key": "Key",
+    "description": "Description",
+    "descriptionPlaceholder": "Describe the purpose and lifecycle of this flag..."
+  },
+  "configuration": {
+    "title": "Configuration",
+    "boolean": {
+      "label": "Boolean",
+      "description": "Simple ON/OFF switch for features. Best for rapid deployments."
+    },
+    "rollout": {
+      "label": "Rollout",
+      "description": "Percentage-based gradual release. Ideal for controlled rollouts."
+    },
+    "defaultState": "Default State",
+    "enabled": "ENABLED",
+    "disabled": "DISABLED",
+    "rolloutStrategy": "Rollout Strategy",
+    "disabledPercent": "{value}% disabled"
+  },
+  "autoRollout": {
+    "title": "Auto-rollout",
+    "onlyRollout": "Only active for rollout flags",
+    "increaseBy": "Increase by",
+    "maxRollout": "Max rollout",
+    "interval": "Interval",
+    "options": {
+      "hours": "Hours",
+      "days": "Days",
+      "weeks": "Weeks"
+    },
+    "units": {
+      "hours": "{count, plural, one {hour} other {hours}}",
+      "days": "{count, plural, one {day} other {days}}",
+      "weeks": "{count, plural, one {week} other {weeks}}"
+    },
+    "summary": "+{increaseBy}% every {everyValue} {unit} · done in {doneIn}",
+    "nextIncrease": "Next increase: {date}"
+  },
+  "schedule": {
+    "title": "Schedule",
+    "cancelTitle": "Cancel scheduled action?",
+    "cancelDescription": "This flag has a pending schedule that has not fired yet. Disabling it will cancel the scheduled action.",
+    "keep": "Keep schedule",
+    "cancel": "Cancel schedule",
+    "dateTime": "Date & time",
+    "action": "Action",
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "rolloutPercent": "Rollout %"
+  },
+  "replicate": {
+    "title": "Environments",
+    "replicateToAll": "Replicate to all",
+    "selectAtLeastOne": "Select at least one environment"
+  },
+  "form": {
+    "somethingWentWrong": "Something went wrong",
+    "saved": "Flag saved",
+    "created": "Flag created",
+    "selectAtLeastOne": "Select at least one environment",
+    "deleteFailed": "Failed to delete flag",
+    "delete": {
+      "title": "Delete flag",
+      "description": "Permanently delete this flag. This action cannot be undone.",
+      "actionLabel": "Delete flag",
+      "confirmTitle": "Delete flag?",
+      "confirmDescription": "This permanently removes the flag configuration, rollout rules and change history tied to it. You will not be able to recover it later.",
+      "confirmLabel": "Delete flag"
+    }
+  },
+  "environments": {
+    "production": "Production",
+    "staging": "Staging",
+    "development": "Development"
+  }
+}

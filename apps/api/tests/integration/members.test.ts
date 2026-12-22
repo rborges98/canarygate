@@ -33,6 +33,10 @@ vi.mock('../../src/billing/enforcement.ts', () => ({
   assertMemberInviteAllowed: vi.fn(async () => ({ ok: true, plan: 'free' })),
 }))
 
+vi.mock('../../src/billing/lock.ts', () => ({
+  withBillingLock: async <T>(_key: string, fn: () => Promise<T>) => fn(),
+}))
+
 vi.mock('../../src/db/members.ts', () => ({
   listMembers: vi.fn(),
   getMemberSummary: vi.fn(),

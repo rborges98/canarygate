@@ -1,0 +1,54 @@
+---
+title: Agendamento e Auto-rollout
+description: Agende ativações e rollouts automáticos em horários definidos.
+keywords:
+  ['scheduled rollout', 'auto rollout', 'automation', 'schedule']
+aliases: ['scheduled rollout', 'auto rollout']
+---
+
+<Callout type="warning">
+  O agendamento e o auto-rollout estão disponíveis para todos os usuários durante a
+  fase beta.
+</Callout>
+
+## Agendamento
+
+Você pode agendar a **ativação** ou a **desativação** de uma flag booleana em um horário específico:
+
+- **Enable at**: a flag é ativada automaticamente no horário definido
+- **Disable at**: a flag é desativada automaticamente no horário definido
+
+Ideal para lançamentos coordenados — configure com antecedência e a flag se ativa sozinha no momento certo.
+
+## Auto-rollout
+
+Para flags do tipo Rollout, o auto-rollout define **passos automáticos** para aumentar o percentual:
+
+```
+Step 1: 10% at 10:00
+Step 2: 25% at 14:00
+Step 3: 50% the next day at 09:00
+Step 4: 100% after 48h with no errors
+```
+
+Cada passo é executado automaticamente pelo worker do CanaryGate. Você pode pausar ou cancelar o auto-rollout a qualquer momento pelo dashboard.
+
+## Fuso horário
+
+Todos os horários de agendamento são configurados e exibidos no **fuso horário da organização**, configurável em **Configurações → Organização**.
+
+## Como criar um agendamento
+
+1. Abra a flag no dashboard
+2. Clique em **Agendamento**
+3. Adicione passos com o horário e o valor de percentual
+4. Confirme — o agendamento é salvo e aparece no histórico da flag
+
+## Monitoramento
+
+O dashboard mostra o status de cada passo:
+
+- `pending` — aguardando execução
+- `executed` — executado com sucesso
+- `failed` — falhou (você receberá uma notificação)
+- `cancelled` — cancelado manualmente

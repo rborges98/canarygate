@@ -1,0 +1,10 @@
+{
+  "upgrade": {
+    "title": "Fazer upgrade do plano",
+    "limitTitle": "Você atingiu o limite do plano {plan}",
+    "defaultDescription": "O plano {plan} permite uma quantidade limitada de {feature} por organização. Faça upgrade para desbloquear mais.",
+    "plansInfo": "O Starter desbloqueia 10 projetos, 100 flags e até 10 membros por organização. O Enterprise remove os limites por completo.",
+    "cta": "Fazer upgrade (em breve)",
+    "notNow": "Agora não"
+  }
+}

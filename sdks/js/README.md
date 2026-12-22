@@ -18,7 +18,7 @@ npm install @canarygate/sdk
 ```ts
 import { CanaryGate } from '@canarygate/sdk/server'
 
-const gate = new CanaryGate('your-api-key', {
+const gate = new CanaryGate('cg_live_your_secret_key', {
   environment: 'production'
 })
 
@@ -33,12 +33,14 @@ gate.disconnect() // when shutting down
 ```ts
 import { CanaryGate } from '@canarygate/sdk/client'
 
-const gate = new CanaryGate('your-api-key', {
+const gate = new CanaryGate('cg_pub_your_public_key', {
   environment: 'production'
 })
 
 await gate.init()
 ```
+
+> Use the **public key** (`cg_pub_...`) in the browser. The secret key (`cg_live_...`) is server-only and must never be shipped to clients.
 
 ## Evaluating flags
 

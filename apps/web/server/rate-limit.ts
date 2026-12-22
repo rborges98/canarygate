@@ -70,18 +70,27 @@ export function getOtpRateLimitKind(
   pathname: string,
   method: string
 ): OtpRateLimitKind | null {
-  if (method !== 'POST' || !pathname.includes('email-otp')) {
+  if (method !== 'POST') {
     return null
   }
 
   const normalized = pathname.endsWith('/') ? pathname.slice(0, -1) : pathname
 
-  if (normalized.endsWith('/email-otp/verify')) {
-    return 'verify'
+  if (
+    normalized.endsWith('/email-otp/send-verification-otp') ||
+    normalized.endsWith('/email-otp/request-password-reset') ||
+    normalized.endsWith('/forget-password/email-otp')
+  ) {
+    return 'send'
   }
 
-  if (normalized.endsWith('/email-otp')) {
-    return 'send'
+  if (
+    normalized.endsWith('/sign-in/email-otp') ||
+    normalized.endsWith('/email-otp/verify-email') ||
+    normalized.endsWith('/email-otp/check-verification-otp') ||
+    normalized.endsWith('/email-otp/reset-password')
+  ) {
+    return 'verify'
   }
 
   return null

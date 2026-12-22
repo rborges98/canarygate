@@ -3,6 +3,7 @@ import { requireSession } from '../plugins/require-session.ts'
 import * as historyDb from '../db/history.ts'
 import * as invitesDb from '../db/invites.ts'
 import { assertMemberAcceptAllowed } from '../billing/enforcement.ts'
+import { withBillingLock } from '../billing/lock.ts'
 
 const INVITE_LOOKUP_RATE_LIMIT = { max: 20, timeWindow: '1 minute' }
 const INVITE_MUTATION_RATE_LIMIT = { max: 10, timeWindow: '1 minute' }
@@ -47,8 +48,7 @@ export default async function invitesRoutes(app: FastifyInstance) {
         request.log.error(
           {
             err: error,
-            scope: 'route.invites.get',
-            token: request.params.token
+            scope: 'route.invites.get'
           },
           'Failed in route.invites.get'
         )
@@ -79,21 +79,39 @@ export default async function invitesRoutes(app: FastifyInstance) {
             .send({ message: 'Invite not found, expired or already used' })
         }
 
-        const allowed = await assertMemberAcceptAllowed(
-          invite.orgId,
+        const outcome = await withBillingLock(
+          `invite-accept:${invite.orgId}`,
+          async () => {
+            const allowed = await assertMemberAcceptAllowed(
+              invite.orgId,
+              request.log
+            )
+            if (!allowed.ok) {
+              return { status: 'blocked' as const, message: allowed.message }
+            }
+
+            const accepted = await invitesDb.acceptInvite(
+              request.params.token,
+              request.userId,
+              request.userEmail,
+              request.log
+            )
+            if (!accepted) {
+              return { status: 'expired' as const }
+            }
+
+            return { status: 'ok' as const }
+          },
           request.log
         )
-        if (!allowed.ok) {
-          return reply.status(403).send({ code: 'plan_limit', message: allowed.message })
+
+        if (outcome.status === 'blocked') {
+          return reply
+            .status(403)
+            .send({ code: 'plan_limit', message: outcome.message })
         }
 
-        const result = await invitesDb.acceptInvite(
-          request.params.token,
-          request.userId,
-          request.userEmail,
-          request.log
-        )
-        if (!result) {
+        if (outcome.status === 'expired') {
           return reply
             .status(409)
             .send({ message: 'Invite not found, expired or already used' })
@@ -126,7 +144,6 @@ export default async function invitesRoutes(app: FastifyInstance) {
           {
             err: error,
             scope: 'route.invites.accept',
-            token: request.params.token,
             userId: request.userId
           },
           'Failed in route.invites.accept'
@@ -165,7 +182,6 @@ export default async function invitesRoutes(app: FastifyInstance) {
           {
             err: error,
             scope: 'route.invites.decline',
-            token: request.params.token,
             userId: request.userId
           },
           'Failed in route.invites.decline'

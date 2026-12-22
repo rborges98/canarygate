@@ -1,0 +1,99 @@
+---
+title: Inicialização
+description: Como criar e configurar o cliente Go do CanaryGate.
+keywords:
+  ['sdk initialization', 'client setup', 'init', 'api key', 'configuration', 'go']
+aliases: ['sdk setup', 'client setup', 'init']
+---
+
+## Construtor
+
+```go
+client := canarygate.New("cg_live_your_key_here", canarygate.Options{})
+```
+
+### Parâmetros
+
+| Parâmetro | Tipo                   | Obrigatório | Descrição                                                      |
+| --------- | ---------------------- | ----------- | -------------------------------------------------------------- |
+| `apiKey`  | `string`               | Sim         | Chave secreta do projeto (`cg_live_...`). Criada em **Configurações → Chaves**. |
+| `options` | `canarygate.Options`   | Não         | Opções de configuração. Veja abaixo.                            |
+
+### `Options`
+
+| Campo               | Tipo          | Padrão                   | Descrição                                                                   |
+| ------------------- | ------------- | ------------------------ | --------------------------------------------------------------------------- |
+| `BaseURL`           | `string`      | `http://localhost:3001`  | URL base da API (útil para ambientes auto-hospedados ou proxies).           |
+| `Environment`       | `string`      | environment padrão       | Slug do environment, enviado pelo cabeçalho `X-Environment`.                |
+| `Stream`            | `bool`        | `false`                  | Ativar o streaming SSE em tempo real.                                       |
+| `ReconnectDelay`    | `time.Duration` | `5 * time.Second`       | Atraso inicial antes de reconectar um stream que caiu.                      |
+| `MaxReconnectDelay` | `time.Duration` | `30 * time.Second`      | Atraso máximo de backoff para a reconexão do stream.                        |
+| `HeartbeatTimeoutMs`| `time.Duration` | `65 * time.Second`      | Tempo sem heartbeat do servidor antes de o stream ser considerado inativo e reconectar. |
+
+## `Init()`
+
+```go
+if err := client.Init(); err != nil {
+    log.Fatal(err)
+}
+```
+
+Executa duas ações em sequência:
+
+1. Faz uma requisição HTTP para carregar todas as flags do environment (snapshot)
+2. Abre a conexão SSE — somente quando `Stream` está habilitado. Caso contrário, as flags vêm apenas da requisição de snapshot.
+
+Diferente do SDK JavaScript, `Init()` retorna um erro se a requisição de snapshot inicial falhar. Após um `Init()` bem-sucedido, `GetFlag()` lê do cache local; se a conexão se degradar depois, `IsStale()` reporta isso e `GetFlag()` continua retornando os últimos valores conhecidos.
+
+## Exemplos
+
+### Servidor (handler HTTP com streaming)
+
+```go
+package main
+
+import (
+    "log"
+    "net/http"
+
+    "github.com/canarygate/sdk-go"
+)
+
+func main() {
+    client := canarygate.New("cg_live_your_key_here", canarygate.Options{
+        Environment: "production",
+        Stream:      true,
+    })
+
+    if err := client.Init(); err != nil {
+        log.Fatal(err)
+    }
+    defer client.Disconnect()
+
+    http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+        flag := client.GetFlag("new-checkout", &canarygate.FlagEvaluationContext{
+            UserID: "user-42",
+        })
+        if flag != nil && flag.Enabled {
+            // Serve the new checkout
+        }
+    })
+
+    log.Fatal(http.ListenAndServe(":8080", nil))
+}
+```
+
+### Script de execução única (sem stream)
+
+```go
+client := canarygate.New("cg_live_your_key_here", canarygate.Options{})
+if err := client.Init(); err != nil {
+    log.Fatal(err)
+}
+defer client.Disconnect()
+
+flag := client.GetFlag("run-migration", nil)
+if flag != nil && flag.Enabled {
+    runMigration()
+}
+```

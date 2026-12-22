@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter } from '@/i18n/navigation'
 
 export function FlagStreamRefresher() {
   const router = useRouter()
@@ -13,6 +13,7 @@ export function FlagStreamRefresher() {
       router.refresh()
     }
 
+    eventSource.addEventListener('flag-created', handleFlagEvent)
     eventSource.addEventListener('flag-updated', handleFlagEvent)
     eventSource.addEventListener('flag-deleted', handleFlagEvent)
 

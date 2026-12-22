@@ -1,0 +1,16 @@
+{
+  "save": "Salvar",
+  "cancel": "Cancelar",
+  "delete": "Excluir",
+  "create": "Criar",
+  "edit": "Editar",
+  "close": "Fechar",
+  "back": "Voltar",
+  "confirm": "Confirmar",
+  "loading": "Carregando…",
+  "working": "Processando…",
+  "retry": "Tentar novamente",
+  "somethingWentWrong": "Algo deu errado. Tente novamente.",
+  "search": "Buscar",
+  "dangerZone": "Zona de perigo"
+}

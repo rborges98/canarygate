@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
 import type { Member, ProjectAccess } from './types'
 import { ProjectRow } from './project-row'
@@ -27,6 +28,7 @@ export function MemberDetail({
   onMakeOwner,
   onRemoveFromOrg
 }: MemberDetailProps) {
+  const t = useTranslations('members')
   const [projects, setProjects] = useState<ProjectAccess[]>(member.projects)
   const [editingProjectId, setEditingProjectId] = useState<string | null>(null)
   const [isAdding, setIsAdding] = useState(false)
@@ -44,7 +46,7 @@ export function MemberDetail({
       data.isAdmin ? 'ADMIN' : 'MEMBER'
     )
     if (!res.ok) {
-      toast.error(res.message ?? 'Failed to update project access')
+      toast.error(res.message ?? t('errors.updateProjectAccess'))
       return
     }
     setProjects((prev) =>
@@ -60,7 +62,7 @@ export function MemberDetail({
   const removeProject = async (projectId: string) => {
     const res = await removeProjectAccess(orgId, member.id, projectId)
     if (!res.ok) {
-      toast.error(res.message ?? 'Failed to remove project access')
+      toast.error(res.message ?? t('errors.removeProjectAccess'))
       return
     }
     setProjects((prev) => prev.filter((p) => p.projectId !== projectId))
@@ -77,7 +79,7 @@ export function MemberDetail({
       role: data.isAdmin ? 'ADMIN' : 'MEMBER'
     })
     if (!res.ok) {
-      toast.error(res.message ?? 'Failed to add project access')
+      toast.error(res.message ?? t('errors.addProjectAccess'))
       return
     }
     setProjects((prev) => [
@@ -111,7 +113,7 @@ export function MemberDetail({
       <div className="flex-1">
         <div className="mb-2 flex items-center justify-between">
           <p className="text-cg-neutral-500 font-sans text-[10px] tracking-wider uppercase">
-            Projects
+            {t('projects')}
             {projects.length > 0 && (
               <span className="text-cg-neutral-600 ml-1.5">
                 ({projects.length})
@@ -124,10 +126,10 @@ export function MemberDetail({
           {projects.length === 0 && !isAdding ? (
             <div className="border-cg-bg-100 rounded-lg border border-dashed px-4 py-5 text-center">
               <p className="text-cg-neutral-600 font-sans text-[11px]">
-                No projects assigned
+                {t('noProjectsAssigned')}
               </p>
               <p className="text-cg-neutral-700 mt-1 font-sans text-[10px]">
-                Add a project to grant access
+                {t('addProjectToGrantAccess')}
               </p>
             </div>
           ) : (
@@ -167,7 +169,7 @@ export function MemberDetail({
             className="text-cg-indigo-100 font-sans text-[11px] transition-colors hover:text-white"
             onClick={startAdd}
           >
-            + Add project
+            + {t('addProject')}
           </button>
         )}
       </div>
@@ -177,13 +179,13 @@ export function MemberDetail({
           className="text-cg-indigo-200 font-sans text-[11px] transition-colors hover:text-white"
           onClick={onMakeOwner}
         >
-          Make owner
+          {t('makeOwner')}
         </button>
         <button
           className="text-cg-red-100 ml-auto font-sans text-[11px] transition-colors hover:text-white"
           onClick={onRemoveFromOrg}
         >
-          Remove from org
+          {t('removeFromOrg')}
         </button>
       </div>
     </div>

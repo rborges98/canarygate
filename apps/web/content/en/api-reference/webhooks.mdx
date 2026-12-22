@@ -1,0 +1,103 @@
+---
+title: Webhooks API
+description: Endpoints for managing webhooks via REST API.
+keywords:
+  [
+    'webhooks api',
+    'webhook deliveries',
+    'rest api',
+    'webhook endpoints',
+    'manage webhooks'
+  ]
+aliases: ['webhook api', 'webhook deliveries']
+---
+
+## Overview
+
+Each project can have at most **one webhook**. The URL is configured in the dashboard, not through a public REST API.
+
+## Configuration
+
+1. Open **Dashboard → Project → Settings → Webhooks**
+2. Enter the endpoint URL
+3. Save
+
+The URL must be **HTTPS** and publicly reachable — CanaryGate validates the URL to prevent SSRF. To rotate the webhook secret, use the same configuration screen.
+
+There is no event selection, no multiple webhooks, and no delivery history in the dashboard.
+
+## Events
+
+All of the events below are sent to the configured webhook:
+
+| Event                   | Triggered when                                  |
+| ----------------------- | ----------------------------------------------- |
+| `flag.created`          | A new flag is created                           |
+| `flag.updated`          | A flag is edited                                |
+| `flag.toggled`          | A flag is enabled or disabled                   |
+| `flag.rollout_updated`  | A flag's rollout percentage is changed          |
+| `flag.deleted`          | A flag is deleted                               |
+
+## Payload
+
+```json
+{
+  "event": "flag.updated",
+  "projectId": "proj_abc123",
+  "projectSlug": "my-app",
+  "flag": {
+    "key": "new-checkout",
+    "name": "New Checkout",
+    "type": "boolean",
+    "enabled": true,
+    "rolloutPercent": 0,
+    "updatedAt": "2025-01-01T00:00:00.000Z"
+  },
+  "environment": {
+    "slug": "production"
+  },
+  "timestamp": "2025-01-01T00:00:00.000Z",
+  "actorEmail": "dev@example.com"
+}
+```
+
+| Field         | Type                     | Description                                 |
+| ------------- | ------------------------ | ------------------------------------------- |
+| `event`       | `string`                 | Event name                                  |
+| `projectId`   | `string`                 | Project ID                                  |
+| `projectSlug` | `string`                 | Project slug                                |
+| `flag`        | `object`                 | Flag state after the change                 |
+| `environment` | `object`                 | Affected environment (`{ "slug": "..." }`)  |
+| `timestamp`   | `string`                 | Event time (ISO 8601)                       |
+| `actorEmail`  | `string` (optional)      | Email of the person who performed the action |
+
+## Validating the signature
+
+Each webhook request includes the `X-Canarygate-Signature` header in the `sha256=<hex>` format, which is the HMAC-SHA256 of the raw request body using the project's webhook secret.
+
+```ts
+import { createHmac, timingSafeEqual } from 'crypto'
+
+export function verifyWebhookSignature(
+  rawBody: string,
+  signature: string,
+  secret: string
+): boolean {
+  const expected = `sha256=${createHmac('sha256', secret)
+    .update(rawBody)
+    .digest('hex')}`
+
+  const received = Buffer.from(signature)
+  const computed = Buffer.from(expected)
+
+  return (
+    received.length === computed.length && timingSafeEqual(received, computed)
+  )
+}
+```
+
+Always validate the signature against the **raw body** (before parsing the JSON) and use `timingSafeEqual` to prevent timing attacks.
+
+## Deliveries and retries
+
+Deliveries are sent via QStash with `retries: 3`. The dashboard does not show a delivery history.

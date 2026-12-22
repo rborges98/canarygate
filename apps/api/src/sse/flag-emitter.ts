@@ -174,7 +174,6 @@ export function emitFlagEvent(
 
     try {
       if (subscriber.response.write(payload) === false) {
-        subscriber.queue.push(payload)
         subscriber.onDrain = () => {
           flushQueuedEvents(subscriber)
         }

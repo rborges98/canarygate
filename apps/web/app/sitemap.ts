@@ -5,7 +5,14 @@ import path from 'node:path'
 const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'
 const CONTENT_DIR = path.join(process.cwd(), 'content')
 
-async function collectDocSlugs(dir: string, prefix: string[]): Promise<string[]> {
+const LOCALES = ['pt', 'en'] as const
+type Locale = (typeof LOCALES)[number]
+const LOCALE_PREFIX: Record<Locale, string> = { pt: '', en: '/en' }
+
+async function collectDocSlugs(
+  dir: string,
+  prefix: string[]
+): Promise<string[]> {
   const slugs: string[] = []
   let entries
 
@@ -29,22 +36,38 @@ async function collectDocSlugs(dir: string, prefix: string[]): Promise<string[]>
     if (!/\.(mdx|md)$/.test(entry.name)) continue
 
     const segments = [...prefix, entry.name.replace(/\.(mdx|md)$/, '')]
-    if (segments[0] === 'docs') continue
     const normalized =
       segments[segments.length - 1] === 'index'
         ? segments.slice(0, -1)
         : segments
-    slugs.push(
-      normalized.length ? `/docs/${normalized.join('/')}` : '/docs'
-    )
+    slugs.push(normalized.join('/'))
   }
 
   return slugs
 }
 
+function buildDocsUrl(locale: Locale, slug: string) {
+  const docsPath = slug ? `/docs/${slug}` : '/docs'
+  return `${LOCALE_PREFIX[locale]}${docsPath}`
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const docSlugs = await collectDocSlugs(CONTENT_DIR, [])
-  const publicPaths = ['/', '/terms', '/privacy', ...docSlugs.sort()]
+  const publicPaths = [
+    '/',
+    '/terms',
+    '/privacy',
+    '/en',
+    '/en/terms',
+    '/en/privacy'
+  ]
+
+  for (const locale of LOCALES) {
+    const slugs = await collectDocSlugs(path.join(CONTENT_DIR, locale), [])
+
+    for (const slug of slugs.sort()) {
+      publicPaths.push(buildDocsUrl(locale, slug))
+    }
+  }
 
   return publicPaths.map((publicPath) => ({
     url: `${appUrl}${publicPath}`

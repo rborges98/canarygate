@@ -1,0 +1,69 @@
+---
+title: SDK JavaScript / TypeScript
+description: Visão geral do SDK oficial do CanaryGate para navegador e Node.js.
+keywords:
+  ['javascript sdk', 'typescript sdk', 'js sdk', 'browser sdk', 'node sdk']
+aliases: ['javascript sdk', 'typescript sdk', 'js sdk']
+searchBoost: 8
+asIndexPage: true
+---
+
+O pacote `@canarygate/sdk` é o cliente oficial para integrar o CanaryGate a aplicações JavaScript e TypeScript. Ele é dividido em dois pontos de entrada:
+
+- `@canarygate/sdk/client` — para navegadores. Usa sempre a requisição de snapshot e nunca abre SSE; consulta o snapshot a cada `pollIntervalMs`.
+- `@canarygate/sdk/server` — para runtimes de servidor (Node.js, Deno, Bun, Edge). Streaming SSE em tempo real para runtimes de servidor (sempre ativo após o init).
+
+Não existe um ponto de entrada raiz (`@canarygate/sdk`); importe sempre um dos dois caminhos acima.
+
+> **Outros SDKs** — Python, C# e Java já existem no diretório `sdks/` do repositório, mas ainda não têm documentação completa aqui. O SDK Go possui documentação própria.
+
+## Compatibilidade
+
+| Environment                                    | Suporte      |
+| ---------------------------------------------- | ------------ |
+| Navegador (moderno)                            | ✓            |
+| Node.js 18+                                    | ✓            |
+| Deno                                           | ✓ (via npm)  |
+| Bun                                            | ✓            |
+| Edge Runtime (Cloudflare Workers, Vercel Edge) | Parcial\*    |
+
+\*O ponto de entrada do cliente (`@canarygate/sdk/client`) usa sempre a requisição de snapshot e nunca abre SSE — ele atualiza via polling. O ponto de entrada do servidor (`@canarygate/sdk/server`) sempre faz streaming via SSE após `init()`. Cada ponto de entrada lança um erro se usado no ambiente errado.
+
+## Instalação
+
+```bash
+npm install @canarygate/sdk
+```
+
+## API completa
+
+| Método                             | Descrição                                      |
+| ---------------------------------- | ---------------------------------------------- |
+| `new CanaryGate(apiKey, options?)` | Cria o cliente                                 |
+| `init()`                           | Carrega as flags via snapshot; o ponto de entrada do servidor abre SSE, o do navegador inicia o polling |
+| `getFlag(key)`                     | Retorna `FlagData \| undefined`                |
+| `getFlags()`                       | Retorna `FlagData[]` (todas as flags)          |
+| `isStale()`                        | `true` se a conexão estiver degradada          |
+| `getLastSyncAt()`                  | `string \| null` da última sincronização       |
+| `disconnect()`                     | Fecha a conexão do stream (se houver) e libera os recursos |
+
+## Próximos passos
+
+<Cards>
+  <Cards.Card
+    title="Inicialização"
+    href="/docs/sdk/javascript/initialization"
+  />
+  <Cards.Card
+    title="Avaliando flags"
+    href="/docs/sdk/javascript/evaluate-flags"
+  />
+  <Cards.Card
+    title="Tempo real e SSE"
+    href="/docs/sdk/javascript/realtime-sse"
+  />
+  <Cards.Card
+    title="Tipos TypeScript"
+    href="/docs/sdk/javascript/typescript-types"
+  />
+</Cards>

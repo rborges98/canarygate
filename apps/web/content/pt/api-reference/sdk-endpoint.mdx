@@ -1,0 +1,123 @@
+---
+title: Endpoint do SDK
+description: O endpoint interno usado pelo SDK para inicialização e SSE.
+keywords:
+  [
+    'sdk endpoint',
+    'sdk bootstrap',
+    'client bootstrap',
+    'initial payload',
+    'sse endpoint'
+  ]
+aliases: ['sdk bootstrap', 'client bootstrap']
+---
+
+O SDK usa dois endpoints públicos. Eles não são destinados ao uso direto, mas estão documentados aqui para fins de depuração e integrações avançadas.
+
+<Callout>
+  Use a chave pública (`cg_pub_...`) em navegadores. A chave secreta (`cg_live_...`) também é aceita, mas é destinada a servidores.
+</Callout>
+
+## Snapshot de flags
+
+```http
+GET /sdk/flags
+X-Api-Key: cg_pub_your_public_key
+```
+
+Retorna todas as flags do environment em um formato otimizado para o SDK. Opcionalmente, selecione o environment com o cabeçalho `X-Environment: <slug>` ou com a query `?environment=<slug>`; sem isso, o environment padrão do projeto é usado.
+
+```json
+{
+  "projectId": "proj_abc123",
+  "environment": "production",
+  "flags": [
+    {
+      "key": "new-checkout",
+      "type": "boolean",
+      "enabled": true,
+      "rolloutPercent": 0,
+      "updatedAt": "2025-01-01T00:00:00.000Z"
+    }
+  ]
+}
+```
+
+Veja [Flags API](/docs/api-reference/flags) para o formato completo da resposta.
+
+## Stream SSE
+
+```http
+GET /sdk/stream
+X-Api-Key: cg_pub_your_public_key
+Accept: text/event-stream
+```
+
+Abre uma conexão SSE. Este endpoint é apenas para runtimes de servidor: requisições de navegador (com cabeçalho `Origin` ou `sec-fetch-dest`) são rejeitadas com `403`. O SDK de navegador não usa SSE — ele faz polling do snapshot.
+
+A conexão envia `retry: 5000` no início e um comentário de heartbeat (`: heartbeat`) a cada 30 segundos.
+
+### `connected`
+
+Emitido quando a conexão é estabelecida.
+
+```
+event: connected
+data: {}
+```
+
+### `flag-updated`
+
+Emitido quando uma flag do environment muda.
+
+```
+event: flag-updated
+data: {"key":"new-checkout","type":"boolean","enabled":true,"rolloutPercent":0,"updatedAt":"2025-01-01T00:00:00.000Z"}
+```
+
+### `connection-closing`
+
+Emitido antes de o servidor encerrar a conexão.
+
+```
+event: connection-closing
+data: {"reason":"max-lifetime-exceeded"}
+```
+
+### Heartbeat
+
+O servidor mantém a conexão viva com um comentário SSE a cada 30 segundos (não é um evento):
+
+```
+: heartbeat
+```
+
+## Usando manualmente (sem o SDK)
+
+O `EventSource` nativo do navegador não suporta o envio de headers de autenticação, e o stream bloqueia requisições de navegador. Para uso manual, consuma o stream a partir de um runtime de servidor:
+
+```ts
+const baseUrl =
+  process.env.CANARYGATE_BASE_URL ?? 'https://api.canarygate.dev'
+
+const response = await fetch(`${baseUrl}/sdk/stream`, {
+  headers: {
+    'X-Api-Key': process.env.CANARYGATE_KEY!,
+    Accept: 'text/event-stream'
+  }
+})
+
+const reader = response.body!.getReader()
+const decoder = new TextDecoder()
+
+while (true) {
+  const { value, done } = await reader.read()
+  if (done) break
+  process.stdout.write(decoder.decode(value))
+}
+```
+
+<Callout type="warning">
+  Em navegadores, use o SDK (`@canarygate/sdk/client`), que consulta o snapshot
+  via polling. O stream SSE é exclusivo de runtimes de servidor.
+</Callout>

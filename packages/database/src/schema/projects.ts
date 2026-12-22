@@ -10,6 +10,7 @@ export const projects = pgTable('projects', {
   name:       text('name').notNull(),
   slug:       text('slug').notNull(),
   apiKey:        text('api_key').notNull().unique(),
+  publicKey:     text('public_key').unique(),
   webhookUrl:    text('webhook_url'),
   webhookSecret: text('webhook_secret'),
   active:        boolean('active').notNull().default(true),

@@ -1,6 +1,7 @@
 'use client'
 
 import { useForm, Controller } from 'react-hook-form'
+import { useTranslations } from 'next-intl'
 import { cn } from '@/shared/utils'
 import { Select } from '@/components/ui/select'
 
@@ -28,9 +29,11 @@ export function ProjectAccessForm({
   defaultValues,
   onConfirm,
   onCancel,
-  confirmLabel = 'Save',
+  confirmLabel,
   dashed = false
 }: ProjectAccessFormProps) {
+  const t = useTranslations('members')
+  const tc = useTranslations('common')
   const {
     control,
     handleSubmit,
@@ -75,7 +78,7 @@ export function ProjectAccessForm({
               onChange={(e) => field.onChange(e.target.checked)}
             />
             <span className="text-cg-neutral-400 font-sans text-[11px]">
-              Admin
+              {t('roles.admin')}
             </span>
           </label>
         )}
@@ -87,14 +90,14 @@ export function ProjectAccessForm({
           disabled={isSubmitting}
           className="bg-cg-indigo-300 hover:bg-cg-indigo-400 rounded-md px-3 py-1 font-sans text-[11px] font-semibold text-white transition-colors disabled:opacity-50"
         >
-          {isSubmitting ? 'Saving...' : confirmLabel}
+          {isSubmitting ? t('saving') : (confirmLabel ?? tc('save'))}
         </button>
         <button
           type="button"
           className="text-cg-neutral-500 font-sans text-[11px] transition-colors hover:text-white"
           onClick={onCancel}
         >
-          Cancel
+          {tc('cancel')}
         </button>
       </div>
     </form>

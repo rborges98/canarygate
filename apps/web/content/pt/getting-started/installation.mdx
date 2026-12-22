@@ -1,0 +1,95 @@
+---
+title: Instalação
+description: Requisitos e opções de instalação do SDK do CanaryGate.
+keywords: ['installation', 'install', 'sdk', 'setup', 'node.js']
+aliases: ['install', 'setup']
+---
+
+## Antes de começar
+
+Antes de instalar o SDK, certifique-se de que você já tem estes itens no dashboard do CanaryGate:
+
+1. **Uma organização** para agrupar times e projetos.
+2. **Um projeto** para a aplicação que vai consumir as flags.
+3. **Um environment** como `staging` ou `production`.
+4. **Uma Chave de API** criada em **Configurações → Chave de API**.
+
+A API Key identifica o projeto e o environment que o SDK deve consultar. Sem ela, o client não consegue carregar as flags nem abrir a conexão SSE para atualizações em tempo real.
+
+## Requisitos técnicos
+
+- **Node.js 18+** ou um navegador moderno (Chrome, Firefox, Safari e Edge atuais)
+- **TypeScript 5+** (opcional, mas com tipagem completa)
+- O SDK client no navegador busca os snapshots das flags via requisições HTTP. As atualizações em tempo real (SSE) são exclusivas do ponto de entrada do servidor do SDK.
+
+## 1. Instale o SDK
+
+```bash
+npm install @canarygate/sdk
+```
+
+```bash
+pnpm add @canarygate/sdk
+```
+
+```bash
+yarn add @canarygate/sdk
+```
+
+## 2. Importe o cliente
+
+O pacote é publicado como ESM + CJS com as declarações de tipo incluídas. Ele não exige configuração extra.
+
+```ts
+import { CanaryGate } from '@canarygate/sdk/client'
+```
+
+## 3. Tenha sua API Key em mãos
+
+No dashboard web, vá em **Configurações → Chave de API** e crie uma chave para o projeto e o environment corretos.
+
+- Use uma key somente leitura para clients que só precisam avaliar flags.
+- Separe as keys por environment para não misturar `staging` e `production`.
+- Guarde a key em uma variável de ambiente ou em outra configuração segura da aplicação.
+
+## 4. Usando bundlers (Vite, Webpack, esbuild)
+
+Em aplicações client, normalmente você só precisa importar a classe e inicializar o SDK uma única vez durante o bootstrap da aplicação.
+
+```ts
+import { CanaryGate } from '@canarygate/sdk/client'
+
+const canary = new CanaryGate(import.meta.env.VITE_CANARYGATE_KEY)
+```
+
+## 5. Usando Next.js
+
+No App Router do Next.js, o SDK deve ser inicializado dentro de um **Client Component** ou em código Node.js controlado, como um singleton. O importante é não criar novas conexões SSE a cada renderização.
+
+```tsx filename="lib/canary.ts"
+import { CanaryGate } from '@canarygate/sdk/server'
+
+let instance: CanaryGate | null = null
+
+export function getCanaryGate() {
+  if (!instance) {
+    instance = new CanaryGate(process.env.NEXT_PUBLIC_CANARYGATE_KEY!)
+  }
+
+  return instance
+}
+```
+
+<Callout type="warning">
+  Não inicialize o SDK em Server Components. Ele abre uma conexão SSE
+  que exige um runtime de navegador ou um runtime Node.js com suporte a
+  `EventSource`.
+</Callout>
+
+Se você ainda não integrou o SDK, a próxima página recomendada é o Quickstart, onde o fluxo completo mostra o `init()`, a leitura de flags e o tratamento básico de falhas.
+
+## Próximos passos
+
+- [Faça a primeira integração no Quickstart](/docs/getting-started/quickstart)
+- [Crie sua primeira flag no dashboard](/docs/getting-started/create-first-flag)
+- [Entenda em mais detalhes como a inicialização funciona](/docs/sdk/javascript/initialization)

@@ -1,11 +1,13 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { NextIntlClientProvider } from 'next-intl'
 import { InviteActions } from './invite-actions'
 import { acceptInvite, declineInvite } from '@/server/members/actions'
+import enAuth from '@/i18n/messages/en/auth.json'
 
 const pushMock = vi.fn()
 
-vi.mock('next/navigation', () => ({
+vi.mock('@/i18n/navigation', () => ({
   useRouter: () => ({ push: pushMock })
 }))
 
@@ -13,6 +15,14 @@ vi.mock('@/server/members/actions', () => ({
   acceptInvite: vi.fn().mockResolvedValue({ ok: true }),
   declineInvite: vi.fn().mockResolvedValue({ ok: true })
 }))
+
+function renderActions() {
+  return render(
+    <NextIntlClientProvider locale="en" messages={{ auth: enAuth }}>
+      <InviteActions token="abc123" />
+    </NextIntlClientProvider>
+  )
+}
 
 beforeEach(() => {
   pushMock.mockReset()
@@ -22,7 +32,7 @@ beforeEach(() => {
 
 describe('InviteActions', () => {
   it('renders Accept invite and Decline invite buttons', () => {
-    render(<InviteActions token="abc123" />)
+    renderActions()
 
     expect(
       screen.getByRole('button', { name: /accept invite/i })
@@ -34,7 +44,7 @@ describe('InviteActions', () => {
 
   it('calls acceptInvite with token when Accept is clicked', async () => {
     const user = userEvent.setup()
-    render(<InviteActions token="abc123" />)
+    renderActions()
 
     await user.click(screen.getByRole('button', { name: /accept invite/i }))
 
@@ -43,7 +53,7 @@ describe('InviteActions', () => {
 
   it('redirects to /orgs after accepting', async () => {
     const user = userEvent.setup()
-    render(<InviteActions token="abc123" />)
+    renderActions()
 
     await user.click(screen.getByRole('button', { name: /accept invite/i }))
 
@@ -52,7 +62,7 @@ describe('InviteActions', () => {
 
   it('calls declineInvite with token when Decline is clicked', async () => {
     const user = userEvent.setup()
-    render(<InviteActions token="abc123" />)
+    renderActions()
 
     await user.click(screen.getByRole('button', { name: /decline invite/i }))
 
@@ -61,7 +71,7 @@ describe('InviteActions', () => {
 
   it('redirects to /login after declining', async () => {
     const user = userEvent.setup()
-    render(<InviteActions token="abc123" />)
+    renderActions()
 
     await user.click(screen.getByRole('button', { name: /decline invite/i }))
 
@@ -77,7 +87,7 @@ describe('InviteActions', () => {
     )
 
     const user = userEvent.setup()
-    render(<InviteActions token="abc123" />)
+    renderActions()
 
     await user.click(screen.getByRole('button', { name: /accept invite/i }))
 
@@ -102,7 +112,7 @@ describe('InviteActions', () => {
     )
 
     const user = userEvent.setup()
-    render(<InviteActions token="abc123" />)
+    renderActions()
 
     await user.click(screen.getByRole('button', { name: /decline invite/i }))
 
@@ -127,7 +137,7 @@ describe('InviteActions', () => {
     )
 
     const user = userEvent.setup()
-    render(<InviteActions token="abc123" />)
+    renderActions()
 
     await user.click(screen.getByRole('button', { name: /accept invite/i }))
 

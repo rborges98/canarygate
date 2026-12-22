@@ -12,6 +12,7 @@ import * as flagsDb from '../db/flags.ts'
 import * as historyDb from '../db/history.ts'
 import * as environmentsDb from '../db/environments.ts'
 import { assertFlagCreationAllowed } from '../billing/enforcement.ts'
+import { withBillingLock } from '../billing/lock.ts'
 import { getProjectWebhookConfig } from '../db/projects.ts'
 import { publishFlagEvent } from '../pubsub/flag-events.ts'
 import {
@@ -312,15 +313,6 @@ export default async function flagsRoutes(app: FastifyInstance) {
       }
 
       try {
-        const allowed = await assertFlagCreationAllowed(
-          request.params.orgId,
-          projectId,
-          request.log
-        )
-        if (!allowed.ok) {
-          return reply.status(403).send({ code: 'plan_limit', message: allowed.message })
-        }
-
         let environmentIds: string[] = []
         if (envSlugs) {
           const uniqueEnvSlugs = [...new Set(envSlugs)]
@@ -350,12 +342,36 @@ export default async function flagsRoutes(app: FastifyInstance) {
           environmentIds = allEnvs.map((e) => e.id)
         }
 
-        const flag = await flagsDb.createFlag(
-          projectId,
-          flagData,
-          environmentIds,
+        const result = await withBillingLock(
+          `flag-create:${projectId}`,
+          async () => {
+            const allowed = await assertFlagCreationAllowed(
+              request.params.orgId,
+              projectId,
+              request.log
+            )
+            if (!allowed.ok) {
+              return { ok: false as const, allowed }
+            }
+
+            const flag = await flagsDb.createFlag(
+              projectId,
+              flagData,
+              environmentIds,
+              request.log
+            )
+            return { ok: true as const, flag }
+          },
           request.log
         )
+
+        if (!result.ok) {
+          return reply
+            .status(403)
+            .send({ code: 'plan_limit', message: result.allowed.message })
+        }
+
+        const flag = result.flag
         const allEnvs = await environmentsDb.listEnvironments(
           projectId,
           request.log

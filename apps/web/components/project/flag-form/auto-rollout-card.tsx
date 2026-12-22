@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useRef } from 'react'
+import { useTranslations } from 'next-intl'
 import { useFormContext, useWatch, Controller } from 'react-hook-form'
 import { cn } from '@/shared/utils'
 import { TrendingUp } from 'lucide-react'
@@ -49,6 +50,7 @@ function formatDateTime(value: Date | null) {
 }
 
 export function AutoRolloutCard() {
+  const t = useTranslations('flags')
   const { control, setValue, formState } = useFormContext<FlagFormData>()
   const [showTooltip, setShowTooltip] = useState(false)
   const tooltipTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -91,7 +93,11 @@ export function AutoRolloutCard() {
     setValue('autoRolloutEnabled', !enabled)
   }
 
-  const everyUnitLabel = everyValue === 1 ? everyUnit.slice(0, -1) : everyUnit
+  const everyUnitLabel = {
+    hours: t('autoRollout.units.hours', { count: everyValue }),
+    days: t('autoRollout.units.days', { count: everyValue }),
+    weeks: t('autoRollout.units.weeks', { count: everyValue })
+  }[everyUnit]
 
   const doneIn = (() => {
     const steps = Math.max(
@@ -144,18 +150,18 @@ export function AutoRolloutCard() {
             enabled ? 'text-white' : 'text-cg-neutral-300'
           )}
         >
-          Auto-rollout
+          {t('autoRollout.title')}
         </p>
         <div className="relative">
           <ToggleSwitch
             checked={enabled}
             onCheckedChange={handleToggleAttempt}
-            label="Auto-rollout"
+            label={t('autoRollout.title')}
           />
           {showTooltip && (
             <div className="border-cg-bg-100 bg-cg-bg-200 text-cg-neutral-300 absolute top-9 right-0 z-10 w-max max-w-[200px] rounded-lg border px-3 py-2 font-mono text-[11px] shadow-lg">
               <span className="border-cg-bg-100 bg-cg-bg-200 absolute -top-[5px] right-3 h-2.5 w-2.5 rotate-45 border-t border-l" />
-              Only active for rollout flags
+              {t('autoRollout.onlyRollout')}
             </div>
           )}
         </div>
@@ -174,7 +180,7 @@ export function AutoRolloutCard() {
             render={({ field }) => (
               <div>
                 <div className="mb-2 flex items-center justify-between">
-                  <label className={labelCls}>Increase by</label>
+                  <label className={labelCls}>{t('autoRollout.increaseBy')}</label>
                   <span className="text-cg-neutral-100 font-mono text-[13px] font-semibold">
                     {field.value}%
                   </span>
@@ -194,7 +200,7 @@ export function AutoRolloutCard() {
             render={({ field }) => (
               <div>
                 <div className="mb-2 flex items-center justify-between">
-                  <label className={labelCls}>Max rollout</label>
+                  <label className={labelCls}>{t('autoRollout.maxRollout')}</label>
                   <span className="text-cg-neutral-100 font-mono text-[13px] font-semibold">
                     {field.value}%
                   </span>
@@ -212,7 +218,7 @@ export function AutoRolloutCard() {
 
         <div>
           <label id="auto-rollout-interval-label" className={labelCls}>
-            Interval
+            {t('autoRollout.interval')}
           </label>
           <div
             role="group"
@@ -240,9 +246,9 @@ export function AutoRolloutCard() {
                 render={({ field }) => (
                   <SegmentedControl
                     options={[
-                      { label: 'Hours', value: 'hours' as EveryUnit },
-                      { label: 'Days', value: 'days' as EveryUnit },
-                      { label: 'Weeks', value: 'weeks' as EveryUnit }
+                      { label: t('autoRollout.options.hours'), value: 'hours' as EveryUnit },
+                      { label: t('autoRollout.options.days'), value: 'days' as EveryUnit },
+                      { label: t('autoRollout.options.weeks'), value: 'weeks' as EveryUnit }
                     ]}
                     value={field.value}
                     onChange={field.onChange}
@@ -254,12 +260,17 @@ export function AutoRolloutCard() {
         </div>
 
         <p className="text-cg-neutral-300 font-mono text-[11px]">
-          +{increaseBy}% every {everyValue} {everyUnitLabel} · done in {doneIn}
+          {t('autoRollout.summary', {
+            increaseBy,
+            everyValue,
+            unit: everyUnitLabel,
+            doneIn
+          })}
         </p>
 
         {enabled && formattedNextIncrease && (
           <p className="text-cg-indigo-200 font-mono text-[11px]">
-            Next increase: {formattedNextIncrease}
+            {t('autoRollout.nextIncrease', { date: formattedNextIncrease })}
           </p>
         )}
       </div>

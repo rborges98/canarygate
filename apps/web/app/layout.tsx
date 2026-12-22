@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google'
+import { getLocale } from 'next-intl/server'
 import './globals.css'
 import { cn } from '@/shared/utils'
 import { Toaster } from '@/components/ui/sonner'
@@ -63,13 +64,15 @@ export const metadata: Metadata = {
   category: 'Developer Tools'
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  const locale = await getLocale()
+
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang={locale} suppressHydrationWarning>
       <head>
         <link rel="manifest" href="/manifest.json" />
         <meta name="theme-color" content="#6366f1" />

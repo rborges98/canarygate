@@ -114,8 +114,8 @@ export const getOrgs = cache(
 
 export const getOrgBySlug = cache(
   async function getOrgBySlug(orgSlug: string): Promise<OrgDetail | null> {
-    await getSessionOrRedirect()
-    const key = `org-slug:${orgSlug}`
+    const session = await getSessionOrRedirect()
+    const key = `org-slug:${session.user.id}:${orgSlug}`
 
     const result = await getCached<OrgDetail | null>({
       key,

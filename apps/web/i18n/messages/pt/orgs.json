@@ -1,0 +1,75 @@
+{
+  "list": {
+    "title": "Organizações",
+    "subtitle": "Seus workspaces",
+    "newOrganization": "+ Nova organização",
+    "emptyTitle": "Nenhuma organização ainda",
+    "emptyDescription": "Organizações agrupam seus projetos e membros. Crie sua primeira organização para começar.",
+    "createOrganization": "+ Criar organização"
+  },
+  "card": {
+    "role": {
+      "owner": "Proprietário",
+      "member": "Membro"
+    },
+    "projectCount": "{count, plural, one {projeto} other {projetos}}",
+    "memberCount": "{count, plural, one {membro} other {membros}}"
+  },
+  "create": {
+    "title": "Criar organização",
+    "subtitle": "Configure um novo workspace para seu time",
+    "avatarUpload": "Enviar avatar da organização",
+    "upload": "enviar",
+    "nameLabel": "Nome da organização",
+    "namePlaceholder": "Acme Inc.",
+    "slugLabel": "Slug",
+    "slugPlaceholder": "acme-inc",
+    "submit": "Criar organização",
+    "submitting": "Criando…",
+    "cancel": "Cancelar",
+    "errorCreate": "Falha ao criar organização"
+  },
+  "shell": {
+    "tabs": {
+      "projects": "Projetos",
+      "members": "Membros",
+      "settings": "Configurações"
+    }
+  },
+  "projects": {
+    "count": "{count, plural, one {# projeto} other {# projetos}}",
+    "new": "+ Novo projeto",
+    "emptyTitle": "Nenhum projeto ainda",
+    "emptyDescription": "Projetos organizam suas feature flags. Crie seu primeiro projeto para começar.",
+    "create": "+ Criar projeto",
+    "loadingMore": "Carregando mais projetos…",
+    "showingAll": "Mostrando {count, plural, one {# projeto} other {# projetos}} no total",
+    "status": {
+      "active": "Ativo",
+      "inactive": "Inativo"
+    }
+  },
+  "settings": {
+    "general": "Geral",
+    "nameLabel": "Nome da organização",
+    "slugLabel": "Slug",
+    "save": "Salvar alterações",
+    "saving": "Salvando…",
+    "saved": "Organização salva",
+    "errorSave": "Falha ao salvar organização",
+    "delete": {
+      "title": "Excluir organização",
+      "description": "Excluir esta organização removerá permanentemente todos os projetos, feature flags e membros. Isso não pode ser desfeito.",
+      "action": "Excluir organização",
+      "confirmTitle": "Excluir organização?",
+      "confirmDescription": "Isso remove permanentemente a organização, todos os projetos dentro dela, todas as feature flags e o acesso de todos os membros. Você não poderá recuperá-la depois.",
+      "confirmLabel": "Excluir organização",
+      "error": "Falha ao excluir organização"
+    }
+  },
+  "upgrade": {
+    "organizationsDescription": "Sua primeira organização é gratuita. Para ter mais organizações, é necessário um plano pago (Starter/Enterprise).",
+    "featureOrganizations": "organizações",
+    "featureProjects": "projetos"
+  }
+}

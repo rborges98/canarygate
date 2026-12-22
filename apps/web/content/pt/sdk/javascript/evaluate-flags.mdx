@@ -1,0 +1,91 @@
+---
+title: Avaliando flags
+description: Como ler o estado das flags usando o SDK.
+keywords:
+  ['evaluate flags', 'getFlag', 'getFlags', 'read flags', 'flag evaluation']
+aliases: ['getFlag', 'getFlags', 'read flags']
+---
+
+## `getFlag(key)`
+
+Retorna os dados de uma flag específica, ou `undefined` se a flag não existir.
+
+```ts
+const flag = canary.getFlag('new-checkout')
+// FlagData | undefined
+```
+
+### Verificação segura com coalescência nula (nullish coalescing)
+
+```ts
+const isEnabled = canary.getFlag('new-checkout')?.enabled ?? false
+```
+
+<Callout type="warning">
+  O SDK não expõe um método `isEnabled()`. Use sempre o padrão
+  `getFlag(key)?.enabled ?? false`.
+</Callout>
+
+## `getFlags()`
+
+Retorna todas as flags do environment como um array.
+
+```ts
+const flags = canary.getFlags()
+// FlagData[]
+
+for (const flag of flags) {
+  console.log(flag.key, flag.enabled)
+}
+```
+
+## Exemplos por tipo de flag
+
+### Flag booleana
+
+```ts
+const maintenance = canary.getFlag('maintenance-mode')
+
+if (maintenance?.enabled) {
+  return <MaintenancePage />
+}
+```
+
+### Flag de rollout
+
+```ts
+const newDashboard = canary.getFlag('new-dashboard')
+
+// flag.enabled is true or false based on userId and percentage
+if (newDashboard?.enabled) {
+  return <NewDashboard />
+}
+
+// To see the configured percentage:
+if (newDashboard?.type === 'rollout') {
+  console.log(`${newDashboard.percent}% of users will see this feature`)
+}
+```
+
+## Antes do `init()`
+
+Se você chamar `getFlag()` antes de `await init()`, a flag retornará `undefined` (o cache local ainda está vazio).
+
+```ts
+const client = new CanaryGate('cg_key')
+// Do not do this:
+client.getFlag('feature') // undefined!
+
+// Do this instead:
+await client.init()
+client.getFlag('feature') // FlagData | undefined ✓
+```
+
+## Flags que não existem
+
+Se a flag não existir no environment, `getFlag()` retorna `undefined`. Use sempre `?? false` como fallback para evitar quebrar o fluxo da aplicação:
+
+```ts
+// If 'new-feature' does not exist in the environment, isEnabled will be false
+const isEnabled = canary.getFlag('new-feature')?.enabled ?? false
+```

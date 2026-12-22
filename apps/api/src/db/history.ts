@@ -30,6 +30,7 @@ type AuditResource =
   | 'project_member'
   | 'invite'
   | 'api_key'
+  | 'public_key'
   | 'webhook'
 
 type AuditAction =

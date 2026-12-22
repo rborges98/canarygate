@@ -1,33 +1,27 @@
 'use client'
 
 import { motion } from 'motion/react'
+import { useTranslations } from 'next-intl'
 
-type Step = {
-  number: string
-  title: string
-  description: string
-}
-
-const STEPS: Step[] = [
+const STEPS = [
   {
     number: '01',
-    title: 'Install the SDK',
-    description:
-      'Frameworkless by design. Official SDKs for JavaScript and Go — more on the way. Works with any stack.'
+    titleKey: 'steps.items.installSdk.title',
+    descriptionKey: 'steps.items.installSdk.description'
   },
   {
     number: '02',
-    title: 'Create your flags',
-    description:
-      'Define flags in the dashboard. Set rollout percentages, environments, and schedules.',
+    titleKey: 'steps.items.createFlags.title',
+    descriptionKey: 'steps.items.createFlags.description'
   },
   {
     number: '03',
-    title: 'Control in real-time',
-    description:
-      'Toggle, rollback, or adjust rollout live. No deploy needed. Changes propagate in milliseconds.',
-  },
-]
+    titleKey: 'steps.items.controlRealtime.title',
+    descriptionKey: 'steps.items.controlRealtime.description'
+  }
+] as const
+
+type Step = (typeof STEPS)[number]
 
 type StepCardProps = {
   step: Step
@@ -36,6 +30,8 @@ type StepCardProps = {
 }
 
 function StepCard({ step, index, isLast }: StepCardProps) {
+  const t = useTranslations('home')
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 40 }}
@@ -57,10 +53,10 @@ function StepCard({ step, index, isLast }: StepCardProps) {
 
       <div className="flex flex-col gap-2">
         <h3 className="text-cg-neutral-100 text-base font-semibold">
-          {step.title}
+          {t(step.titleKey)}
         </h3>
         <p className="text-cg-neutral-300 text-sm leading-relaxed">
-          {step.description}
+          {t(step.descriptionKey)}
         </p>
       </div>
     </motion.div>
@@ -68,6 +64,8 @@ function StepCard({ step, index, isLast }: StepCardProps) {
 }
 
 export function V2Steps() {
+  const t = useTranslations('home')
+
   return (
     <section
       id="how-it-works"
@@ -82,10 +80,10 @@ export function V2Steps() {
           className="mb-12 flex flex-col gap-3"
         >
           <h2 className="text-cg-neutral-100 text-3xl font-semibold sm:text-4xl">
-            Up and running in minutes.
+            {t('steps.heading')}
           </h2>
           <p className="text-cg-neutral-300 text-base">
-            No complex setup. No vendor lock-in.
+            {t('steps.subtitle')}
           </p>
         </motion.div>
 

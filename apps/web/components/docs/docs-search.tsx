@@ -1,22 +1,25 @@
 'use client'
 
-import Link from 'next/link'
 import MiniSearch from 'minisearch'
+import { useLocale, useTranslations } from 'next-intl'
 import { usePathname } from 'next/navigation'
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import Modal from '@/components/ui/modal'
 import { SearchInput } from '@/components/ui/search-input'
+import { Link } from '@/i18n/navigation'
 import { useKeyboardShortcut } from '@/shared/hooks/use-keyboard-shortcut'
 import { cn } from '@/shared/utils'
 
 type DocsSearchEntry = {
   id: string
+  locale: string
   slug: string[]
   url: string
   title: string
   description: string
   summary: string
   section: string
+  sectionOrder: number
   subsection: string | null
   headings: string[]
   keywords: string[]
@@ -74,7 +77,7 @@ const SEARCH_FIELDS = [
 ] as const
 
 let cachedPayload: DocsSearchPayload | null = null
-let cachedIndex: MiniSearch<DocsSearchIndexDocument> | null = null
+const indexCache = new Map<string, MiniSearch<DocsSearchIndexDocument>>()
 
 function createSearchIndex(entries: DocsSearchEntry[]) {
   const index = new MiniSearch<DocsSearchIndexDocument>({
@@ -119,9 +122,20 @@ function createSearchIndex(entries: DocsSearchEntry[]) {
   return index
 }
 
+function getSearchIndex(locale: string, entries: DocsSearchEntry[]) {
+  const cached = indexCache.get(locale)
+  if (cached) {
+    return cached
+  }
+
+  const index = createSearchIndex(entries)
+  indexCache.set(locale, index)
+  return index
+}
+
 async function loadDocsSearch() {
-  if (cachedPayload && cachedIndex) {
-    return { payload: cachedPayload, index: cachedIndex }
+  if (cachedPayload) {
+    return cachedPayload
   }
 
   let response: Response
@@ -150,17 +164,22 @@ async function loadDocsSearch() {
   }
 
   const payload = (await response.json()) as DocsSearchPayload
-  const index = createSearchIndex(payload.entries)
 
   cachedPayload = payload
-  cachedIndex = index
 
-  return { payload, index }
+  return payload
 }
 
 function buildDefaultResults(entries: DocsSearchEntry[]) {
   return [...entries]
     .sort((left, right) => {
+      const sectionDelta =
+        (left.sectionOrder ?? Number.MAX_SAFE_INTEGER) -
+        (right.sectionOrder ?? Number.MAX_SAFE_INTEGER)
+      if (sectionDelta !== 0) {
+        return sectionDelta
+      }
+
       const boostDelta = right.searchBoost - left.searchBoost
       if (boostDelta !== 0) {
         return boostDelta
@@ -227,11 +246,9 @@ function searchDocs(
     }))
 }
 
-function formatSearchLabel(query: string) {
-  return query.trim().length > 0 ? 'Results' : 'Suggestions'
-}
-
 export default function DocsSearch() {
+  const t = useTranslations('docs')
+  const locale = useLocale()
   const pathname = usePathname()
   const inputRef = useRef<HTMLInputElement>(null)
   const [open, setOpen] = useState(false)
@@ -239,8 +256,6 @@ export default function DocsSearch() {
   const [payload, setPayload] = useState<DocsSearchPayload | null>(
     cachedPayload
   )
-  const [index, setIndex] =
-    useState<MiniSearch<DocsSearchIndexDocument> | null>(cachedIndex)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const deferredQuery = useDeferredValue(query)
 
@@ -267,20 +282,19 @@ export default function DocsSearch() {
   }, [pathname])
 
   useEffect(() => {
-    if (!open || (payload && index)) {
+    if (!open || payload) {
       return
     }
 
     let cancelled = false
 
     void loadDocsSearch()
-      .then(({ payload: nextPayload, index: nextIndex }) => {
+      .then((nextPayload) => {
         if (cancelled) {
           return
         }
 
         setPayload(nextPayload)
-        setIndex(nextIndex)
         setErrorMessage(null)
       })
       .catch((error) => {
@@ -293,14 +307,14 @@ export default function DocsSearch() {
         setErrorMessage(
           error instanceof Error
             ? error.message
-            : 'Could not load the documentation search.'
+            : t('search.errorFallback')
         )
       })
 
     return () => {
       cancelled = true
     }
-  }, [index, open, payload])
+  }, [open, payload, t])
 
   useEffect(() => {
     if (!open) {
@@ -322,7 +336,9 @@ export default function DocsSearch() {
   }, [open])
 
   const results = useMemo(() => {
-    const entries = payload?.entries ?? []
+    const entries = (payload?.entries ?? []).filter(
+      (entry) => entry.locale === locale
+    )
     if (entries.length === 0) {
       return []
     }
@@ -333,12 +349,9 @@ export default function DocsSearch() {
       return buildDefaultResults(entries)
     }
 
-    if (!index) {
-      return []
-    }
-
+    const index = getSearchIndex(locale, entries)
     return searchDocs(index, normalizedQuery)
-  }, [deferredQuery, index, payload])
+  }, [deferredQuery, locale, payload])
 
   return (
     <>
@@ -346,7 +359,7 @@ export default function DocsSearch() {
         type="button"
         onClick={() => setOpen(true)}
         className="border-cg-bg-100 bg-cg-bg-300/80 hover:bg-cg-bg-200 hidden min-w-55 items-center justify-between gap-3 rounded-xl border px-3 py-2 text-left transition md:flex"
-        aria-label="Open documentation search"
+        aria-label={t('search.openAriaLabel')}
       >
         <span className="flex items-center gap-2">
           <svg
@@ -362,7 +375,7 @@ export default function DocsSearch() {
             <path d="M10 10l3 3" />
           </svg>
           <span className="text-cg-neutral-300 font-sans text-[12px]">
-            Search docs, APIs, rollout...
+            {t('search.triggerLabel')}
           </span>
         </span>
         <kbd className="border-cg-bg-100 bg-cg-bg-200 text-cg-neutral-500 rounded-md border px-1.5 py-0.5 font-mono text-[10px]">
@@ -374,7 +387,7 @@ export default function DocsSearch() {
         type="button"
         onClick={() => setOpen(true)}
         className="border-cg-bg-100 bg-cg-bg-300/80 hover:bg-cg-bg-200 flex h-10 w-10 items-center justify-center rounded-xl border transition md:hidden"
-        aria-label="Open documentation search"
+        aria-label={t('search.openAriaLabel')}
       >
         <svg
           className="text-cg-neutral-300 h-4 w-4"
@@ -395,13 +408,13 @@ export default function DocsSearch() {
           <SearchInput
             value={query}
             onChange={setQuery}
-            placeholder="Search docs, SDK methods, environments, rollout..."
+            placeholder={t('search.placeholder')}
             inputRef={inputRef}
             className="bg-cg-bg-200 w-full"
           />
           <div className="mt-3 flex items-center justify-between gap-3">
             <p className="text-cg-neutral-500 font-sans text-[12px]">
-              Search across concepts, guides, SDK and API reference.
+              {t('search.description')}
             </p>
             <span className="text-cg-neutral-600 font-mono text-[10px] tracking-[0.18em] uppercase">
               Ctrl K
@@ -414,21 +427,21 @@ export default function DocsSearch() {
             <div className="flex min-h-50 items-center justify-center px-6 text-center">
               <div>
                 <p className="text-cg-neutral-100 font-sans text-[14px] font-semibold">
-                  Search unavailable
+                  {t('search.errorTitle')}
                 </p>
                 <p className="text-cg-neutral-500 mt-2 font-sans text-[12px] leading-relaxed">
                   {errorMessage}
                 </p>
               </div>
             </div>
-          ) : !payload || !index ? (
+          ) : !payload ? (
             <div className="flex min-h-50 items-center justify-center px-6 text-center">
               <div>
                 <p className="text-cg-neutral-100 font-sans text-[14px] font-semibold">
-                  Preparing search index
+                  {t('search.loadingTitle')}
                 </p>
                 <p className="text-cg-neutral-500 mt-2 font-sans text-[12px] leading-relaxed">
-                  Loading terms and synonyms extracted from the content.
+                  {t('search.loadingDescription')}
                 </p>
               </div>
             </div>
@@ -436,13 +449,12 @@ export default function DocsSearch() {
             <div className="flex min-h-50 items-center justify-center px-6 text-center">
               <div>
                 <p className="text-cg-neutral-100 font-sans text-[14px] font-semibold">
-                  No results found
+                  {t('search.emptyTitle')}
                 </p>
                 <p className="text-cg-neutral-500 mt-2 font-sans text-[12px] leading-relaxed">
-                  Try broader terms like{' '}
-                  <span className="font-mono">rollout</span>,{' '}
-                  <span className="font-mono">environment</span> or{' '}
-                  <span className="font-mono">webhooks</span>.
+                  {t.rich('search.emptyDescription', {
+                    code: (chunks) => <span className="font-mono">{chunks}</span>
+                  })}
                 </p>
               </div>
             </div>
@@ -450,10 +462,12 @@ export default function DocsSearch() {
             <div>
               <div className="flex items-center justify-between px-2 pb-2">
                 <p className="text-cg-neutral-500 font-sans text-[11px] tracking-[0.14em] uppercase">
-                  {formatSearchLabel(deferredQuery)}
+                  {deferredQuery.trim().length > 0
+                    ? t('search.resultsLabel')
+                    : t('search.suggestionsLabel')}
                 </p>
                 <p className="text-cg-neutral-600 font-sans text-[11px]">
-                  {results.length} item{results.length === 1 ? '' : 's'}
+                  {t('search.resultCount', { count: results.length })}
                 </p>
               </div>
 
@@ -475,7 +489,9 @@ export default function DocsSearch() {
                           </span>
                         ) : null}
                         <span className="text-cg-neutral-600 font-sans text-[11px]">
-                          {result.readingTimeMinutes} min read
+                          {t('search.readingTime', {
+                            minutes: result.readingTimeMinutes
+                          })}
                         </span>
                       </div>
 

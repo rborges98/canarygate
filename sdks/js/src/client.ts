@@ -1,5 +1,12 @@
 import { CanaryGateBase } from './canary-gate-base'
-import { CanaryGateOptions } from './types'
+import type { CanaryGateOptions } from './types'
+
+export type {
+  CanaryGateOptions,
+  FlagData,
+  BooleanFlagData,
+  RolloutFlagData
+} from './types'
 
 const ANON_ID_KEY = '__cg_anon_id__'
 
@@ -25,6 +32,11 @@ export class CanaryGate extends CanaryGateBase {
     if (typeof window === 'undefined') {
       throw new Error(
         '@canarygate/sdk/client is browser-only. On server runtimes (Node.js, Deno, Bun, Edge) import from "@canarygate/sdk/server" instead.'
+      )
+    }
+    if (apiKey.startsWith('cg_live_')) {
+      throw new Error(
+        '@canarygate/sdk/client requires the public project key (cg_pub_...). The secret key (cg_live_...) is server-only; use @canarygate/sdk/server on the server.'
       )
     }
     for (const key of SERVER_ONLY_OPTIONS) {

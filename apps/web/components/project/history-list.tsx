@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useTransition, useRef, useEffect } from 'react'
+import { useTranslations } from 'next-intl'
 import { Select } from '@/components/ui/select'
 import { SearchInput } from '@/components/ui/search-input'
 import { cn } from '@/shared/utils'
@@ -19,149 +20,6 @@ const ACTION_DOT_COLOR: Record<ApiAction, string> = {
   updated: 'bg-cg-yellow-200'
 }
 
-const ACTION_DESCRIPTION_BY_TYPE: Record<ApiAction, string> = {
-  created: 'created',
-  deleted: 'deleted',
-  toggled: 'toggled',
-  rollout_updated: 'changed rollout of',
-  updated: 'updated'
-}
-
-function actionToDescription(action: ApiAction): string {
-  return ACTION_DESCRIPTION_BY_TYPE[action]
-}
-
-function formatTime(createdAt: string): string {
-  const d = new Date(createdAt)
-  const now = new Date()
-  const diff = now.getTime() - d.getTime()
-  const mins = Math.floor(diff / 60000)
-  if (mins < 1) {
-    return 'just now'
-  }
-
-  if (mins < 60) {
-    return `${mins} minute${mins > 1 ? 's' : ''} ago`
-  }
-
-  const hours = Math.floor(mins / 60)
-  if (hours < 24) {
-    return `${hours} hour${hours > 1 ? 's' : ''} ago`
-  }
-
-  const days = Math.floor(hours / 24)
-  if (days === 1) {
-    return 'yesterday'
-  }
-
-  return `${days} days ago`
-}
-
-function renderChanges(entry: HistoryItem): React.ReactNode {
-  const { action, changes } = entry
-
-  if (action === 'created' || action === 'deleted' || !changes) {
-    return null
-  }
-
-  const togglePill = (isEnabled: boolean) => (
-    <span
-      className={cn(
-        'px-1.5 py-0.5 font-mono text-[10px]',
-        isEnabled ? 'text-cg-green-100' : 'text-cg-red-100'
-      )}
-    >
-      {isEnabled ? 'enabled' : 'disabled'}
-    </span>
-  )
-
-  const rolloutPill = (value: unknown) => (
-    <span className="text-cg-indigo-200 px-1.5 py-0.5 font-mono text-[10px]">
-      {String(value)}%
-    </span>
-  )
-
-  const textPill = (value: unknown) => (
-    <span className="text-cg-neutral-300 px-1.5 py-0.5 font-mono text-[10px]">
-      {String(value)}
-    </span>
-  )
-
-  const word = (text: string) => (
-    <span className="text-cg-neutral-500 font-mono text-[10px]">{text}</span>
-  )
-
-  const c = changes as {
-    before?: Record<string, unknown>
-    after?: Record<string, unknown>
-  }
-  const before = c.before ?? {}
-  const after = c.after ?? {}
-
-  const valuePill = (key: string, value: unknown) => {
-    if (key === 'enabled') {
-      return togglePill(!!value)
-    }
-
-    if (key === 'rolloutPercent') {
-      return rolloutPill(value)
-    }
-
-    return textPill(value)
-  }
-
-  if (action === 'toggled') {
-    return (
-      <div className="mt-1.5 flex flex-wrap items-center gap-1">
-        {word('changed from')}
-        {togglePill(!!before.enabled)}
-        {word('to')}
-        {togglePill(!!after.enabled)}
-      </div>
-    )
-  }
-
-  if (action === 'rollout_updated') {
-    return (
-      <div className="mt-1.5 flex flex-wrap items-center gap-1">
-        {word('changed from')}
-        {rolloutPill(before.rolloutPercent)}
-        {word('to')}
-        {rolloutPill(after.rolloutPercent)}
-      </div>
-    )
-  }
-
-  if (action === 'updated') {
-    const allKeys = new Set([...Object.keys(before), ...Object.keys(after)])
-    const diffs = Array.from(allKeys)
-      .map((key) => {
-        const fromVal = before[key]
-        const toVal = after[key]
-        if (fromVal === undefined || fromVal === toVal) {
-          return null
-        }
-
-        return (
-          <div key={key} className="flex flex-wrap items-center gap-1">
-            {word('changed from')}
-            {valuePill(key, fromVal)}
-            {word('to')}
-            {valuePill(key, toVal)}
-          </div>
-        )
-      })
-      .filter(Boolean)
-    if (diffs.length === 0) {
-      return null
-    }
-
-    return <div className="mt-1.5 flex flex-col gap-1">{diffs}</div>
-  }
-
-  return null
-}
-
 type Props = {
   entries: HistoryItem[]
   total: number
@@ -176,6 +34,7 @@ export function HistoryList({
   orgId,
   projectId
 }: Props) {
+  const t = useTranslations('history')
   const [entries, setEntries] = useState(initialEntries)
   const [serverTotal, setServerTotal] = useState(initialTotal)
   const [search, setSearch] = useState('')
@@ -184,8 +43,161 @@ export function HistoryList({
   const [isPending, startTransition] = useTransition()
   const [sentinelVisible, setSentinelVisible] = useState(false)
   const sentinelRef = useRef<HTMLDivElement>(null)
+  const [previousEntries, setPreviousEntries] = useState(initialEntries)
+
+  if (initialEntries !== previousEntries) {
+    setPreviousEntries(initialEntries)
+
+    if (actionFilter === 'all' && envFilter === 'all') {
+      setEntries(initialEntries)
+      setServerTotal(initialTotal)
+    }
+  }
 
   const hasMore = entries.length < serverTotal
+
+  const ACTION_DESCRIPTION_BY_TYPE: Record<ApiAction, string> = {
+    created: t('action.created'),
+    deleted: t('action.deleted'),
+    toggled: t('action.toggled'),
+    rollout_updated: t('action.rolloutUpdated'),
+    updated: t('action.updated')
+  }
+
+  function actionToDescription(action: ApiAction): string {
+    return ACTION_DESCRIPTION_BY_TYPE[action]
+  }
+
+  function formatTime(createdAt: string): string {
+    const d = new Date(createdAt)
+    const now = new Date()
+    const diff = now.getTime() - d.getTime()
+    const mins = Math.floor(diff / 60000)
+    if (mins < 1) {
+      return t('time.justNow')
+    }
+
+    if (mins < 60) {
+      return t('time.minutesAgo', { count: mins })
+    }
+
+    const hours = Math.floor(mins / 60)
+    if (hours < 24) {
+      return t('time.hoursAgo', { count: hours })
+    }
+
+    const days = Math.floor(hours / 24)
+    if (days === 1) {
+      return t('time.yesterday')
+    }
+
+    return t('time.daysAgo', { count: days })
+  }
+
+  function renderChanges(entry: HistoryItem): React.ReactNode {
+    const { action, changes } = entry
+
+    if (action === 'created' || action === 'deleted' || !changes) {
+      return null
+    }
+
+    const togglePill = (isEnabled: boolean) => (
+      <span
+        className={cn(
+          'px-1.5 py-0.5 font-mono text-[10px]',
+          isEnabled ? 'text-cg-green-100' : 'text-cg-red-100'
+        )}
+      >
+        {isEnabled ? t('enabled') : t('disabled')}
+      </span>
+    )
+
+    const rolloutPill = (value: unknown) => (
+      <span className="text-cg-indigo-200 px-1.5 py-0.5 font-mono text-[10px]">
+        {String(value)}%
+      </span>
+    )
+
+    const textPill = (value: unknown) => (
+      <span className="text-cg-neutral-300 px-1.5 py-0.5 font-mono text-[10px]">
+        {String(value)}
+      </span>
+    )
+
+    const word = (text: string) => (
+      <span className="text-cg-neutral-500 font-mono text-[10px]">{text}</span>
+    )
+
+    const c = changes as {
+      before?: Record<string, unknown>
+      after?: Record<string, unknown>
+    }
+    const before = c.before ?? {}
+    const after = c.after ?? {}
+
+    const valuePill = (key: string, value: unknown) => {
+      if (key === 'enabled') {
+        return togglePill(!!value)
+      }
+
+      if (key === 'rolloutPercent') {
+        return rolloutPill(value)
+      }
+
+      return textPill(value)
+    }
+
+    if (action === 'toggled') {
+      return (
+        <div className="mt-1.5 flex flex-wrap items-center gap-1">
+          {word(t('changedFrom'))}
+          {togglePill(!!before.enabled)}
+          {word(t('to'))}
+          {togglePill(!!after.enabled)}
+        </div>
+      )
+    }
+
+    if (action === 'rollout_updated') {
+      return (
+        <div className="mt-1.5 flex flex-wrap items-center gap-1">
+          {word(t('changedFrom'))}
+          {rolloutPill(before.rolloutPercent)}
+          {word(t('to'))}
+          {rolloutPill(after.rolloutPercent)}
+        </div>
+      )
+    }
+
+    if (action === 'updated') {
+      const allKeys = new Set([...Object.keys(before), ...Object.keys(after)])
+      const diffs = Array.from(allKeys)
+        .map((key) => {
+          const fromVal = before[key]
+          const toVal = after[key]
+          if (fromVal === undefined || fromVal === toVal) {
+            return null
+          }
+
+          return (
+            <div key={key} className="flex flex-wrap items-center gap-1">
+              {word(t('changedFrom'))}
+              {valuePill(key, fromVal)}
+              {word(t('to'))}
+              {valuePill(key, toVal)}
+            </div>
+          )
+        })
+        .filter(Boolean)
+      if (diffs.length === 0) {
+        return null
+      }
+
+      return <div className="mt-1.5 flex flex-col gap-1">{diffs}</div>
+    }
+
+    return null
+  }
 
   function handleActionFilterChange(newFilter: ActionFilter) {
     setActionFilter(newFilter)
@@ -244,8 +256,8 @@ export function HistoryList({
       return
     }
 
-    setSentinelVisible(false)
     startTransition(async () => {
+      setSentinelVisible(false)
       const action = actionFilter === 'all' ? undefined : actionFilter
       const envSlug = envFilter === 'all' ? undefined : envFilter
       const { items } = await loadMoreHistory(
@@ -282,18 +294,18 @@ export function HistoryList({
         <SearchInput
           value={search}
           onChange={setSearch}
-          placeholder="Filter by flag or member..."
+          placeholder={t('searchPlaceholder')}
         />
 
         <Select
           variant="compact"
           options={[
-            { value: 'all', label: 'All actions' },
-            { value: 'created', label: 'Created' },
-            { value: 'deleted', label: 'Deleted' },
-            { value: 'toggled', label: 'Toggled' },
-            { value: 'rollout_updated', label: 'Rollout changed' },
-            { value: 'updated', label: 'Updated' }
+            { value: 'all', label: t('actionFilter.all') },
+            { value: 'created', label: t('actionFilter.created') },
+            { value: 'deleted', label: t('actionFilter.deleted') },
+            { value: 'toggled', label: t('actionFilter.toggled') },
+            { value: 'rollout_updated', label: t('actionFilter.rolloutUpdated') },
+            { value: 'updated', label: t('actionFilter.updated') }
           ]}
           value={actionFilter}
           onChange={(e) =>
@@ -306,7 +318,7 @@ export function HistoryList({
           <Select
             variant="compact"
             options={[
-              { value: 'all', label: 'All environments' },
+              { value: 'all', label: t('allEnvironments') },
               ...ENVIRONMENTS.map((e) => ({ value: e.slug, label: e.name }))
             ]}
             value={envFilter}
@@ -367,7 +379,7 @@ export function HistoryList({
 
       {filtered.length === 0 && (
         <div className="text-cg-neutral-600 py-8 text-center font-mono text-[12px]">
-          No entries found
+          {t('noEntries')}
         </div>
       )}
 
@@ -377,13 +389,13 @@ export function HistoryList({
 
       {isPending && hasMore && (
         <div className="text-cg-neutral-500 mt-4 py-2 text-center font-mono text-[11px]">
-          Loading more entries...
+          {t('loadingMore')}
         </div>
       )}
 
       {!hasMore && entries.length > 0 && (
         <div className="text-cg-neutral-600 mt-4 text-center font-mono text-[10px]">
-          Showing all {serverTotal} entries
+          {t('showingAll', { count: serverTotal })}
         </div>
       )}
     </div>

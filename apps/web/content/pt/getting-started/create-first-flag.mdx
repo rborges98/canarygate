@@ -1,0 +1,90 @@
+---
+title: Crie sua primeira flag
+description: Guia passo a passo para criar e ativar uma flag no dashboard do CanaryGate.
+keywords:
+  ['first flag', 'create flag', 'dashboard', 'boolean flag', 'rollout flag']
+aliases: ['create flag', 'first flag']
+---
+
+## Antes de clicar em New Flag
+
+Há uma decisão que muda o restante do fluxo:
+
+- **Boolean**: use quando precisar apenas de um liga/desliga simples.
+- **Rollout**: use quando quiser liberações por porcentagem, exposição progressiva e menos risco.
+
+Se você ainda não tem certeza de qual escolher, comece de forma conservadora:
+
+- escolha **Boolean** para features administrativas, toggles internos e validações simples
+- escolha **Rollout** para liberações graduais, canary deploys e experimentos com parte do público
+
+## 1. Crie ou escolha um projeto
+
+No dashboard, vá em **Organizações → sua org → Novo projeto**. Dê ao projeto um nome que represente claramente a aplicação ou o domínio responsável pelas flags, como `checkout-web` ou `billing-api`.
+
+Se o projeto já existir, reaproveite-o. O importante é evitar misturar flags de sistemas diferentes no mesmo projeto sem um motivo claro.
+
+## 2. Selecione um environment
+
+Cada projeto tem environments independentes, como `staging` e `production`. A mesma flag pode existir nos dois environments com estados diferentes.
+
+Escolha primeiro o environment onde a flag deve ser criada. Em geral:
+
+- comece por `staging` para validar o comportamento e a nomenclatura
+- passe para `production` quando a regra estiver clara
+
+## 3. Crie a flag
+
+Clique em **New Flag** e preencha:
+
+| Campo           | Descrição                                                                |
+| --------------- | ------------------------------------------------------------------------ |
+| **Name**        | Identificador da flag (por exemplo `new-checkout`). Usado na API e no SDK. |
+| **Type**        | `Boolean` para liga/desliga simples. `Rollout` para público por porcentagem. |
+| **Description** | Opcional. Contexto para o time.                                          |
+
+Boas práticas para o campo **Name**:
+
+- prefira nomes curtos, estáveis e orientados ao comportamento, como `new-checkout`
+- evite nomes genéricos como `test` ou `feature-1`
+- não inclua o environment no nome da flag; o CanaryGate já separa isso para você
+
+## 4. Ative a flag
+
+Após a criação, a flag começa **desativada** por padrão.
+
+- Para flags **Boolean**, ativar significa liberá-la para todos naquele environment.
+- Para flags **Rollout**, ativar normalmente implica definir a porcentagem inicial que você quer liberar.
+
+<Callout type="info">
+  As mudanças são entregues em tempo real via SSE para todos os clients conectados,
+  sem recarregar nem fazer redeploy.
+</Callout>
+
+## 5. Leia a flag no SDK
+
+```ts
+const flag = canary.getFlag('new-checkout')
+
+if (!flag) {
+  console.warn('Flag new-checkout is not available yet')
+}
+
+if (flag?.enabled ?? false) {
+  renderNewCheckout()
+} else {
+  renderCurrentCheckout()
+}
+```
+
+Se `flag` vier como `undefined`, isso normalmente indica uma destas situações:
+
+- o `init()` ainda não terminou
+- a flag foi criada em outro environment
+- o nome da flag no código não corresponde ao nome salvo no dashboard
+
+## Próximos passos
+
+- [Entenda flags boolean vs rollout](/docs/concepts/flags)
+- [Configure rollout por porcentagem](/docs/concepts/rollout)
+- [Faça a integração mínima com o SDK](/docs/getting-started/quickstart)

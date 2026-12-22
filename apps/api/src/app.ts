@@ -31,6 +31,25 @@ const FORWARDED_AUTH_HEADERS = new Set([
   'user-agent'
 ])
 
+function resolveTrustProxy(): boolean | number | string {
+  const raw = process.env.TRUST_PROXY?.trim()
+
+  if (!raw || raw === 'false') {
+    return false
+  }
+
+  if (raw === 'true') {
+    return 1
+  }
+
+  const asNumber = Number(raw)
+  if (Number.isInteger(asNumber) && String(asNumber) === raw) {
+    return asNumber
+  }
+
+  return raw
+}
+
 function extractHostname(hostHeader: string) {
   const value = hostHeader.includes('://') ? hostHeader : `http://${hostHeader}`
   try {
@@ -62,7 +81,7 @@ export function buildApp() {
   const app = Fastify({
     logger: fastifyLogger,
     logController: new LogController({ disableRequestLogging: true }),
-    trustProxy: true
+    trustProxy: resolveTrustProxy()
   })
 
   app.register(cors, {
@@ -100,41 +119,43 @@ export function buildApp() {
     threshold: 1024
   })
 
-  app.register(swagger, {
-    openapi: {
-      info: {
-        title: 'CanaryGate API',
-        description: 'API para gerenciamento de feature flags',
-        version: '0.1.0'
-      },
-      tags: [
-        { name: 'orgs', description: 'Organizações' },
-        { name: 'members', description: 'Membros de organizações' },
-        { name: 'projects', description: 'Projetos' },
-        { name: 'flags', description: 'Feature flags' },
-        { name: 'history', description: 'Histórico de alterações' },
-        { name: 'invites', description: 'Convites' },
-        { name: 'sdk', description: 'SDK público' }
-      ],
-      components: {
-        securitySchemes: {
-          apiKey: {
-            type: 'apiKey',
-            name: 'x-api-key',
-            in: 'header'
+  if (!IS_PRODUCTION) {
+    app.register(swagger, {
+      openapi: {
+        info: {
+          title: 'CanaryGate API',
+          description: 'API para gerenciamento de feature flags',
+          version: '0.1.0'
+        },
+        tags: [
+          { name: 'orgs', description: 'Organizações' },
+          { name: 'members', description: 'Membros de organizações' },
+          { name: 'projects', description: 'Projetos' },
+          { name: 'flags', description: 'Feature flags' },
+          { name: 'history', description: 'Histórico de alterações' },
+          { name: 'invites', description: 'Convites' },
+          { name: 'sdk', description: 'SDK público' }
+        ],
+        components: {
+          securitySchemes: {
+            apiKey: {
+              type: 'apiKey',
+              name: 'x-api-key',
+              in: 'header'
+            }
           }
         }
       }
-    }
-  })
+    })
 
-  app.register(swaggerUi, {
-    routePrefix: '/swagger',
-    uiConfig: {
-      docExpansion: 'list',
-      deepLinking: true
-    }
-  })
+    app.register(swaggerUi, {
+      routePrefix: '/swagger',
+      uiConfig: {
+        docExpansion: 'list',
+        deepLinking: true
+      }
+    })
+  }
 
   app.setErrorHandler((error, request, reply) => {
     const appError = error as { statusCode?: number }

@@ -53,6 +53,7 @@ Referência canônica. **(req)** = obrigatória em produção; as demais são op
 | `DATABASE_URL` **(req)**          | api, web    | —                           | Connection string do Postgres (Neon em produção)   |
 | `REDIS_URL` **(req)**             | api, web    | `redis://localhost:6379`    | Redis (Upstash em produção)                        |
 | `PORT`                            | api         | `3001`                      | Porta da API                                       |
+| `TRUST_PROXY`                     | api         | `false`                     | Confiança em proxy para IP real: `false`, `true` (=1 hop), nº de hops ou CIDR/lista |
 | `LOG_LEVEL`                       | ambos       | `info`                      | `info` \| `warn` \| `error` \| `debug`             |
 | `CACHE_REDIS_TIER`                | web         | `memory`                    | Tier de cache Redis: `memory` \| `redis` \| `both` |
 | `SSE_MAX_CONNECTIONS_PER_IP`      | api         | `10`                        | Limite de conexões SSE por IP                      |
@@ -74,7 +75,8 @@ Referência canônica. **(req)** = obrigatória em produção; as demais são op
 | --------------------------- | --------- | ----------------------------------------------------- |
 | `BETTER_AUTH_SECRET` **(req)** | ambos  | Secret do better-auth (mínimo 32 chars)               |
 | `RESEND_API_KEY` **(req)**  | web       | API key do Resend; fallback dev: `onboarding@resend.dev` |
-| `RESEND_SENDER`             | web       | Remetente dos e-mails (OTP e convites)                |
+| `RESEND_SENDER` **(req em produção)** | web | Remetente dos e-mails (OTP e convites) |
+| `EARLY_ACCESS_ACTIVE`       | web, api  | `false`; quando `true`, novos usuários/orgs entram com limites do Starter |
 
 ### QStash (jobs agendados)
 

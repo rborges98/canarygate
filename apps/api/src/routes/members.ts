@@ -8,6 +8,7 @@ import * as historyDb from '../db/history.ts'
 import * as membersDb from '../db/members.ts'
 import * as invitesDb from '../db/invites.ts'
 import { assertMemberInviteAllowed } from '../billing/enforcement.ts'
+import { withBillingLock } from '../billing/lock.ts'
 import {
   orgParamsSchema,
   orgUserParamsSchema,
@@ -454,21 +455,34 @@ export default async function membersRoutes(app: FastifyInstance) {
       }
 
       try {
-        const allowed = await assertMemberInviteAllowed(
-          request.params.orgId,
+        const result = await withBillingLock(
+          `invite-create:${request.params.orgId}`,
+          async () => {
+            const allowed = await assertMemberInviteAllowed(
+              request.params.orgId,
+              request.log
+            )
+            if (!allowed.ok) {
+              return { ok: false as const, allowed }
+            }
+
+            const invite = await invitesDb.createInvite(
+              request.params.orgId,
+              request.body,
+              request.log
+            )
+            return { ok: true as const, invite }
+          },
           request.log
         )
-        if (!allowed.ok) {
+
+        if (!result.ok) {
           return reply
             .status(403)
-            .send({ code: 'plan_limit', message: allowed.message })
+            .send({ code: 'plan_limit', message: result.allowed.message })
         }
 
-        const invite = await invitesDb.createInvite(
-          request.params.orgId,
-          request.body,
-          request.log
-        )
+        const invite = result.invite
         if (!invite) {
           return reply.status(404).send({ message: 'Project not found' })
         }

@@ -1,0 +1,75 @@
+{
+  "list": {
+    "title": "Organizations",
+    "subtitle": "Your workspaces",
+    "newOrganization": "+ New organization",
+    "emptyTitle": "No organizations yet",
+    "emptyDescription": "Organizations group your projects and members. Create your first organization to get started.",
+    "createOrganization": "+ Create organization"
+  },
+  "card": {
+    "role": {
+      "owner": "Owner",
+      "member": "Member"
+    },
+    "projectCount": "{count, plural, one {project} other {projects}}",
+    "memberCount": "{count, plural, one {member} other {members}}"
+  },
+  "create": {
+    "title": "Create organization",
+    "subtitle": "Set up a new workspace for your team",
+    "avatarUpload": "Upload organization avatar",
+    "upload": "upload",
+    "nameLabel": "Organization name",
+    "namePlaceholder": "Acme Inc.",
+    "slugLabel": "Slug",
+    "slugPlaceholder": "acme-inc",
+    "submit": "Create organization",
+    "submitting": "Creating…",
+    "cancel": "Cancel",
+    "errorCreate": "Failed to create organization"
+  },
+  "shell": {
+    "tabs": {
+      "projects": "Projects",
+      "members": "Members",
+      "settings": "Settings"
+    }
+  },
+  "projects": {
+    "count": "{count, plural, one {# project} other {# projects}}",
+    "new": "+ New project",
+    "emptyTitle": "No projects yet",
+    "emptyDescription": "Projects organize your feature flags. Create your first project to get started.",
+    "create": "+ Create project",
+    "loadingMore": "Loading more projects…",
+    "showingAll": "Showing all {count, plural, one {# project} other {# projects}}",
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive"
+    }
+  },
+  "settings": {
+    "general": "General",
+    "nameLabel": "Organization name",
+    "slugLabel": "Slug",
+    "save": "Save changes",
+    "saving": "Saving…",
+    "saved": "Organization saved",
+    "errorSave": "Failed to save organization",
+    "delete": {
+      "title": "Delete organization",
+      "description": "Deleting this organization will permanently remove all projects, flags and members. This cannot be undone.",
+      "action": "Delete organization",
+      "confirmTitle": "Delete organization?",
+      "confirmDescription": "This permanently removes the organization, every project inside it, all feature flags and all member access. You will not be able to recover it later.",
+      "confirmLabel": "Delete organization",
+      "error": "Failed to delete organization"
+    }
+  },
+  "upgrade": {
+    "organizationsDescription": "Your first organization is free. Owning more organizations requires a paid (Starter/Enterprise) plan.",
+    "featureOrganizations": "organizations",
+    "featureProjects": "projects"
+  }
+}

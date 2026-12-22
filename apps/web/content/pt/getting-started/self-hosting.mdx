@@ -1,0 +1,50 @@
+---
+title: Self-hosting
+description: Rode o CanaryGate na sua própria infraestrutura usando Docker Compose.
+---
+
+O CanaryGate é código aberto. Você pode rodar a stack completa na sua própria infraestrutura.
+
+## Requisitos
+
+- Docker e Docker Compose
+
+O `docker-compose.yml` já provisiona PostgreSQL e Redis; instâncias locais ou externas são opcionais.
+
+## Início rápido
+
+Clone o repositório e inicie a stack:
+
+```bash
+git clone https://github.com/rborges98/canarygate.git
+cd canarygate
+docker compose up --build -d
+```
+
+Isso sobe os serviços `postgres`, `redis`, `migrate`, `api` e `web`. O serviço `migrate` aplica as migrações do banco de dados. Não existe serviço `worker`.
+
+## Variáveis de ambiente
+
+Consulte o README do repositório para a lista completa de variáveis de ambiente.
+
+Para testar e-mail/OTP localmente, crie um arquivo `.env` na raiz do projeto com `RESEND_API_KEY` e `RESEND_SENDER`. Em produção, o domínio do remetente precisa estar verificado no Resend.
+
+## Opções de deploy
+
+| Opção                             | Custo  | Observações                                                |
+| --------------------------------- | ------ | ---------------------------------------------------------- |
+| [Render free](https://render.com) | $0     | Dorme após 15 min — use o UptimeRobot para mantê-lo ativo  |
+| [Fly.io free](https://fly.io)     | $0     | Sempre ativo, 3 VMs compartilhadas incluídas               |
+| [Railway](https://railway.com)    | ~$5/mo | DX mais simples, sem hibernação                            |
+| VPS (Oracle Cloud Always Free)    | $0     | 4 núcleos ARM + 24 GB de RAM — maior folga                 |
+
+O SDK server-side usa SSE para atualizações de flags em tempo real e se reconecta automaticamente se a conexão cair; o SDK de navegador usa polling. Plataformas com timeout de requisição (como o Render) continuam viáveis.
+
+## Keep-alive no Render free
+
+Se você fizer deploy da API no plano gratuito do Render, configure um ping periódico para evitar a hibernação:
+
+1. Crie um monitor gratuito no [UptimeRobot](https://uptimerobot.com) apontando para `https://your-api.onrender.com/health`
+2. Defina o intervalo em 5 minutos
+
+O endpoint `/health` da API responde com `200 OK` e mantém o serviço ativo.

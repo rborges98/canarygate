@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import {
   ProjectAccessForm,
   type ProjectFormState,
@@ -17,13 +18,15 @@ export function AddProjectRow({
   onSave,
   onCancel
 }: AddProjectRowProps) {
+  const t = useTranslations('members')
+
   return (
     <ProjectAccessForm
       availableProjects={availableProjects}
       defaultValues={defaultValues}
       onConfirm={onSave}
       onCancel={onCancel}
-      confirmLabel="Add"
+      confirmLabel={t('add')}
       dashed
     />
   )

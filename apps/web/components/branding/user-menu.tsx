@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { LogOut, MonitorSmartphone } from 'lucide-react'
-import { useRouter } from 'next/navigation'
+import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
+import { useRouter } from '@/i18n/navigation'
 import { signOut } from '@/services/auth/client'
 import { revokeAllSessions } from '@/server/auth/actions'
 import { LoginButton } from '@/components/branding/login-button'
@@ -14,6 +15,7 @@ type UserMenuProps = {
 }
 
 export function UserMenu({ initialUser }: UserMenuProps) {
+  const t = useTranslations('nav')
   const [open, setOpen] = useState(false)
   const [isSignOutAllPending, setIsSignOutAllPending] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
@@ -51,11 +53,11 @@ export function UserMenu({ initialUser }: UserMenuProps) {
 
     if (!res.ok) {
       setIsSignOutAllPending(false)
-      toast.error(res.message ?? 'Failed to sign out of all devices')
+      toast.error(res.message ?? t('failedSignOutAll'))
       return
     }
 
-    toast.success('Signed out of all devices')
+    toast.success(t('signedOutAllDevices'))
     await signOut()
     router.push('/login')
   }
@@ -67,7 +69,7 @@ export function UserMenu({ initialUser }: UserMenuProps) {
           <button
             onClick={() => setOpen((v) => !v)}
             className="group flex h-9 w-9 items-center justify-center rounded-full bg-cg-indigo-400 text-white transition-all duration-300 hover:-translate-y-0.5 hover:scale-105 hover:bg-cg-indigo-300 focus-visible:ring-cg-indigo-300 focus-visible:ring-2 focus-visible:outline-none"
-            aria-label="User menu"
+            aria-label={t('userMenu')}
           >
             <span className="font-mono text-[12px] font-bold transition-transform duration-300 group-hover:scale-110">
               {initial}
@@ -115,7 +117,7 @@ export function UserMenu({ initialUser }: UserMenuProps) {
                 className="text-cg-neutral-300 hover:bg-cg-bg-100 hover:text-cg-red-100 flex w-full items-center gap-2.5 rounded-lg px-3 py-2 font-sans text-[12px] transition-colors"
               >
                 <LogOut size={13} />
-                Sign out
+                {t('signOut')}
               </button>
               <button
                 onClick={handleSignOutAllDevices}
@@ -123,9 +125,7 @@ export function UserMenu({ initialUser }: UserMenuProps) {
                 className="text-cg-neutral-300 hover:bg-cg-bg-100 hover:text-cg-red-100 flex w-full items-center gap-2.5 rounded-lg px-3 py-2 font-sans text-[12px] transition-colors disabled:opacity-50"
               >
                 <MonitorSmartphone size={13} />
-                {isSignOutAllPending
-                  ? 'Signing out...'
-                  : 'Sign out of all devices'}
+                {isSignOutAllPending ? t('signingOut') : t('signOutAllDevices')}
               </button>
             </div>
           </div>

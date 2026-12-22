@@ -1,4 +1,5 @@
-import Link from 'next/link'
+import { getTranslations } from 'next-intl/server'
+import { Link } from '@/i18n/navigation'
 import { cn } from '@/shared/utils'
 import { PLAN_LABELS, type Plan } from '@/shared/billing/plans'
 
@@ -12,7 +13,7 @@ type OrgCardProps = {
   members: number
 }
 
-export function OrgCard({
+export async function OrgCard({
   orgSlug,
   initial,
   name,
@@ -21,7 +22,9 @@ export function OrgCard({
   projects,
   members
 }: OrgCardProps) {
+  const t = await getTranslations('orgs')
   const isOwner = role === 'OWNER'
+  const roleKey = isOwner ? 'card.role.owner' : 'card.role.member'
 
   return (
     <Link href={`/orgs/${orgSlug}/projects`}>
@@ -47,16 +50,16 @@ export function OrgCard({
               </span>
             </div>
             <div className="text-cg-neutral-400 font-mono text-[10px]">
-              {role}
+              {t(roleKey)}
             </div>
           </div>
         </div>
         <div className="text-cg-neutral-500 flex flex-wrap items-center gap-x-2 font-sans text-[11px]">
           <span>{projects}</span>
-          <span>{projects === 1 ? 'project' : 'projects'}</span>
+          <span>{t('card.projectCount', { count: projects })}</span>
           <span>•</span>
           <span>{members}</span>
-          <span>{members === 1 ? 'member' : 'members'}</span>
+          <span>{t('card.memberCount', { count: members })}</span>
         </div>
       </div>
     </Link>

@@ -8,10 +8,16 @@ import { apiFetch } from '../api-fetch'
 
 const API_BASE = process.env.API_URL ?? 'http://localhost:3001'
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'
+const IS_PRODUCTION = process.env.NODE_ENV === 'production'
+const IS_BUILD_TIME = !process.env.NEXT_RUNTIME
 
 const resend = new Resend(process.env.RESEND_API_KEY)
 const RESEND_SENDER =
   process.env.RESEND_SENDER ?? 'CanaryGate <onboarding@resend.dev>'
+
+if (IS_PRODUCTION && !IS_BUILD_TIME && !process.env.RESEND_SENDER) {
+  throw new Error('[web members] RESEND_SENDER must be set in production')
+}
 
 function invalidateMemberPages() {
   revalidatePath('/orgs')
@@ -192,12 +198,23 @@ export async function sendInvite(
     const invite = (await res.json()) as { token: string }
     const inviteUrl = `${APP_URL}/invite/${invite.token}`
 
-    await resend.emails.send({
+    const { error: emailError } = await resend.emails.send({
       from: RESEND_SENDER,
       to: parsed.data.email,
       subject: "You've been invited to CanaryGate",
       text: `You've been invited to join an organization on CanaryGate.\n\nAccept your invite:\n${inviteUrl}\n\nThis invite expires in 7 days.`
     })
+
+    if (emailError) {
+      logServerError('sendInvite email falhou', emailError, {
+        orgId,
+        email: parsed.data.email
+      })
+      return {
+        ok: false,
+        message: 'Invite created, but the email could not be sent.'
+      }
+    }
 
     return { ok: true }
   } catch (error) {

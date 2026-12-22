@@ -1,0 +1,21 @@
+{
+  "menuToggle": {
+    "ariaLabel": "Open documentation navigation"
+  },
+  "search": {
+    "openAriaLabel": "Open documentation search",
+    "triggerLabel": "Search docs, APIs, rollout...",
+    "placeholder": "Search docs, SDK methods, environments, rollout...",
+    "description": "Search across concepts, guides, SDK and API reference.",
+    "errorTitle": "Search unavailable",
+    "errorFallback": "Could not load the documentation search.",
+    "loadingTitle": "Preparing search index",
+    "loadingDescription": "Loading terms and synonyms extracted from the content.",
+    "emptyTitle": "No results found",
+    "emptyDescription": "Try broader terms like <code>rollout</code>, <code>environment</code> or <code>webhooks</code>.",
+    "resultsLabel": "Results",
+    "suggestionsLabel": "Suggestions",
+    "resultCount": "{count, plural, =0 {0 items} one {# item} other {# items}}",
+    "readingTime": "{minutes} min read"
+  }
+}

@@ -1,0 +1,49 @@
+---
+title: Histórico de Auditoria
+description: Acompanhe quem alterou o quê e quando em cada flag.
+keywords:
+  [
+    'audit history',
+    'audit log',
+    'change history',
+    'traceability',
+    'flag changes'
+  ]
+aliases: ['audit log', 'change history']
+---
+
+## O que é o Histórico de Auditoria
+
+Todo evento que modifica o estado de uma flag no CanaryGate fica registrado no **histórico de auditoria**. Isso inclui:
+
+- Criação e remoção de flags
+- Ativação e desativação
+- Mudanças de percentual no rollout
+- Criação e execução de agendamentos
+- Alterações feitas via API ou dashboard
+
+## Acesso
+
+O histórico fica disponível em dois lugares:
+
+1. **Por flag**: abra a flag e clique na aba **History**
+2. **Por environment**: **Configurações → Histórico** para ver todas as alterações do environment
+
+## Formato das entradas
+
+Cada entrada do histórico contém:
+
+| Campo              | Descrição                                                                      |
+| ------------------ | ------------------------------------------------------------------------------ |
+| **Timestamp**      | Data e hora exatas da alteração (UTC)                                          |
+| **Autor**          | Quem fez a alteração (email do usuário ou "system" para ações automatizadas)  |
+| **Evento**          | Tipo do evento (`flag.enabled`, `flag.updated`, etc.)                          |
+| **Antes-Depois** | Estado anterior e posterior (quando aplicável)                                 |
+
+## Retenção
+
+Durante a fase beta, o histórico é mantido por 90 dias. Planos futuros poderão ajustar esse período.
+
+## Exportação
+
+Você pode exportar o histórico completo em CSV via **Configurações → Histórico → Exportar**.

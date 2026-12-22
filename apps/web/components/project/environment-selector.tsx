@@ -1,6 +1,7 @@
 'use client'
 
-import { useRouter, useSearchParams, usePathname } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
+import { useRouter, usePathname } from '@/i18n/navigation'
 import { useRef, useState, useEffect } from 'react'
 import { cn } from '@/shared/utils'
 import { ENVIRONMENTS } from '@/shared/environments'

@@ -1,0 +1,55 @@
+---
+title: SDK Go
+description: Visão geral do SDK oficial do CanaryGate para Go.
+keywords:
+  ['go sdk', 'golang sdk', 'go feature flags', 'go server sdk']
+aliases: ['go sdk', 'golang sdk']
+searchBoost: 8
+asIndexPage: true
+---
+
+O módulo `github.com/canarygate/sdk-go` é o cliente oficial para integrar o CanaryGate em aplicações Go.
+
+## Compatibilidade
+
+| Environment                            | Suporte |
+| -------------------------------------- | ------- |
+| Go 1.21+                               | Sim     |
+| Linux, macOS, Windows                  | Sim     |
+
+O SDK busca as flags via uma requisição de snapshot (`/sdk/flags`) e, opcionalmente, as mantém sincronizadas com o servidor por meio de streaming SSE quando `Stream` está habilitado.
+
+## Instalação
+
+```bash
+go get github.com/canarygate/sdk-go
+```
+
+## API completa
+
+| Método                            | Descrição                                      |
+| --------------------------------- | ---------------------------------------------- |
+| `New(apiKey, Options)`            | Cria o cliente                                 |
+| `Init() error`                    | Carrega as flags via snapshot; inicia o SSE quando `Stream` está habilitado |
+| `GetFlag(key, ctx)`               | Retorna `*FlagData` ou `nil`                   |
+| `GetFlags(ctx)`                   | Retorna `[]FlagData` (todas as flags)          |
+| `IsStale()`                       | `true` se a conexão estiver degradada          |
+| `GetLastSyncAt()`                 | `*string` da última sincronização              |
+| `Disconnect()`                    | Fecha a conexão de stream (se houver) e libera recursos |
+
+## Próximos passos
+
+<Cards>
+  <Cards.Card
+    title="Inicialização"
+    href="/docs/sdk/go/initialization"
+  />
+  <Cards.Card
+    title="Avaliando flags"
+    href="/docs/sdk/go/evaluate-flags"
+  />
+  <Cards.Card
+    title="Tempo real e SSE"
+    href="/docs/sdk/go/realtime-sse"
+  />
+</Cards>

@@ -1,6 +1,7 @@
 'use client'
 
 import { useFormContext, useWatch, Controller } from 'react-hook-form'
+import { useTranslations } from 'next-intl'
 import { cn } from '@/shared/utils'
 import { Layers, Check } from 'lucide-react'
 import { ToggleSwitch } from '@/components/ui/toggle-switch'
@@ -27,6 +28,7 @@ const DEFAULT_ENV_COLORS = {
 }
 
 export function EnvironmentReplicateCard() {
+  const t = useTranslations('flags')
   const { control, setValue } = useFormContext<FlagFormData>()
   const [replicateToAll, environmentSlugs] = useWatch({
     control,
@@ -51,12 +53,12 @@ export function EnvironmentReplicateCard() {
         <div className="flex items-center gap-2">
           <Layers size={14} className="text-cg-neutral-300" />
           <span className="text-[13px] font-semibold text-white">
-            Environments
+            {t('replicate.title')}
           </span>
         </div>
         <div className="flex items-center gap-2">
           <span className="text-cg-neutral-400 font-sans text-[11px]">
-            Replicate to all
+            {t('replicate.replicateToAll')}
           </span>
           <Controller
             control={control}
@@ -123,7 +125,7 @@ export function EnvironmentReplicateCard() {
 
       {!replicateToAll && (environmentSlugs ?? []).length === 0 && (
         <p className="text-cg-red-100 mt-2 font-sans text-[11px]">
-          Select at least one environment
+          {t('replicate.selectAtLeastOne')}
         </p>
       )}
     </div>

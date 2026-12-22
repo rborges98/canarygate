@@ -1,0 +1,59 @@
+---
+title: Organizações e Projetos
+description: Como o CanaryGate organiza as flags por organização, projeto e environment.
+keywords:
+  ['organizations', 'projects', 'workspace', 'multi project', 'org structure']
+aliases: ['orgs', 'projects', 'workspace']
+---
+
+## Criando sua conta
+
+O CanaryGate usa autenticação **passwordless**. Para criar uma conta ou fazer login, tudo o que você precisa é do seu **endereço de email** — sem senha. Enviamos um código de verificação para o seu email a cada login.
+
+O Serviço é atualmente **gratuito** durante a fase beta — nenhuma informação de pagamento é necessária.
+
+## Hierarquia
+
+```
+Organization
+└── Project
+    └── Environment
+        └── Flags
+```
+
+## Organização
+
+A **organização** é a entidade de nível superior. Ela representa sua empresa ou equipe.
+
+- Você pode ter várias organizações (ex.: uma pessoal, uma da sua empresa)
+- Cada organização tem seus próprios membros com papéis (admin/member)
+- Se um modelo de cobrança for introduzido no futuro, limites e funcionalidades serão definidos por organização, e qualquer mudança será comunicada com antecedência
+
+## Projeto
+
+Um **projeto** representa uma aplicação ou serviço. Por exemplo: `web-app`, `mobile`, `api`.
+
+- Cada projeto tem environments independentes
+- As flags são criadas dentro do environment de um projeto
+- Não há limite de projetos por organização (dentro dos limites do plano)
+
+## Environment
+
+Cada projeto tem **environments** para isolar o estado das flags por fase de desenvolvimento.
+
+Padrões: `production` e `staging`. Você pode criar environments adicionais (ex.: `qa`, `dev`).
+
+Cada environment tem:
+
+- Sua própria **API Key** para o SDK
+- Estado de flag independente
+- Histórico de auditoria separado
+
+## Membros e papéis
+
+| Papel      | Permissões                                                          |
+| ---------- | ------------------------------------------------------------------ |
+| **Admin**  | Gerenciar membros, criar/editar projetos e environments, todas as flags |
+| **Member** | Criar e editar flags, sem poder gerenciar membros ou configurações da organização |
+
+Para convidar membros: **Configurações → Membros → Convidar**.

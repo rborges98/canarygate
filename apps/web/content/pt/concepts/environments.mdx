@@ -1,0 +1,43 @@
+---
+title: Environments
+description: Isole flags por environment para impedir que alterações em produção afetem o desenvolvimento.
+keywords:
+  ['environment', 'environments', 'production', 'staging', 'development']
+aliases: ['env', 'environments']
+searchBoost: 7
+---
+
+## O que são environments
+
+Cada projeto no CanaryGate tem environments independentes. Uma flag com o mesmo nome pode ter **estados completamente diferentes** em cada environment — assim você pode testar em `staging` antes de ativar em `production`.
+
+Por padrão, cada projeto tem:
+
+- `production`
+- `staging`
+
+## Como funciona
+
+Cada environment tem sua própria **API Key**. Ao inicializar o SDK, você especifica o environment implicitamente pela chave que utiliza:
+
+```ts
+// Production SDK
+const canary = new CanaryGate(process.env.CANARYGATE_PRODUCTION_KEY!)
+
+// Staging SDK
+const canary = new CanaryGate(process.env.CANARYGATE_STAGING_KEY!)
+```
+
+## Isolamento de estado
+
+Ativar uma flag em `staging` **não afeta** `production`. Cada environment tem:
+
+- Seu próprio estado de flag (habilitado/desabilitado, percentual)
+- Histórico de auditoria separado
+- Webhooks configurados de forma independente
+
+## Boas práticas
+
+- Sempre teste alterações de flags em `staging` antes de ativar em `production`
+- Use nomes de variáveis específicos por environment no `.env` (ex.: `CANARYGATE_PRODUCTION_KEY`, `CANARYGATE_STAGING_KEY`)
+- Evite sincronizar manualmente o estado das flags entre environments — trate cada environment de forma independente

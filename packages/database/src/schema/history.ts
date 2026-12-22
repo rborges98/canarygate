@@ -18,6 +18,7 @@ export const auditResourceEnum = pgEnum('audit_resource', [
   'project_member',
   'invite',
   'api_key',
+  'public_key',
   'webhook'
 ])
 

@@ -1,5 +1,12 @@
 import { CanaryGateBase } from './canary-gate-base'
-import { CanaryGateOptions } from './types'
+import type { CanaryGateOptions } from './types'
+
+export type {
+  CanaryGateOptions,
+  FlagData,
+  BooleanFlagData,
+  RolloutFlagData
+} from './types'
 
 export class CanaryGate extends CanaryGateBase {
   constructor(apiKey: string, options: CanaryGateOptions = {}) {

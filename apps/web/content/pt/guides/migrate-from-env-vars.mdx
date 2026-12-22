@@ -1,0 +1,104 @@
+---
+title: Migrar de Variáveis de Ambiente
+description: Como substituir feature toggles baseados em env vars pelo CanaryGate.
+keywords:
+  [
+    'env vars',
+    'environment variables',
+    'migration',
+    'feature toggles',
+    'feature flags'
+  ]
+aliases: ['env vars', 'environment variables', 'migration']
+---
+
+## O problema de usar env vars para feature flags
+
+É comum começar usando variáveis de ambiente como flags:
+
+```ts
+// ❌ Env vars approach
+if (process.env.ENABLE_NEW_CHECKOUT === 'true') {
+  // new checkout
+}
+```
+
+Isso funciona no início, mas traz problemas:
+
+- **Redeploy obrigatório** a cada mudança de feature
+- **Sem histórico** de quem mudou o quê e quando
+- **Sem rollout gradual** — é tudo ou nada
+- **Sem reatividade** — o código não se atualiza sem reiniciar
+
+## Estratégia de migração
+
+### 1. Instale o SDK
+
+```bash
+npm install @canarygate/sdk
+```
+
+### 2. Crie as flags no dashboard
+
+Para cada `process.env.ENABLE_*` que você usa como toggle, crie uma flag booleana equivalente no CanaryGate com o mesmo estado atual.
+
+### 3. Migre uma de cada vez (sem big bang)
+
+Crie um wrapper que lê das duas fontes durante a transição:
+
+```ts
+import { CanaryGate } from '@canarygate/sdk/server'
+
+const client = new CanaryGate(process.env.CANARYGATE_KEY!)
+await client.init()
+
+function isFeatureEnabled(key: string, envFallback?: string): boolean {
+  // Try CanaryGate first
+  const flag = client.getFlag(key)
+  if (flag !== undefined) return flag.enabled
+
+  // Fallback to env var during the transition
+  if (envFallback) return process.env[envFallback] === 'true'
+
+  return false
+}
+```
+
+### 4. Substitua progressivamente
+
+Antes:
+
+```ts
+if (process.env.ENABLE_NEW_CHECKOUT === 'true') {
+```
+
+Depois (fase de transição):
+
+```ts
+if (isFeatureEnabled('new-checkout', 'ENABLE_NEW_CHECKOUT')) {
+```
+
+Depois (totalmente migrado):
+
+```ts
+if (client.getFlag('new-checkout')?.enabled ?? false) {
+```
+
+### 5. Remova as env vars
+
+Quando todas as flags estiverem no CanaryGate e o wrapper não for mais necessário, remova as env vars do `.env` e dos secrets de CI/CD.
+
+## Tabela de equivalência
+
+| Padrão de env var      | Equivalente no CanaryGate     |
+| ---------------------- | ----------------------------- |
+| `ENABLE_X=true`        | Flag booleana, enabled = true  |
+| `ENABLE_X=false`       | Flag booleana, enabled = false |
+| `FEATURE_X_ROLLOUT=25` | Flag de rollout, rolloutPercent = 25 (percent = 25 no SDK) |
+
+## Vantagens após a migração
+
+- Mude features **sem redeploy** — ideal para hotfixes e kill switches
+- **Histórico completo** de quem ativou o quê e quando
+- **Rollout gradual** nativo para features de risco
+- **SSE em tempo real** — o SDK se atualiza sem polling nem restart

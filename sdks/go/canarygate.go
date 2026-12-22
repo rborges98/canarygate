@@ -68,6 +68,7 @@ type Client struct {
 	baseURL     string
 	environment string
 	stream      bool
+	httpClient  *http.Client
 
 	reconnectDelay     time.Duration
 	maxReconnectDelay  time.Duration
@@ -111,11 +112,26 @@ func New(apiKey string, opts Options) *Client {
 		heartbeatTimeout = defaultHeartbeatTimeout
 	}
 
+	httpClient := &http.Client{
+		CheckRedirect: func(req *http.Request, via []*http.Request) error {
+			if len(via) >= 10 {
+				return fmt.Errorf("canarygate: stopped after 10 redirects")
+			}
+			if req.URL.Host != via[0].URL.Host ||
+				(via[0].URL.Scheme == "https" && req.URL.Scheme != "https") {
+				req.Header.Del("X-Api-Key")
+				req.Header.Del("X-Environment")
+			}
+			return nil
+		},
+	}
+
 	return &Client{
 		apiKey:             apiKey,
 		baseURL:            baseURL,
 		environment:        opts.Environment,
 		stream:             opts.Stream,
+		httpClient:         httpClient,
 		reconnectDelay:     reconnectDelay,
 		maxReconnectDelay:  maxReconnectDelay,
 		heartbeatTimeoutMs: heartbeatTimeout,
@@ -230,7 +246,11 @@ func (c *Client) fetchFlags() error {
 		req.Header.Set("X-Environment", c.environment)
 	}
 
-	resp, err := http.DefaultClient.Do(req)
+	reqCtx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	req = req.WithContext(reqCtx)
+
+	resp, err := c.httpClient.Do(req)
 	if err != nil {
 		log.Printf("[canarygate] Error fetching flags: %v", err)
 		c.setStale()
@@ -382,7 +402,7 @@ func (c *Client) consumeStream(ctx context.Context, cancel context.CancelFunc) {
 		req.Header.Set("X-Environment", c.environment)
 	}
 
-	resp, err := http.DefaultClient.Do(req)
+	resp, err := c.httpClient.Do(req)
 	if err != nil {
 		if ctx.Err() == nil {
 			log.Printf("[canarygate] Stream connection failed: %v", err)

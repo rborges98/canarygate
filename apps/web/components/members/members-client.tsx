@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useMemo } from 'react'
+import { useTranslations } from 'next-intl'
 import { UserPlus } from 'lucide-react'
 import { Modal } from '@/components/ui/modal'
 import { Select } from '@/components/ui/select'
@@ -26,6 +27,8 @@ export function MembersClient({
   members: initialMembers,
   availableProjects
 }: Props) {
+  const t = useTranslations('members')
+  const tc = useTranslations('common')
   const plan = useOrgPlan()
   const [members, setMembers] = useState<Member[]>(initialMembers)
   const [selectedId, setSelectedId] = useState<string>(
@@ -65,7 +68,7 @@ export function MembersClient({
 
     const res = await makeOwner(orgId, makeOwnerTarget.id)
     if (!res.ok) {
-      toast.error(res.message ?? 'Failed to make owner')
+      toast.error(res.message ?? t('errors.makeOwner'))
       setMakeOwnerTarget(null)
       return
     }
@@ -74,7 +77,7 @@ export function MembersClient({
         m.id === makeOwnerTarget.id ? { ...m, isOwner: true } : m
       )
     )
-    toast.success('Member is now an owner')
+    toast.success(t('memberNowOwner'))
     setMakeOwnerTarget(null)
   }
 
@@ -85,14 +88,14 @@ export function MembersClient({
 
     const res = await removeMember(orgId, removeTarget.id)
     if (!res.ok) {
-      toast.error(res.message ?? 'Failed to remove member')
+      toast.error(res.message ?? t('errors.removeMember'))
       setRemoveTarget(null)
       return
     }
     const remaining = members.filter((m) => m.id !== removeTarget.id)
     setMembers(remaining)
     setSelectedId(remaining[0]?.id ?? '')
-    toast.success('Member removed')
+    toast.success(t('memberRemoved'))
     setRemoveTarget(null)
   }
 
@@ -113,13 +116,13 @@ export function MembersClient({
         setUpgradeOpen(true)
         return
       }
-      toast.error(res.message ?? 'Failed to send invite')
+      toast.error(res.message ?? t('errors.sendInvite'))
       return
     }
     setInviteEmail('')
     setInviteRole('MEMBER')
     setInviteOpen(false)
-    toast.success('Invite sent')
+    toast.success(t('inviteSent'))
   }
 
   return (
@@ -128,7 +131,7 @@ export function MembersClient({
         <SearchInput
           value={search}
           onChange={setSearch}
-          placeholder="Search members..."
+          placeholder={t('searchMembers')}
           className="w-full lg:min-w-0"
         />
         <div className="flex flex-1 flex-wrap items-center gap-2">
@@ -137,7 +140,7 @@ export function MembersClient({
             value={projectFilter}
             onChange={(e) => setProjectFilter(e.target.value)}
             options={[
-              { value: 'all', label: 'All projects' },
+              { value: 'all', label: t('allProjects') },
               ...availableProjects.map((p) => ({
                 value: p.projectId,
                 label: p.name
@@ -149,25 +152,28 @@ export function MembersClient({
           <button
             onClick={() => setInviteOpen(true)}
             className="bg-cg-indigo-300 hover:bg-cg-indigo-400 ml-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-white transition-colors md:h-9 md:w-auto md:px-4 md:py-2"
-            aria-label="Invite member"
+            aria-label={t('inviteMember')}
           >
             <span className="md:hidden">
               <UserPlus size={16} strokeWidth={2} />
             </span>
             <span className="hidden text-[12px] font-semibold md:inline">
-              + Invite member
+              + {t('inviteMember')}
             </span>
           </button>
         ) : (
           <div className="ml-auto flex items-center gap-3">
             <span className="text-cg-neutral-500 font-mono text-[11px]">
-              {members.length} / {maxMembers} members
+              {t('membersCountLimit', {
+                current: members.length,
+                max: maxMembers
+              })}
             </span>
             <button
               onClick={() => setUpgradeOpen(true)}
               className="border-cg-yellow-300/40 text-cg-yellow-200 hover:bg-cg-yellow-300/10 rounded-lg border px-4 py-2 text-[12px] font-semibold transition-colors"
             >
-              Upgrade for more
+              {t('upgradeForMore')}
             </button>
           </div>
         )}
@@ -203,7 +209,7 @@ export function MembersClient({
           ) : (
             <div className="flex h-full items-center justify-center">
               <p className="text-cg-neutral-600 font-sans text-[11px]">
-                Select a member
+                {t('selectMember')}
               </p>
             </div>
           )}
@@ -218,14 +224,15 @@ export function MembersClient({
             </div>
             <div>
               <h3 className="mb-1 text-[15px] font-bold text-white">
-                Make owner?
+                {t('makeOwnerQuestion')}
               </h3>
               <p className="text-cg-neutral-300 text-[12px] leading-5">
-                You&apos;re giving{' '}
-                <span className="font-medium text-white">
-                  {makeOwnerTarget?.email}
-                </span>{' '}
-                full ownership of this organization.
+                {t.rich('makeOwnerDescription', {
+                  email: makeOwnerTarget?.email ?? '',
+                  strong: (chunks) => (
+                    <span className="font-medium text-white">{chunks}</span>
+                  )
+                })}
               </p>
             </div>
           </div>
@@ -233,14 +240,14 @@ export function MembersClient({
 
         <div className="px-6 py-4">
           <p className="text-cg-neutral-400 mb-3 text-[11px]">
-            As an Owner, they will be able to:
+            {t('makeOwnerPowersIntro')}
           </p>
           <div className="mb-4 flex flex-col gap-2">
             {[
-              'Access and manage all projects',
-              'Invite and remove any member',
-              'Change org settings and billing',
-              'Delete the organization'
+              t('powers.accessAllProjects'),
+              t('powers.inviteRemove'),
+              t('powers.changeSettings'),
+              t('powers.deleteOrg')
             ].map((item) => (
               <div key={item} className="flex items-center gap-2">
                 <div className="bg-cg-indigo-200 h-1.5 w-1.5 shrink-0 rounded-full" />
@@ -249,7 +256,7 @@ export function MembersClient({
             ))}
           </div>
           <div className="border-cg-indigo-800 bg-cg-indigo-950 text-cg-indigo-200 rounded-lg border px-3 py-2 font-sans text-[11px]">
-            You&apos;ll remain an Owner. An org can have multiple owners.
+            {t('makeOwnerRemain')}
           </div>
         </div>
 
@@ -258,13 +265,13 @@ export function MembersClient({
             className="bg-cg-indigo-300 hover:bg-cg-indigo-400 flex-1 rounded-lg py-2.5 text-[12px] font-semibold text-white transition-colors"
             onClick={confirmMakeOwner}
           >
-            Confirm
+            {tc('confirm')}
           </button>
           <button
             className="border-cg-bg-100 bg-cg-bg-100 text-cg-neutral-300 flex-1 rounded-lg border py-2.5 text-[12px] transition-colors hover:text-white"
             onClick={() => setMakeOwnerTarget(null)}
           >
-            Cancel
+            {tc('cancel')}
           </button>
         </div>
       </Modal>
@@ -277,13 +284,15 @@ export function MembersClient({
             </div>
             <div>
               <h3 className="mb-1 text-[15px] font-bold text-white">
-                Remove member?
+                {t('removeMemberQuestion')}
               </h3>
               <p className="text-cg-neutral-300 text-[12px] leading-5">
-                <span className="font-medium text-white">
-                  {removeTarget?.email}
-                </span>{' '}
-                will lose access to all projects in this organization.
+                {t.rich('removeMemberDescription', {
+                  email: removeTarget?.email ?? '',
+                  strong: (chunks) => (
+                    <span className="font-medium text-white">{chunks}</span>
+                  )
+                })}
               </p>
             </div>
           </div>
@@ -294,13 +303,13 @@ export function MembersClient({
             className="bg-cg-red-300 border-cg-red-200 text-cg-red-100 flex-1 rounded-lg border py-2.5 text-[12px] font-semibold transition-colors hover:bg-[rgba(239,68,68,0.18)]"
             onClick={confirmRemove}
           >
-            Remove
+            {t('remove')}
           </button>
           <button
             className="border-cg-bg-100 bg-cg-bg-100 text-cg-neutral-300 flex-1 rounded-lg border py-2.5 text-[12px] transition-colors hover:text-white"
             onClick={() => setRemoveTarget(null)}
           >
-            Cancel
+            {tc('cancel')}
           </button>
         </div>
       </Modal>
@@ -313,10 +322,10 @@ export function MembersClient({
             </div>
             <div>
               <h3 className="mb-1 text-[15px] font-bold text-white">
-                Invite member
+                {t('inviteMember')}
               </h3>
               <p className="text-cg-neutral-300 text-[12px] leading-5">
-                Send an invite link to join this organization.
+                {t('inviteDescription')}
               </p>
             </div>
           </div>
@@ -328,7 +337,7 @@ export function MembersClient({
               htmlFor="invite-email"
               className="text-cg-neutral-400 mb-1.5 block font-sans text-[11px]"
             >
-              Email
+              {t('email')}
             </label>
             <input
               id="invite-email"
@@ -344,13 +353,13 @@ export function MembersClient({
               htmlFor="invite-org-role"
               className="text-cg-neutral-400 mb-1.5 block font-sans text-[11px]"
             >
-              Org role
+              {t('orgRole')}
             </label>
             <Select
               id="invite-org-role"
               options={[
-                { value: 'MEMBER', label: 'Member' },
-                { value: 'OWNER', label: 'Owner' }
+                { value: 'MEMBER', label: t('roles.member') },
+                { value: 'OWNER', label: t('roles.owner') }
               ]}
               value={inviteRole}
               onChange={(e) =>
@@ -366,13 +375,13 @@ export function MembersClient({
             onClick={handleSendInvite}
             disabled={inviting || !inviteEmail.trim()}
           >
-            {inviting ? 'Sending...' : 'Send invite'}
+            {inviting ? t('sending') : t('sendInvite')}
           </button>
           <button
             className="border-cg-bg-100 bg-cg-bg-100 text-cg-neutral-300 flex-1 rounded-lg border py-2.5 text-[12px] transition-colors hover:text-white"
             onClick={() => setInviteOpen(false)}
           >
-            Cancel
+            {tc('cancel')}
           </button>
         </div>
       </Modal>
@@ -381,7 +390,7 @@ export function MembersClient({
         open={upgradeOpen}
         onClose={() => setUpgradeOpen(false)}
         plan={plan}
-        featureLabel="team members"
+        featureLabel={t('teamMembers')}
       />
     </div>
   )

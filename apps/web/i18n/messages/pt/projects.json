@@ -1,0 +1,97 @@
+{
+  "tabs": {
+    "flags": "Flags",
+    "members": "Membros",
+    "history": "Histórico",
+    "settings": "Configurações"
+  },
+  "create": {
+    "title": "Criar projeto",
+    "subtitle": "Adicione um novo projeto à sua organização",
+    "nameLabel": "Nome do projeto",
+    "namePlaceholder": "Meu App",
+    "slugLabel": "Slug",
+    "slugPlaceholder": "meu-app",
+    "submit": "Criar projeto",
+    "submitting": "Criando…",
+    "cancel": "Cancelar",
+    "errorCreate": "Falha ao criar o projeto"
+  },
+  "settings": {
+    "general": {
+      "title": "Geral",
+      "nameLabel": "Nome",
+      "slugLabel": "Slug",
+      "save": "Salvar alterações",
+      "saving": "Salvando…",
+      "saved": "Projeto salvo",
+      "errorSave": "Falha ao salvar o projeto"
+    },
+    "publicKey": {
+      "title": "Chave pública (SDK no navegador)",
+      "description": "Use esta chave no SDK de navegador. Ela é pública, serve apenas para leitura e pode ser exposta no seu app.",
+      "empty": "Gerando…",
+      "copy": "Copiar",
+      "copied": "Copiado!",
+      "regenerate": "↻ Gerar nova chave pública",
+      "regenerating": "Gerando…",
+      "regenerated": "Chave pública regenerada",
+      "errorRegenerate": "Falha ao regenerar a chave pública"
+    },
+    "apiKey": {
+      "title": "Chave secreta (SDK no servidor)",
+      "description": "Use esta chave em SDKs de servidor. Nunca a exponha no navegador nem em código público.",
+      "copy": "Copiar",
+      "copied": "Copiado!",
+      "reveal": "Mostrar",
+      "hide": "Ocultar",
+      "regenerateHint": "Gere uma nova chave para obter outra",
+      "securityNote": "Por segurança, sua chave é exibida apenas logo após ser gerada. Gere uma nova chave para obter outra.",
+      "regenerate": "↻ Gerar nova chave",
+      "regenerating": "Gerando…",
+      "regenerated": "Chave de API regenerada",
+      "errorRegenerate": "Falha ao regenerar a chave de API"
+    },
+    "webhook": {
+      "title": "Webhook",
+      "description": "Receba uma requisição POST quando uma flag mudar.",
+      "urlLabel": "URL do webhook",
+      "urlPlaceholder": "https://seu-app.com/webhook",
+      "save": "Salvar",
+      "saving": "Salvando…",
+      "saved": "Webhook salvo",
+      "errorSave": "Falha ao salvar o webhook"
+    },
+    "toggle": {
+      "reactivate": {
+        "title": "Reativar projeto",
+        "description": "Devolva este projeto à lista regular de projetos de todos os membros com acesso.",
+        "action": "Reativar projeto",
+        "confirmTitle": "Reativar projeto?",
+        "confirmDescription": "Isso tornará o projeto visível novamente para todos os membros que já têm acesso a ele.",
+        "confirmLabel": "Reativar projeto"
+      },
+      "deactivate": {
+        "title": "Desativar projeto",
+        "description": "Projetos inativos ficam ocultos para os membros regulares. Administradores do projeto e proprietários da organização ainda podem acessá-los.",
+        "action": "Desativar projeto",
+        "confirmTitle": "Desativar projeto?",
+        "confirmDescription": "Os membros regulares deixarão de ver este projeto na lista de projetos. Administradores do projeto e proprietários da organização ainda poderão acessá-lo.",
+        "confirmLabel": "Desativar projeto"
+      },
+      "updating": "Atualizando…",
+      "reactivated": "Projeto reativado",
+      "deactivated": "Projeto desativado",
+      "error": "Falha ao atualizar o status do projeto"
+    },
+    "delete": {
+      "title": "Excluir projeto",
+      "description": "Exclua permanentemente este projeto e todas as suas flags. Esta ação não pode ser desfeita.",
+      "action": "Excluir projeto",
+      "confirmTitle": "Excluir projeto?",
+      "confirmDescription": "Isso remove permanentemente o projeto, suas flags e o histórico relacionado. Você não poderá recuperá-lo depois.",
+      "confirmLabel": "Excluir projeto",
+      "error": "Falha ao excluir o projeto"
+    }
+  }
+}

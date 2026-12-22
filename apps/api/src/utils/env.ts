@@ -6,6 +6,12 @@ export function getRequiredEnv(name: string, scope: string) {
     throw new Error(`[${scope}] Missing required env var: ${name}`)
   }
 
+  if (IS_PRODUCTION && /placeholder/i.test(value)) {
+    throw new Error(
+      `[${scope}] Env var ${name} must not use a placeholder value in production`
+    )
+  }
+
   return value
 }
 

@@ -111,6 +111,18 @@ export async function GET(request: NextRequest) {
     return new Response('Too Many Connections', { status: 429 })
   }
 
+  activeConnectionsByUser.set(userId, connectionCount + 1)
+
+  const releaseConnection = () => {
+    const remaining = (activeConnectionsByUser.get(userId) ?? 1) - 1
+
+    if (remaining > 0) {
+      activeConnectionsByUser.set(userId, remaining)
+    } else {
+      activeConnectionsByUser.delete(userId)
+    }
+  }
+
   let accessibleProjectIds: Set<string>
 
   try {
@@ -126,10 +138,10 @@ export async function GET(request: NextRequest) {
     }
   } catch (error) {
     logServerError('Failed to resolve accessible project ids', error)
+    releaseConnection()
     return new Response('Internal Server Error', { status: 500 })
   }
 
-  activeConnectionsByUser.set(userId, connectionCount + 1)
   getFlagEventSubscriber()
 
   let cleaned = false
@@ -181,6 +193,7 @@ export async function GET(request: NextRequest) {
             'Failed to revalidate accessible project ids for flag stream',
             error
           )
+          cleanup?.()
         }
       }, MEMBERSHIP_REVALIDATE_INTERVAL_MS)
 
@@ -205,13 +218,7 @@ export async function GET(request: NextRequest) {
           activeStreams.delete(streamEntry)
         }
 
-        const remaining = (activeConnectionsByUser.get(userId) ?? 1) - 1
-
-        if (remaining > 0) {
-          activeConnectionsByUser.set(userId, remaining)
-        } else {
-          activeConnectionsByUser.delete(userId)
-        }
+        releaseConnection()
 
         try {
           controller.close()

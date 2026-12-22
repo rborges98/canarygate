@@ -1,0 +1,116 @@
+---
+title: Inicialização
+description: Como criar e configurar o cliente do CanaryGate.
+keywords:
+  ['sdk initialization', 'client setup', 'init', 'api key', 'configuration']
+aliases: ['sdk setup', 'client setup', 'init']
+---
+
+## Construtor
+
+```ts
+import { CanaryGate } from '@canarygate/sdk/client' // browser
+// or
+import { CanaryGate } from '@canarygate/sdk/server' // server runtimes
+
+new CanaryGate(apiKey: string, options?: CanaryGateOptions)
+```
+
+### Parâmetros
+
+| Parâmetro | Tipo                | Obrigatório | Descrição                                                      |
+| --------- | ------------------- | ----------- | -------------------------------------------------------------- |
+| `apiKey`  | `string`            | Sim         | Chave do projeto. Use `cg_pub_...` no navegador e `cg_live_...` no servidor. Criada em **Configurações → Chaves**. |
+| `options` | `CanaryGateOptions` | Não         | Opções de configuração. Veja abaixo.                           |
+
+### `CanaryGateOptions`
+
+A URL base da API é resolvida automaticamente a partir da variável de ambiente `CANARYGATE_BASE_URL` (ou `NEXT_PUBLIC_CANARYGATE_BASE_URL` em builds de navegador), com padrão `https://api.canarygate.dev`. Defina a variável ao fazer self-hosting (auto-hospedagem) ou durante o desenvolvimento local. Opções que pertencem ao outro ponto de entrada lançam erro no momento da construção.
+
+| Opção                | Tipo      | Padrão                   | Descrição                                                                   |
+| -------------------- | --------- | ------------------------ | --------------------------------------------------------------------------- |
+| `environment`        | `string`  | environment padrão       | Slug do environment, enviado via cabeçalho `X-Environment`.                 |
+| `pollIntervalMs`     | `number`  | `30000`                  | Intervalo de polling do navegador em ms (limitado a um mínimo de 3000ms); defina 0 para desativar. Lança erro no ponto de entrada do servidor. |
+| `reconnectDelay`     | `number`  | `5000`                   | Atraso inicial em ms antes de reconectar um stream interrompido. Apenas no servidor; lança erro no ponto de entrada do navegador. |
+| `maxReconnectDelay`  | `number`  | `30000`                  | Atraso máximo de backoff em ms para reconexão do stream. Apenas no servidor. |
+| `heartbeatTimeoutMs` | `number`  | `65000`                  | Tempo em ms sem um heartbeat do servidor antes de o stream ser considerado morto e reconectar. Apenas no servidor. |
+| `onUpdate`           | `function`| —                        | Chamado sempre que o conjunto de flags avaliadas muda, recebendo as flags atualizadas. Nunca é chamado no carregamento inicial. |
+
+## `init()`
+
+```ts
+await canary.init()
+```
+
+Executa duas ações em sequência:
+
+1. Faz uma requisição HTTP para carregar todas as flags do environment (snapshot)
+2. No servidor, abre SSE automaticamente; no navegador, inicia o polling.
+
+Sempre use `await` em `init()` antes de ler as flags — caso contrário, `getFlag()` pode retornar `undefined` antes de o carregamento inicial terminar.
+
+## Exemplos
+
+### Navegador (React)
+
+Em navegadores o SDK usa o snapshot com polling (`pollIntervalMs`). As mudanças detectadas pela atualização do polling são reportadas pelo callback `onUpdate`, para que a UI possa reagir sem um reload completo.
+
+```tsx
+import { CanaryGate, type FlagData } from '@canarygate/sdk/client'
+import { useEffect, useState } from 'react'
+
+export function useCanaryGate() {
+  const [flags, setFlags] = useState<FlagData[]>([])
+  const [isReady, setIsReady] = useState(false)
+
+  useEffect(() => {
+    const client = new CanaryGate(process.env.NEXT_PUBLIC_CANARYGATE_KEY!, {
+      onUpdate: (updated) => setFlags(updated)
+    })
+
+    client.init().then(() => {
+      setFlags(client.getFlags())
+      setIsReady(true)
+    })
+
+    return () => {
+      client.disconnect()
+    }
+  }, [])
+
+  return { flags, isReady }
+}
+```
+
+### Node.js (singleton)
+
+```ts
+import { CanaryGate } from '@canarygate/sdk/server'
+
+let client: CanaryGate | null = null
+
+export async function getCanaryGate() {
+  if (!client) {
+    client = new CanaryGate(process.env.CANARYGATE_KEY!)
+    await client.init()
+  }
+  return client
+}
+```
+
+### Script de execução única
+
+```ts
+import { CanaryGate } from '@canarygate/sdk/server'
+
+const client = new CanaryGate('cg_live_your_key_here')
+await client.init()
+
+const flag = client.getFlag('run-migration')
+if (flag?.enabled) {
+  await runMigration()
+}
+
+// Disconnect (closes the SSE stream so the process can exit)
+client.disconnect()
+```

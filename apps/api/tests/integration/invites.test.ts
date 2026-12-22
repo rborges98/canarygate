@@ -33,6 +33,10 @@ vi.mock('../../src/billing/enforcement.ts', () => ({
   assertMemberAcceptAllowed: vi.fn(),
 }))
 
+vi.mock('../../src/billing/lock.ts', () => ({
+  withBillingLock: async <T>(_key: string, fn: () => Promise<T>) => fn(),
+}))
+
 vi.mock('@canarygate/logger', () => ({
   fastifyLogger: { info: vi.fn(), error: vi.fn(), warn: vi.fn(), debug: vi.fn() },
 }))

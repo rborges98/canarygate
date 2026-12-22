@@ -15,6 +15,7 @@ import * as historyDb from '../db/history.ts'
 import * as projectsDb from '../db/projects.ts'
 import * as environmentsDb from '../db/environments.ts'
 import { assertProjectCreationAllowed } from '../billing/enforcement.ts'
+import { withBillingLock } from '../billing/lock.ts'
 import {
   nameSchema,
   orgParamsSchema,
@@ -117,34 +118,48 @@ export default async function projectsRoutes(app: FastifyInstance) {
       },
       handler: async (request, reply) => {
         try {
-          const allowed = await assertProjectCreationAllowed(
-            request.params.orgId,
+          const result = await withBillingLock(
+            `project-create:${request.params.orgId}`,
+            async () => {
+              const allowed = await assertProjectCreationAllowed(
+                request.params.orgId,
+                request.log
+              )
+              if (!allowed.ok) {
+                return { ok: false as const, allowed }
+              }
+
+              const project = await projectsDb.createProject(
+                request.params.orgId,
+                request.body,
+                request.log
+              )
+              await environmentsDb.createDefaultEnvironments(
+                project.id,
+                request.log
+              )
+              return { ok: true as const, project }
+            },
             request.log
           )
-          if (!allowed.ok) {
-            return reply.status(403).send({ code: 'plan_limit', message: allowed.message })
+
+          if (!result.ok) {
+            return reply
+              .status(403)
+              .send({ code: 'plan_limit', message: result.allowed.message })
           }
 
-          const project = await projectsDb.createProject(
-            request.params.orgId,
-            request.body,
-            request.log
-          )
-          await environmentsDb.createDefaultEnvironments(
-            project.id,
-            request.log
-          )
           request.log.info(
             {
               scope: 'route.projects.create',
               orgId: request.params.orgId,
-              projectId: project.id,
-              slug: project.slug
+              projectId: result.project.id,
+              slug: result.project.slug
             },
             'Project created'
           )
           reply.status(201)
-          return project
+          return result.project
         } catch (error) {
           request.log.error(
             {
@@ -417,7 +432,7 @@ export default async function projectsRoutes(app: FastifyInstance) {
       schema: {
         params: orgProjectParamsSchema
       },
-      handler: async (request, reply) => {
+      handler: async (request) => {
         try {
           return { apiKey: null }
         } catch (error) {
@@ -507,6 +522,101 @@ export default async function projectsRoutes(app: FastifyInstance) {
               projectId: request.params.projectId
             },
             'Failed in route.projects.regenerateApiKey'
+          )
+          throw error
+        }
+      }
+    }
+  )
+
+  app.get<{ Params: { orgId: string; projectId: string } }>(
+    '/orgs/:orgId/projects/:projectId/public-key',
+    {
+      preHandler: requireProjectAdmin,
+      schema: {
+        params: orgProjectParamsSchema
+      },
+      handler: async (request, reply) => {
+        try {
+          const publicKey = await projectsDb.getOrCreatePublicKey(
+            request.params.orgId,
+            request.params.projectId,
+            request.log
+          )
+          if (!publicKey) {
+            return reply.status(404).send({ message: 'Project not found' })
+          }
+
+          return { publicKey }
+        } catch (error) {
+          request.log.error(
+            {
+              err: error,
+              scope: 'route.projects.getPublicKey',
+              orgId: request.params.orgId,
+              projectId: request.params.projectId
+            },
+            'Failed in route.projects.getPublicKey'
+          )
+          throw error
+        }
+      }
+    }
+  )
+
+  app.post<{ Params: { orgId: string; projectId: string } }>(
+    '/orgs/:orgId/projects/:projectId/public-key/regenerate',
+    {
+      preHandler: requireProjectAdmin,
+      schema: {
+        params: orgProjectParamsSchema
+      },
+      handler: async (request, reply) => {
+        try {
+          const project = await projectsDb.getProjectById(
+            request.params.orgId,
+            request.params.projectId,
+            request.log
+          )
+          if (!project) {
+            return reply.status(404).send({ message: 'Project not found' })
+          }
+
+          const regenerated = await projectsDb.regeneratePublicKey(
+            request.params.orgId,
+            request.params.projectId,
+            request.log
+          )
+          if (regenerated === null) {
+            return reply.status(404).send({ message: 'Project not found' })
+          }
+
+          await historyDb.insertAuditLog(
+            {
+              orgId: request.params.orgId,
+              projectId: project.id,
+              resourceType: 'public_key',
+              resourceId: project.id,
+              resourceName: project.name,
+              action: 'regenerated',
+              actorEmail: request.userEmail,
+              changes: {
+                publicKeyPrefix: regenerated.publicKey.slice(0, 12)
+              }
+            },
+            request.log
+          )
+
+          return { publicKey: regenerated.publicKey }
+        } catch (error) {
+          request.log.error(
+            {
+              err: error,
+              scope: 'route.projects.regeneratePublicKey',
+              orgId: request.params.orgId,
+              projectId: request.params.projectId
+            },
+            'Failed in route.projects.regeneratePublicKey'
           )
           throw error
         }

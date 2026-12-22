@@ -1,0 +1,33 @@
+{
+  "searchPlaceholder": "Filtrar por flag ou membro...",
+  "allEnvironments": "Todos os ambientes",
+  "noEntries": "Nenhuma entrada encontrada",
+  "loadingMore": "Carregando mais entradas...",
+  "showingAll": "{count, plural, one {Mostrando # entrada} other {Mostrando todas as # entradas}}",
+  "enabled": "ativada",
+  "disabled": "desativada",
+  "changedFrom": "mudou de",
+  "to": "para",
+  "action": {
+    "created": "criou",
+    "deleted": "excluiu",
+    "toggled": "alternou",
+    "rolloutUpdated": "alterou o rollout de",
+    "updated": "atualizou"
+  },
+  "actionFilter": {
+    "all": "Todas as ações",
+    "created": "Criação",
+    "deleted": "Exclusão",
+    "toggled": "Alternância",
+    "rolloutUpdated": "Rollout alterado",
+    "updated": "Atualização"
+  },
+  "time": {
+    "justNow": "agora mesmo",
+    "minutesAgo": "{count, plural, one {# minuto atrás} other {# minutos atrás}}",
+    "hoursAgo": "{count, plural, one {# hora atrás} other {# horas atrás}}",
+    "yesterday": "ontem",
+    "daysAgo": "{count, plural, one {# dia atrás} other {# dias atrás}}"
+  }
+}

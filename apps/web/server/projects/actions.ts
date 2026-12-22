@@ -163,6 +163,27 @@ export async function regenerateApiKey(
   }
 }
 
+export async function regeneratePublicKey(
+  orgId: string,
+  projectId: string
+): Promise<RegenerateKeyResult> {
+  try {
+    const res = await apiFetch(
+      `${API_BASE}/orgs/${orgId}/projects/${projectId}/public-key/regenerate`,
+      { method: 'POST' }
+    )
+    if (!res.ok) {
+      return { ok: false, message: await getErrorMessage(res) }
+    }
+
+    const data = (await res.json()) as { publicKey: string }
+    return { ok: true, data: data.publicKey }
+  } catch (error) {
+    logServerError('regeneratePublicKey falhou', error, { orgId, projectId })
+    return { ok: false }
+  }
+}
+
 export async function updateWebhook(
   orgId: string,
   projectId: string,

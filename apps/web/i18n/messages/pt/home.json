@@ -1,0 +1,549 @@
+{
+  "footer": {
+    "tagline": "Feature flags para equipes que querem simplicidade, controle e menor custo.",
+    "product": "Produto",
+    "documentation": "Documentação",
+    "quickstart": "Início rápido",
+    "sdk": "SDK",
+    "company": "Empresa",
+    "signUp": "Cadastre-se",
+    "resources": "Recursos",
+    "apiReference": "Referência da API",
+    "concepts": "Conceitos",
+    "copyright": "© {year} CanaryGate. Todos os direitos reservados.",
+    "privacy": "Privacidade",
+    "terms": "Termos"
+  },
+  "hero": {
+    "badge": "Feature flags de código aberto",
+    "headlineFirstLine": "Deploy na sexta.",
+    "headlineSecondLine": "Sono tranquilo no sábado.",
+    "subtitle": "Feature flags que simplesmente funcionam. Crie, alterne e libere — sem YAML, sem complexidade.",
+    "ctaPrimary": "Começar grátis →",
+    "ctaSecondary": "Ver docs",
+    "passwordlessHint": "Sem senhas. Cadastre-se e entre apenas com seu email.",
+    "pills": {
+      "gradualRollout": "Rollout gradual",
+      "scheduledRollout": "Rollout agendado",
+      "instantRollback": "Rollback instantâneo",
+      "realtimeSse": "SSE em tempo real",
+      "openSource": "Código aberto"
+    }
+  },
+  "tabs": {
+    "sectionTitle": "Controle cada mudança em produção.",
+    "sectionSubtitle": "Da criação de flags ao rollout gradual e à auditoria em tempo real.",
+    "items": {
+      "flagControl": {
+        "title": "Controle de flags",
+        "description": "Crie, ative, desative ou ajuste qualquer flag pelo painel. As mudanças se propagam em milissegundos — sem deploys."
+      },
+      "gradualRollout": {
+        "title": "Rollout gradual",
+        "description": "Faça rollout para 5%, 25%, 50% ou 100% dos usuários. Acompanhe os números e aumente no seu ritmo."
+      },
+      "scheduledRelease": {
+        "title": "Rollout agendado",
+        "description": "Defina uma flag para entrar no ar automaticamente em uma data e hora específicas. Sem deploys manuais, sem virar a madrugada."
+      },
+      "realtime": {
+        "title": "SSE em tempo real",
+        "description": "Mudanças de flag chegam a todos os clientes conectados em menos de 100ms via Server-Sent Events. Sem polling, sem atrasos."
+      },
+      "auditTrail": {
+        "title": "Trilha de auditoria",
+        "description": "Toda mudança é registrada com autor, data e ambiente. Saiba sempre quem mudou o quê e quando."
+      }
+    }
+  },
+  "mock": {
+    "featureFlagsProduction": "Feature flags — Produção",
+    "live": "Ao vivo",
+    "status": {
+      "enabled": "ativada",
+      "disabled": "desativada"
+    },
+    "flags": {
+      "newCheckout": "Novo fluxo de checkout",
+      "aiSearch": "Busca com IA",
+      "darkMode": "Redesign do modo escuro"
+    },
+    "rollout": {
+      "subtitle": "Novo fluxo de pagamento · {env}",
+      "active": "ativa",
+      "usersReceiving": "~{count}K usuários recebendo este recurso"
+    },
+    "schedule": {
+      "subtitle": "Nova página de preços · {env}",
+      "scheduled": "agendada",
+      "goesLiveOn": "Entra no ar em",
+      "autoEnables": "Ativa automaticamente no horário agendado",
+      "noDeployRequired": "Sem deploy necessário · Criado por {author}"
+    },
+    "countdown": {
+      "d": "dias",
+      "h": "horas",
+      "m": "min",
+      "s": "seg"
+    },
+    "realtime": {
+      "connected": "SSE · conectado",
+      "stream": "fluxo",
+      "avgPropagation": "propagação média"
+    },
+    "audit": {
+      "history": "Histórico",
+      "entries": "{count, plural, one {# entrada} other {# entradas}}",
+      "changedRolloutOf": "alterou o rollout de",
+      "toggled": "alternou",
+      "created": "criou",
+      "deleted": "excluiu",
+      "twoMinutesAgo": "há 2 minutos",
+      "eighteenMinutesAgo": "há 18 minutos",
+      "oneHourAgo": "há 1 hora",
+      "yesterday": "ontem",
+      "changedFrom": "alterado de",
+      "to": "para"
+    },
+    "environments": {
+      "production": "Produção",
+      "staging": "Homologação",
+      "development": "Desenvolvimento"
+    }
+  },
+  "pricing": {
+    "heading": "Seu próximo deploy pode ser o mais seguro que você já fez.",
+    "subtitleEarlyAccess": "Os planos são por organização: sua primeira organização é gratuita e você pode participar de quantas outras quiser. Durante o early access, o Starter fica gratuito e sua organização já tem os limites desse plano, sem custo — nesta fase, só o Enterprise tem cobrança. Sem cartão de crédito, sem cobrança por usuário.",
+    "subtitleDefault": "Os planos são por organização: sua primeira organização é gratuita e você pode participar de quantas outras quiser. Os preços ainda estão sendo definidos — o que você vê hoje são os limites incluídos em cada plano.",
+    "earlyAccessBadge": "🚀 Early access · Limites do Starter, grátis",
+    "earlyAccessShortBadge": "🚀 Early access",
+    "bottomHeadingEarlyAccess": "Teste tudo. Diga quanto você pagaria.",
+    "bottomHeadingDefault": "Os planos são por organização.",
+    "bottomParagraphEarlyAccess": "No early access, sua organização gratuita já tem os limites do Starter — todos os recursos desbloqueados, sem cartão. Enterprise vem a seguir e chega junto com a cobrança. Sua primeira organização é gratuita e você pode ser convidado para quantas outras quiser.",
+    "bottomParagraphDefault": "Sua primeira organização é gratuita para uso solo e você pode ser convidado para quantas outras quiser. Starter e Enterprise cobrem o que as equipes terão a seguir — os preços chegam quando a cobrança for lançada.",
+    "cta": "Começar grátis →",
+    "note": "Sem cartão de crédito. Sem contratos. Sua conta é seu email.",
+    "comingSoon": "Em breve",
+    "plans": {
+      "free": {
+        "tagline": "Para desenvolvedores solo. Comece hoje.",
+        "price": "$0 para sempre",
+        "features": {
+          "0": "1 projeto · 50 flags por projeto",
+          "1": "1 membro (solo)",
+          "2": "Flags booleanas + % de rollout",
+          "3": "3 ambientes",
+          "4": "Histórico de auditoria de 7 dias",
+          "5": "Atualizações em tempo real via SSE"
+        }
+      },
+      "starter": {
+        "taglineEarlyAccess": "Sua organização gratuita, com os limites do Starter.",
+        "taglineDefault": "Para equipes em crescimento.",
+        "priceEarlyAccess": "Grátis no early access",
+        "priceDefault": "Em breve",
+        "features": {
+          "0": "10 projetos · 100 flags por projeto",
+          "1": "Até 10 membros",
+          "2": "Webhooks",
+          "3": "Histórico de auditoria de 6 meses",
+          "4": "Suporte prioritário",
+          "5": "Atualizações em tempo real via SSE"
+        }
+      },
+      "enterprise": {
+        "tagline": "Para equipes que precisam de controle total.",
+        "price": "Premium · com cobrança",
+        "features": {
+          "0": "Projetos ilimitados · flags ilimitadas",
+          "1": "Membros ilimitados",
+          "2": "Rollout automático + Agendamento",
+          "3": "Histórico de auditoria de 1 ano + CSV",
+          "4": "Webhooks",
+          "5": "Suporte prioritário 24/7"
+        }
+      }
+    }
+  },
+  "steps": {
+    "heading": "No ar em minutos.",
+    "subtitle": "Sem configuração complexa. Sem vendor lock-in.",
+    "items": {
+      "installSdk": {
+        "title": "Instale o SDK",
+        "description": "Sem dependência de framework por natureza. SDKs oficiais para JavaScript e Go, com mais por vir. Funciona com qualquer stack."
+      },
+      "createFlags": {
+        "title": "Crie suas flags",
+        "description": "Defina flags no painel. Configure percentuais de rollout, ambientes e agendamentos."
+      },
+      "controlRealtime": {
+        "title": "Controle em tempo real",
+        "description": "Ative, faça rollback ou ajuste o rollout ao vivo. Sem necessidade de deploy. As mudanças se propagam em milissegundos."
+      }
+    }
+  },
+  "meta": {
+    "description": "Feature flags, rollout gradual, atualizações em tempo real e segurança operacional para equipes modernas."
+  },
+  "stats": {
+    "propagation": "propagação de flags",
+    "rollback": "para fazer rollback",
+    "changeFlags": "para alterar flags",
+    "openSource": "código aberto"
+  },
+  "faq": {
+    "heading": "Perguntas frequentes",
+    "items": {
+      "whatIsFeatureFlag": {
+        "question": "O que é uma feature flag?",
+        "answer": "Uma feature flag é um interruptor de software que permite ativar ou desativar um recurso sem fazer deploy de código. É a forma padrão de lançar novas funcionalidades gradualmente e fazer rollback instantâneo se algo der errado."
+      },
+      "howItWorks": {
+        "question": "Como o CanaryGate funciona com feature flags em produção?",
+        "answer": "O CanaryGate avalia feature flags na sua aplicação por meio de SDKs leves para JavaScript, Go, Python, C# e Java. As mudanças de flag chegam a todas as instâncias em tempo real via SSE, então as atualizações entram em vigor em milissegundos — sem novos deploys."
+      },
+      "gradualRollout": {
+        "question": "O CanaryGate oferece suporte a rollout gradual e automático?",
+        "answer": "Sim. Você pode lançar um recurso para uma porcentagem dos usuários, agendar o rollout para um horário específico e deixar o rollout automático aumentar a porcentagem enquanto seus critérios de sucesso forem atendidos."
+      },
+      "cost": {
+        "question": "Quanto custa o CanaryGate?",
+        "answerEarlyAccess": "A cobrança ainda não está ativa. O CanaryGate está em early access: todo mundo que se cadastrar agora recebe os limites do plano Starter gratuitamente, com vantagens garantidas no lançamento. Os planos são por organização — sua primeira organização é gratuita e você pode ser convidado para quantas outras quiser — sem cartão de crédito.",
+        "answerDefault": "A cobrança ainda não está ativa, então não há preços a informar. Os planos são por organização — sua primeira organização é gratuita e você pode ser convidado para quantas outras quiser. Os preços serão publicados quando a cobrança for lançada."
+      }
+    }
+  },
+  "privacy": {
+    "title": "Política de Privacidade",
+    "version": "Versão 1.0 — Data de vigência: 18 de agosto de 2026",
+    "intro": "Esta Política descreve como tratamos os dados pessoais dos usuários da plataforma CanaryGate, em conformidade com a <law>Lei Geral de Proteção de Dados (Lei nº 13.709/2018, LGPD)</law>, o Marco Civil da Internet (Lei nº 12.965/2014) e demais legislações aplicáveis.",
+    "sections": {
+      "s1": {
+        "title": "1. Identificação do Controlador",
+        "intro": "O controlador dos dados pessoais tratados por meio deste Serviço é:",
+        "nameLabel": "Nome:",
+        "nameValue": "Rafael Castilho e Borges",
+        "cnpjLabel": "CNPJ:",
+        "cnpjValue": "Não aplicável (pessoa física)",
+        "emailLabel": "Email:",
+        "serviceLabel": "Serviço:",
+        "serviceValue": "CanaryGate — plataforma SaaS para gestão de feature flags (canarygate.io)"
+      },
+      "s2": {
+        "title": "2. Encarregado pelo Tratamento de Dados (DPO)",
+        "intro": "Nos termos do Artigo 41 da LGPD, o Encarregado responsável pelo tratamento dos dados pessoais é:",
+        "nameLabel": "Nome:",
+        "nameValue": "Rafael Castilho e Borges",
+        "emailLabel": "Email:",
+        "outro": "O Encarregado é o canal de comunicação entre o CanaryGate, os titulares dos dados e a Autoridade Nacional de Proteção de Dados (ANPD)."
+      },
+      "s3": {
+        "title": "3. Dados Pessoais que Coletamos",
+        "s31Title": "3.1 Dados de identificação e cadastro",
+        "s31Items": {
+          "0": "Nome completo (quando fornecido voluntariamente);",
+          "1": "Endereço de email;",
+          "2": "Dados de autenticação — senhas armazenadas em formato de hash (nunca em texto puro)."
+        },
+        "s32Title": "3.2 Dados de pagamento",
+        "s32Item": "<em>Nenhum.</em> O Serviço atualmente é gratuito e não coletamos, tratamos ou armazenamos quaisquer dados de pagamento ou cobrança. Se planos pagos forem introduzidos no futuro, esta política será atualizada antes que qualquer dado de pagamento seja solicitado.",
+        "s33Title": "3.3 Dados de uso do Serviço",
+        "s33Items": {
+          "0": "Feature flags criadas, configuradas e modificadas;",
+          "1": "Logs de auditoria (quem realizou cada ação e quando);",
+          "2": "Logs de acesso à API (chaves utilizadas, ambientes, timestamps);",
+          "3": "Configurações de organizações e projetos."
+        },
+        "s34Title": "3.4 Dados técnicos",
+        "s34Items": {
+          "0": "Endereço IP;",
+          "1": "User agent (navegador e sistema operacional);",
+          "2": "Cookies de sessão necessários para autenticação (ver Seção 10);",
+          "3": "Logs de aplicação para monitoramento de desempenho e erros."
+        },
+        "s35Title": "3.5 Dados de comunicação",
+        "s35Items": {
+          "0": "Emails trocados com nossa equipe (suporte, convites de membros, notificações de conta)."
+        },
+        "note": "Não coletamos dados pessoais sensíveis conforme definidos no Artigo 5, II da LGPD (saúde, biometria, origem étnica, convicções religiosas, dados genéticos etc.)."
+      },
+      "s4": {
+        "title": "4. Finalidades e Bases Legais (LGPD)",
+        "intro": "Tratamos dados pessoais apenas quando há base legal adequada, nos termos do Artigo 7 da LGPD:",
+        "purposeHeader": "Finalidade",
+        "basisHeader": "Base Legal (LGPD Art. 7)",
+        "rows": {
+          "0": {
+            "purpose": "Prestação do Serviço (autenticação, flags, ambientes)",
+            "basis": "Execução de contrato (inciso V)"
+          },
+          "1": {
+            "purpose": "Processamento de pagamentos e cobrança",
+            "basis": "Não aplicável — o Serviço atualmente é gratuito; nenhum dado de pagamento é coletado"
+          },
+          "2": {
+            "purpose": "Emissão de nota fiscal de serviço (NFS-e)",
+            "basis": "Não aplicável enquanto o Serviço for gratuito"
+          },
+          "3": {
+            "purpose": "Comunicações transacionais (alertas, confirmações, convites)",
+            "basis": "Execução de contrato (inciso V)"
+          },
+          "4": {
+            "purpose": "Marketing e newsletters (opt-in)",
+            "basis": "Consentimento (inciso I) — revogável a qualquer momento"
+          },
+          "5": {
+            "purpose": "Segurança, prevenção a fraudes e abusos",
+            "basis": "Legítimo interesse (inciso IX)"
+          },
+          "6": {
+            "purpose": "Melhoria do Serviço (análises de uso agregadas e anonimizadas)",
+            "basis": "Legítimo interesse (inciso IX)"
+          },
+          "7": {
+            "purpose": "Defesa em processos judiciais ou administrativos",
+            "basis": "Exercício regular de direitos (inciso VI)"
+          }
+        }
+      },
+      "s5": {
+        "title": "5. Compartilhamento de Dados",
+        "noSell": "Não vendemos, alugamos ou comercializamos os dados pessoais dos Usuários.",
+        "intro": "Podemos compartilhar dados com os seguintes operadores, que estão contratualmente obrigados a tratá-los apenas conforme nossas instruções e em conformidade com a LGPD:",
+        "s51Title": "5.1 Operadores de dados (processadores)",
+        "s51Items": {
+          "0": "<name>Provedor de email transacional</name> (Resend): envio de notificações, convites e comunicações de conta;",
+          "1": "<name>Provedores de infraestrutura em nuvem</name> (ex.: Railway, Neon, Upstash ou similares): hospedagem, banco de dados e cache."
+        },
+        "s52Title": "5.2 Autoridades competentes",
+        "s52Body": "Podemos divulgar dados pessoais quando exigido por decisão judicial ou por autoridade administrativa ou regulatória competente, incluindo a ANPD.",
+        "s53Title": "5.3 Transferência de controle",
+        "s53Body": "Em caso de fusão, aquisição ou venda de ativos, os dados pessoais podem ser transferidos ao adquirente, que ficará vinculado a esta Política ou a uma equivalente, com aviso prévio aos titulares afetados."
+      },
+      "s6": {
+        "title": "6. Transferência Internacional de Dados",
+        "p1": "Nossos provedores de infraestrutura podem armazenar e tratar dados em servidores localizados fora do Brasil, incluindo nos Estados Unidos e na União Europeia.",
+        "p2": "Tais transferências são realizadas em conformidade com o Artigo 33 da LGPD, por meio de cláusulas contratuais com os operadores ou para países que ofereçam nível de proteção de dados equivalente ao exigido pela legislação brasileira."
+      },
+      "s7": {
+        "title": "7. Retenção e Exclusão de Dados",
+        "intro": "Mantemos os dados pessoais pelo tempo necessário às finalidades para as quais foram coletados, observando os prazos legais:",
+        "categoryHeader": "Categoria de Dados",
+        "periodHeader": "Prazo de Retenção",
+        "rows": {
+          "0": { "category": "Dados de conta ativa", "period": "Enquanto a conta estiver ativa" },
+          "1": { "category": "Dados após o cancelamento da conta", "period": "90 dias para download; depois disso, excluídos dos servidores ativos" },
+          "2": { "category": "Registros fiscais e financeiros", "period": "5 anos (obrigação legal)" },
+          "3": { "category": "Logs de auditoria do Serviço", "period": "2 anos" },
+          "4": { "category": "Dados de marketing (com consentimento)", "period": "Até a revogação do consentimento" },
+          "5": { "category": "Dados de suporte e comunicações", "period": "3 anos" }
+        },
+        "outro": "Após o término dos prazos acima, os dados são excluídos ou anonimizados de forma irreversível."
+      },
+      "s8": {
+        "title": "8. Direitos do Titular (LGPD, Artigo 18)",
+        "intro": "Como titular de dados, você tem os seguintes direitos em relação ao tratamento realizado pelo CanaryGate:",
+        "items": {
+          "0": "<b>Confirmação:</b> confirmar se tratamos seus dados;",
+          "1": "<b>Acesso:</b> obter uma cópia dos seus dados pessoais tratados;",
+          "2": "<b>Correção:</b> solicitar a correção de dados incompletos, inexatos ou desatualizados;",
+          "3": "<b>Anonimização, bloqueio ou eliminação:</b> de dados desnecessários, excessivos ou tratados em desconformidade com a LGPD;",
+          "4": "<b>Portabilidade:</b> receber seus dados em formato estruturado e interoperável;",
+          "5": "<b>Eliminação por consentimento:</b> solicitar a exclusão de dados cujo tratamento se baseia em consentimento;",
+          "6": "<b>Informação sobre compartilhamento:</b> saber com quais entidades compartilhamos seus dados;",
+          "7": "<b>Revogação do consentimento:</b> retirar o consentimento a qualquer momento, sem prejuízo ao tratamento já realizado; e",
+          "8": "<b>Oposição:</b> opor-se a tratamentos realizados sem base legal adequada."
+        },
+        "boxTitle": "Como exercer seus direitos:",
+        "boxBody": "Envie uma solicitação para <mail>{email}</mail> com o assunto <subject>“Direitos LGPD — [seu nome]”</subject>. Responderemos em até 15 (quinze) dias corridos, nos termos do Artigo 19, II da LGPD.",
+        "boxAnpd": "Você também pode registrar uma reclamação diretamente na ANPD em <anpd>{url}</anpd>."
+      },
+      "s9": {
+        "title": "9. Segurança dos Dados",
+        "intro": "Adotamos medidas técnicas e organizacionais para proteger os dados pessoais contra acesso não autorizado, destruição, perda, alteração ou divulgação indevida:",
+        "items": {
+          "0": "Transmissão de dados criptografada via TLS (HTTPS);",
+          "1": "Senhas armazenadas em hash com algoritmo seguro — nunca em texto puro;",
+          "2": "Acesso a dados pessoais restrito a quem precisa para exercer suas funções;",
+          "3": "Monitoramento de segurança e logs de acesso; e",
+          "4": "Isolamento dos ambientes de produção."
+        },
+        "outro": "Em caso de incidente de segurança que possa acarretar risco ou dano relevante aos titulares, notificaremos a ANPD e os titulares afetados em prazo razoável, nos termos do Artigo 48 da LGPD."
+      },
+      "s10": {
+        "title": "10. Cookies e Tecnologias Similares",
+        "intro": "Utilizamos os seguintes tipos de cookies:",
+        "typeHeader": "Tipo",
+        "purposeHeader": "Finalidade",
+        "requiredHeader": "Obrigatório",
+        "rows": {
+          "0": { "type": "Sessão / autenticação", "purpose": "Manter o Usuário autenticado durante a navegação", "required": "Sim" },
+          "1": { "type": "Preferências", "purpose": "Armazenar configurações de interface", "required": "Não" }
+        },
+        "outro": "Não utilizamos cookies de rastreamento para fins publicitários. Desativar os cookies de sessão nas configurações do seu navegador impedirá o acesso a recursos autenticados."
+      },
+      "s11": {
+        "title": "11. Menores de Idade",
+        "p1": "O Serviço não se destina a crianças. Nos termos do Artigo 14 da LGPD, não coletamos intencionalmente dados pessoais de crianças (menores de 12 anos) ou adolescentes (menores de 18 anos) sem o consentimento específico e em destaque de pelo menos um dos pais ou do responsável legal.",
+        "p2": "Se tomarmos conhecimento de que dados de menores foram coletados sem consentimento adequado, eles serão excluídos imediatamente."
+      },
+      "s12": {
+        "title": "12. Alterações nesta Política",
+        "p1": "Podemos atualizar esta Política periodicamente. Alterações relevantes serão comunicadas com pelo menos 30 (trinta) dias de antecedência, por email ou notificação na plataforma.",
+        "p2": "O uso contínuo do Serviço após a entrada em vigor das alterações constitui aceitação da nova Política. Se você não concordar com as alterações, deverá cancelar sua conta antes da data de vigência."
+      },
+      "s13": {
+        "title": "13. Contato e Canal de Suporte",
+        "intro": "Para exercer seus direitos, tirar dúvidas ou registrar reclamações sobre o tratamento de dados pessoais:",
+        "dpoLabel": "Encarregado pelo Tratamento de Dados (DPO):",
+        "dpoValue": "Rafael Castilho e Borges",
+        "emailLabel": "Email:",
+        "authorityLabel": "Autoridade supervisora (ANPD):"
+      }
+    },
+    "footer": "© {year} CanaryGate. Esta Política foi elaborada em conformidade com a Lei nº 13.709/2018 (LGPD) e o Marco Civil da Internet (Lei nº 12.965/2014)."
+  },
+  "terms": {
+    "title": "Termos de Uso",
+    "version": "Versão 1.0 — Data de vigência: 18 de agosto de 2026",
+    "sections": {
+      "s1": {
+        "title": "1. Aceitação destes Termos",
+        "p1": "Ao criar uma conta, acessar ou usar o CanaryGate (“Serviço”), você (“Usuário”) declara que leu, compreendeu e concorda com estes Termos de Uso (“Termos”) e com nossa <privacy>Política de Privacidade</privacy>.",
+        "p2": "Se você está aceitando estes Termos em nome de uma empresa ou de outra pessoa jurídica, declara que tem autoridade para vinculá-la a estes Termos.",
+        "p3": "Se você não concorda com qualquer disposição destes Termos, não crie uma conta nem use o Serviço."
+      },
+      "s2": {
+        "title": "2. Definições",
+        "intro": "Para os fins destes Termos, os seguintes termos têm os significados abaixo:",
+        "items": {
+          "0": "<b>“CanaryGate”, “nós” ou “nosso”</b> refere-se a Rafael Castilho e Borges, desenvolvedor pessoa física que mantém o CanaryGate como projeto pessoal (ainda sem empresa ou endereço registrado).",
+          "1": "<b>“Serviço”</b> refere-se à plataforma SaaS para gestão de feature flags disponível em canarygate.io e em suas subpáginas.",
+          "2": "<b>“Usuário” ou “você”</b> refere-se a qualquer pessoa física ou jurídica que acesse ou use o Serviço.",
+          "3": "<b>“Dados do Usuário”</b> refere-se a todos os dados que o Usuário insere, cria ou processa por meio do Serviço, incluindo feature flags, configurações, chaves de API e logs de auditoria."
+        }
+      },
+      "s3": {
+        "title": "3. Descrição do Serviço",
+        "intro": "O CanaryGate é uma plataforma de gestão de feature flags que permite:",
+        "items": {
+          "0": "Criar e gerenciar feature flags em múltiplos ambientes;",
+          "1": "Realizar rollouts graduais e controlados de recursos;",
+          "2": "Receber atualizações em tempo real via SSE (Server-Sent Events);",
+          "3": "Auditar mudanças com registros de autor e data; e",
+          "4": "Integrar o controle de flags às suas aplicações por meio do SDK e de uma API REST documentada."
+        },
+        "outro": "O Serviço é fornecido no modelo Software as a Service (SaaS). Atualmente é gratuito durante a fase beta. Os planos e recursos planejados estão descritos na <pricing>página de preços</pricing>."
+      },
+      "s4": {
+        "title": "4. Cadastro e Conta",
+        "p1": "4.1. Para usar o Serviço, o Usuário deve criar uma conta fornecendo um endereço de email válido.",
+        "p2": "4.2. O Usuário é o único responsável por manter a confidencialidade de suas credenciais de acesso. O CanaryGate não se responsabiliza por perdas ou danos decorrentes do uso não autorizado da conta atribuível à falha do Usuário em proteger suas credenciais.",
+        "p3": "4.3. O Usuário deve notificar imediatamente o CanaryGate, por email <mail>{email}</mail>, em caso de uso não autorizado de sua conta ou de qualquer suspeita de falha de segurança.",
+        "p4": "4.4. Cada conta é pessoal e intransferível, exceto no contexto de organizações, em que membros adicionais podem ser convidados de acordo com os recursos da plataforma.",
+        "p5": "4.5. O Usuário concorda em fornecer informações verdadeiras, precisas, atuais e completas durante o cadastro e em mantê-las atualizadas."
+      },
+      "s5": {
+        "title": "5. Planos, Preços e Pagamentos",
+        "p1": "5.1. O Serviço atualmente é fornecido gratuitamente durante a fase beta. O CanaryGate pode introduzir planos pagos no futuro, conforme descrito na <pricing>página de preços</pricing>.",
+        "p2": "5.2. Se planos pagos forem introduzidos, o CanaryGate notificará os Usuários com antecedência, com pelo menos 30 (trinta) dias, antes que qualquer cobrança se aplique. O acesso gratuito existente não será revogado sem comunicação prévia.",
+        "p3": "5.3. Durante a fase beta, nenhum dado de pagamento é solicitado ou armazenado pelo CanaryGate."
+      },
+      "s6": {
+        "title": "6. Cancelamento e Encerramento da Conta",
+        "p1": "<b>6.1. Cancelamento:</b> Como o Serviço atualmente é gratuito, o Usuário pode deixar de usá-lo a qualquer momento, sem qualquer cobrança ou obrigação. Se planos pagos forem introduzidos no futuro, os direitos de arrependimento e cancelamento seguirão a legislação de proteção ao consumidor aplicável.",
+        "p2": "6.2. O cancelamento pode ser feito a qualquer momento nas configurações da conta ou por email para <mail>{email}</mail>.",
+        "p3": "6.3. Após o encerramento da conta, os Dados do Usuário serão mantidos por 90 (noventa) dias, período durante o qual o Usuário poderá exportá-los. Após esse período, os dados poderão ser excluídos dos nossos servidores ativos, sujeitos às obrigações de retenção previstas em lei."
+      },
+      "s7": {
+        "title": "7. Uso Aceitável",
+        "p1": "7.1. O Usuário concorda em usar o Serviço apenas para fins lícitos e de acordo com estes Termos, as leis aplicáveis e as boas práticas de uso de serviços de internet.",
+        "p2": "<b>7.2. É expressamente proibido:</b>",
+        "items": {
+          "0": "a) Usar o Serviço para qualquer finalidade ilegal ou não autorizada;",
+          "1": "b) Fazer engenharia reversa, descompilar, desmontar ou tentar extrair o código-fonte do Serviço;",
+          "2": "c) Reproduzir, duplicar, copiar, vender, revender ou explorar qualquer parte do Serviço sem a permissão expressa por escrito do CanaryGate;",
+          "3": "d) Usar o Serviço para desenvolver produtos ou serviços concorrentes;",
+          "4": "e) Realizar ataques de força bruta, tentativas de acesso não autorizado, injeção de código ou qualquer outra ação que comprometa a segurança ou a integridade do Serviço;",
+          "5": "f) Usar scripts ou bots automatizados para consumir o Serviço além do uso comum previsto na documentação da API;",
+          "6": "g) Transmitir vírus, malware ou qualquer código malicioso;",
+          "7": "h) Coletar ou armazenar dados pessoais de outros usuários sem a base legal adequada."
+        },
+        "p3": "7.3. O CanaryGate se reserva o direito de investigar e tomar as medidas cabíveis em resposta a violações desta seção, incluindo a suspensão ou o encerramento imediato da conta."
+      },
+      "s8": {
+        "title": "8. Propriedade Intelectual",
+        "p1": "8.1. O Serviço, incluindo seu software, interface, logotipos, marcas, documentação e todos os materiais associados, é propriedade exclusiva de Rafael Castilho e Borges e é protegido pelas leis de propriedade intelectual brasileiras e internacionais.",
+        "p2": "8.2. Estes Termos concedem ao Usuário uma licença limitada, não exclusiva, não transferível e revogável para usar o Serviço exclusivamente nos termos aqui estabelecidos. O Usuário não adquire direitos de propriedade sobre o Serviço pelo seu uso.",
+        "p3": "8.3. A marca “CanaryGate” e seu logotipo são marcas de propriedade de Rafael Castilho e Borges. O uso não autorizado é proibido."
+      },
+      "s9": {
+        "title": "9. Conteúdo e Dados do Usuário",
+        "p1": "9.1. O Usuário mantém a propriedade de todos os Dados do Usuário inseridos ou gerados por meio do Serviço.",
+        "p2": "9.2. Ao usar o Serviço, o Usuário concede ao CanaryGate uma licença limitada, não exclusiva e isenta de royalties para armazenar, processar e transmitir os Dados do Usuário exclusivamente para a prestação do Serviço.",
+        "p3": "9.3. O CanaryGate não usará os Dados do Usuário para qualquer finalidade comercial além da prestação do Serviço, exceto com consentimento expresso.",
+        "p4": "9.4. O Usuário declara deter todos os direitos necessários sobre os dados inseridos no Serviço e que tais dados não violam direitos de terceiros ou a legislação aplicável."
+      },
+      "s10": {
+        "title": "10. Privacidade",
+        "p": "O tratamento de dados pessoais pelo CanaryGate é regido por nossa <privacy>Política de Privacidade</privacy>, incorporada a estes Termos por referência. Ao usar o Serviço, o Usuário concorda com as práticas de tratamento de dados pessoais nela descritas."
+      },
+      "s11": {
+        "title": "11. Disponibilidade do Serviço",
+        "p1": "11.1. O CanaryGate envidará esforços razoáveis para manter o Serviço disponível. No entanto, não garantimos disponibilidade ininterrupta ou livre de erros.",
+        "p2": "11.2. O Serviço pode ser temporariamente interrompido para manutenção, atualizações ou devido a circunstâncias fora do nosso controle razoável. Quando possível, a manutenção programada será comunicada com antecedência por email ou notificação no aplicativo.",
+        "p3": "11.3. Não nos responsabilizamos por danos decorrentes da indisponibilidade do Serviço, exceto nos limites previstos pela legislação brasileira aplicável."
+      },
+      "s12": {
+        "title": "12. Limitação de Responsabilidade",
+        "p1": "12.1. O Serviço é fornecido “no estado em que se encontra” e “conforme disponível”, sem garantias de qualquer tipo, expressas ou implícitas, incluindo garantias de comercialização, adequação a uma finalidade específica ou não violação.",
+        "p2": "12.2. O CanaryGate não se responsabiliza por:",
+        "items": {
+          "0": "danos indiretos, incidentais, especiais, punitivos ou consequenciais;",
+          "1": "perda de dados, lucros cessantes ou interrupção dos negócios;",
+          "2": "falhas em serviços de infraestrutura de terceiros (provedores de nuvem, redes etc.); ou",
+          "3": "uso inadequado do Serviço pelo próprio Usuário."
+        },
+        "p3": "12.3. Em qualquer caso, a responsabilidade máxima do CanaryGate perante o Usuário, por qualquer causa, será limitada a R$ 100,00 (cem reais), ou, se o Usuário tiver pago pelo Serviço, ao valor total pago pelo Usuário nos 12 (doze) meses anteriores ao evento que deu origem à responsabilidade, o que for maior.",
+        "p4": "12.4. Nada nesta seção exclui ou limita responsabilidades que não podem ser afastadas pela legislação brasileira aplicável, incluindo o Código de Defesa do Consumidor e a LGPD."
+      },
+      "s13": {
+        "title": "13. Indenização",
+        "p": "O Usuário concorda em indenizar, defender e isentar de responsabilidade o CanaryGate e seus representantes de quaisquer reclamações, danos, perdas, responsabilidades, custos e despesas (incluindo honorários advocatícios razoáveis) decorrentes de: (a) uso do Serviço em violação a estes Termos; (b) violação de direitos de terceiros por meio do Serviço; ou (c) Dados do Usuário que infrinjam direitos de propriedade intelectual ou outras leis aplicáveis."
+      },
+      "s14": {
+        "title": "14. Modificações do Serviço e dos Termos",
+        "p1": "14.1. O CanaryGate se reserva o direito de modificar ou descontinuar, temporária ou permanentemente, o Serviço ou qualquer recurso, com aviso prévio razoável sempre que possível.",
+        "p2": "14.2. Podemos atualizar estes Termos periodicamente. Alterações substanciais (incluindo mudanças de preço, limitações de uso e direitos do Usuário) serão comunicadas com pelo menos 30 (trinta) dias de antecedência, por email e/ou notificação no aplicativo.",
+        "p3": "14.3. O uso contínuo do Serviço após o período de aviso constitui aceitação dos novos Termos. Se o Usuário não concordar com as alterações, deverá cancelar a conta antes da data de vigência das mudanças."
+      },
+      "s15": {
+        "title": "15. Rescisão",
+        "p1": "15.1. O Usuário pode cancelar sua conta a qualquer momento nas configurações da conta ou por email <mail>{email}</mail>.",
+        "p2": "15.2. O CanaryGate pode suspender ou encerrar a conta do Usuário, imediatamente e sem aviso prévio, em caso de descumprimento material destes Termos, incluindo violações de uso aceitável, fraude ou qualquer ato que prejudique o Serviço ou outros usuários.",
+        "p3": "15.3. Após a rescisão da conta por qualquer motivo, as disposições que, por sua natureza, devam permanecer em vigor sobreviverão, incluindo as seções sobre propriedade intelectual, limitação de responsabilidade, indenização, lei aplicável e foro."
+      },
+      "s16": {
+        "title": "16. Lei Aplicável e Foro",
+        "p1": "16.1. Estes Termos são regidos pelas leis da República Federativa do Brasil, incluindo o Código de Defesa do Consumidor (Lei nº 8.078/1990), o Marco Civil da Internet (Lei nº 12.965/2014) e a Lei Geral de Proteção de Dados (Lei nº 13.709/2018, LGPD).",
+        "p2": "16.2. Fica eleito o foro da Comarca do Rio de Janeiro, Estado do Rio de Janeiro, para dirimir quaisquer disputas decorrentes destes Termos, com renúncia expressa a qualquer outro foro, por mais privilegiado que seja.",
+        "p3": "16.3. Para Usuários localizados fora do Brasil, na medida em que leis locais obrigatórias conflitem com estes Termos, tais leis prevalecerão apenas na extensão do conflito."
+      },
+      "s17": {
+        "title": "17. Disposições Gerais",
+        "p1": "17.1. Estes Termos, em conjunto com a Política de Privacidade, constituem o acordo integral entre o Usuário e o CanaryGate em relação ao Serviço.",
+        "p2": "17.2. A falha do CanaryGate em exercer ou fazer valer qualquer direito ou disposição destes Termos não constituirá renúncia a tal direito ou disposição.",
+        "p3": "17.3. Se qualquer disposição destes Termos for considerada inválida ou inexequível por autoridade competente, as demais disposições permanecerão em pleno vigor e efeito.",
+        "p4": "17.4. O Usuário não pode ceder ou transferir seus direitos ou obrigações decorrentes destes Termos sem o consentimento prévio por escrito do CanaryGate."
+      },
+      "s18": {
+        "title": "18. Contato",
+        "intro": "Para dúvidas, solicitações ou comunicações formais a respeito destes Termos:",
+        "emailLabel": "Email:"
+      }
+    },
+    "footer": "© {year} CanaryGate. Ao usar o Serviço, você confirma que leu e concordou com estes Termos."
+  }
+}

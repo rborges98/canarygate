@@ -1,6 +1,7 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
+import { useRouter } from '@/i18n/navigation'
+import { useTranslations } from 'next-intl'
 import { useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
 import { DangerZone } from '@/components/patterns/danger-zone'
@@ -19,6 +20,7 @@ type FormValues = {
 }
 
 export function OrgSettingsForm({ orgId, initialName, initialSlug }: Props) {
+  const t = useTranslations('orgs')
   const router = useRouter()
   const {
     control,
@@ -34,11 +36,11 @@ export function OrgSettingsForm({ orgId, initialName, initialSlug }: Props) {
   async function onSubmit(data: FormValues) {
     const result = await updateOrg(orgId, { name: data.name, slug: data.slug })
     if (!result.ok) {
-      toast.error(result.message ?? 'Failed to save organization')
+      toast.error(result.message ?? t('settings.errorSave'))
       return
     }
 
-    toast.success('Organization saved')
+    toast.success(t('settings.saved'))
     router.replace(`/orgs/${result.data.slug}/settings`)
     router.refresh()
   }
@@ -46,7 +48,7 @@ export function OrgSettingsForm({ orgId, initialName, initialSlug }: Props) {
   const handleDelete = async () => {
     const result = await deleteOrg(orgId)
     if (!result.ok) {
-      toast.error(result.message ?? 'Failed to delete organization')
+      toast.error(result.message ?? t('settings.delete.error'))
       return false
     }
     router.push('/orgs')
@@ -59,7 +61,7 @@ export function OrgSettingsForm({ orgId, initialName, initialSlug }: Props) {
         onSubmit={handleSubmit(onSubmit)}
         className="border-cg-bg-100 bg-cg-white-300 rounded-xl border p-5"
       >
-        <h3 className="mb-4 text-[13px] font-semibold text-white">General</h3>
+        <h3 className="mb-4 text-[13px] font-semibold text-white">{t('settings.general')}</h3>
         <div className="flex flex-col gap-3">
           <div className="flex items-center gap-4">
             <div className="border-cg-indigo-600 bg-cg-indigo-950 text-cg-indigo-100 flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border text-[22px] font-bold">
@@ -70,7 +72,7 @@ export function OrgSettingsForm({ orgId, initialName, initialSlug }: Props) {
                 htmlFor="org-settings-name"
                 className="text-cg-neutral-400 mb-1.5 block font-sans text-[11px]"
               >
-                Organization name
+                {t('settings.nameLabel')}
               </label>
               <input
                 id="org-settings-name"
@@ -85,7 +87,7 @@ export function OrgSettingsForm({ orgId, initialName, initialSlug }: Props) {
               htmlFor="org-settings-slug"
               className="text-cg-neutral-400 mb-1.5 block font-sans text-[11px]"
             >
-              Slug
+              {t('settings.slugLabel')}
             </label>
             <div className="border-cg-bg-100 flex overflow-hidden rounded-lg border">
               <span className="border-cg-bg-100 bg-cg-bg-200 text-cg-neutral-500 shrink-0 border-r px-3 py-2.5 font-mono text-[12px]">
@@ -104,19 +106,19 @@ export function OrgSettingsForm({ orgId, initialName, initialSlug }: Props) {
             disabled={isSubmitting}
             className="bg-cg-indigo-300 hover:bg-cg-indigo-400 w-full rounded-lg px-4 py-2 text-[12px] font-semibold text-white transition-colors disabled:opacity-50 sm:w-auto sm:self-start"
           >
-            {isSubmitting ? 'Saving...' : 'Save changes'}
+            {isSubmitting ? t('settings.saving') : t('settings.save')}
           </button>
         </div>
       </form>
 
       <DangerZone>
         <DangerZoneAction
-          title="Delete organization"
-          description="Deleting this organization will permanently remove all projects, flags and members. This cannot be undone."
-          actionLabel="Delete organization"
-          confirmTitle="Delete organization?"
-          confirmDescription="This permanently removes the organization, every project inside it, all feature flags and all member access. You will not be able to recover it later."
-          confirmLabel="Delete organization"
+          title={t('settings.delete.title')}
+          description={t('settings.delete.description')}
+          actionLabel={t('settings.delete.action')}
+          confirmTitle={t('settings.delete.confirmTitle')}
+          confirmDescription={t('settings.delete.confirmDescription')}
+          confirmLabel={t('settings.delete.confirmLabel')}
           onAction={handleDelete}
         />
       </DangerZone>

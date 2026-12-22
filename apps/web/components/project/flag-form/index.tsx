@@ -1,7 +1,8 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
+import { useRouter } from '@/i18n/navigation'
 import { useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { useForm, FormProvider } from 'react-hook-form'
 import { DangerZone } from '@/components/patterns/danger-zone'
 import { DangerZoneAction } from '@/components/patterns/danger-zone-action'
@@ -38,6 +39,7 @@ export function FlagForm({
   flagId,
   initialData
 }: FlagFormProps) {
+  const t = useTranslations('flags')
   const router = useRouter()
   const plan = useOrgPlan()
   const [upgradeOpen, setUpgradeOpen] = useState(false)
@@ -101,13 +103,13 @@ export function FlagForm({
           environmentSlug
         )
         if (!res.ok) {
-          toast.error(res.message ?? 'Something went wrong')
+          toast.error(res.message ?? t('form.somethingWentWrong'))
           return
         }
-        toast.success('Flag saved')
+        toast.success(t('form.saved'))
       } else {
         if (!data.replicateToAll && data.environmentSlugs.length === 0) {
-          toast.error('Select at least one environment')
+          toast.error(t('form.selectAtLeastOne'))
           return
         }
         const targetEnvs = data.replicateToAll
@@ -138,15 +140,15 @@ export function FlagForm({
             setUpgradeOpen(true)
             return
           }
-          toast.error(res.message ?? 'Something went wrong')
+          toast.error(res.message ?? t('form.somethingWentWrong'))
           return
         }
-        toast.success('Flag created')
+        toast.success(t('form.created'))
       }
       router.push(flagsHref)
     } catch (err) {
       console.error(err)
-      toast.error('Something went wrong')
+      toast.error(t('form.somethingWentWrong'))
     }
   }
 
@@ -157,7 +159,7 @@ export function FlagForm({
 
     const res = await deleteFlag(orgId, projectId, flagId)
     if (!res.ok) {
-      toast.error(res.message ?? 'Failed to delete flag')
+      toast.error(res.message ?? t('form.deleteFailed'))
       return false
     }
     router.push(flagsHref)
@@ -194,12 +196,12 @@ export function FlagForm({
           <div className="mt-3.5">
             <DangerZone>
               <DangerZoneAction
-                title="Delete flag"
-                description="Permanently delete this flag. This action cannot be undone."
-                actionLabel="Delete flag"
-                confirmTitle="Delete flag?"
-                confirmDescription="This permanently removes the flag configuration, rollout rules and change history tied to it. You will not be able to recover it later."
-                confirmLabel="Delete flag"
+                title={t('form.delete.title')}
+                description={t('form.delete.description')}
+                actionLabel={t('form.delete.actionLabel')}
+                confirmTitle={t('form.delete.confirmTitle')}
+                confirmDescription={t('form.delete.confirmDescription')}
+                confirmLabel={t('form.delete.confirmLabel')}
                 onAction={handleDelete}
               />
             </DangerZone>
@@ -211,7 +213,7 @@ export function FlagForm({
         open={upgradeOpen}
         onClose={() => setUpgradeOpen(false)}
         plan={plan}
-        featureLabel="feature flags"
+        featureLabel={t('featureLabel')}
       />
     </FormProvider>
   )

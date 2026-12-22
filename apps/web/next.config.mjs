@@ -1,7 +1,12 @@
 import nextra from 'nextra'
+import createNextIntlPlugin from 'next-intl/plugin'
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  i18n: {
+    locales: ['pt', 'en'],
+    defaultLocale: 'pt'
+  },
   env: {
     NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL
   },
@@ -39,8 +44,11 @@ const nextConfig = {
   ]
 }
 
+const withNextIntl = createNextIntlPlugin('./i18n/request.ts')
+
 const withNextra = nextra({
-  contentDirBasePath: '/docs'
+  contentDirBasePath: '/docs',
+  unstable_shouldAddLocaleToLinks: true
 })
 
-export default withNextra(nextConfig)
+export default withNextIntl(withNextra(nextConfig))

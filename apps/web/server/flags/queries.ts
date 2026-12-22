@@ -1,4 +1,5 @@
 import { cache } from 'react'
+import { getSession } from '@/shared/auth'
 import { apiFetch } from '../api-fetch'
 import { createTtlCache } from '../cache/ttl-cache'
 import { getProjectFlagVersion } from '../cache/flag-invalidation'
@@ -125,7 +126,12 @@ export const getFlags = cache(
     page = 1,
     pageSize = 50
   ): Promise<FlagList> {
-    const key = `flags:${projectId}:${environmentSlug ?? 'default'}:${page}:${pageSize}`
+    const session = await getSession()
+    if (!session) {
+      return { items: [], total: 0, page, pageSize }
+    }
+
+    const key = `flags:${session.user.id}:${orgId}:${projectId}:${environmentSlug ?? 'default'}:${page}:${pageSize}`
     const version = getProjectFlagVersion(projectId)
     const cached = flagListCache.get(key)
 
@@ -206,7 +212,12 @@ const getFlagById = cache(
     flagId: string,
     environmentSlug?: string
   ): Promise<ApiFlag | null> {
-    const key = `flag:${flagId}:${environmentSlug ?? 'default'}`
+    const session = await getSession()
+    if (!session) {
+      return null
+    }
+
+    const key = `flag:${session.user.id}:${orgId}:${projectId}:${flagId}:${environmentSlug ?? 'default'}`
     const version = getProjectFlagVersion(projectId)
     const cached = flagDetailCache.get(key)
 

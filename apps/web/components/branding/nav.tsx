@@ -1,8 +1,10 @@
-import Link from 'next/link'
 import { House, BookOpen } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import { cn } from '@/shared/utils'
+import { Link } from '@/i18n/navigation'
 import { Logo } from '@/components/branding/logo'
 import { UserMenu } from '@/components/branding/user-menu'
+import { LanguageSwitcher } from '@/components/branding/language-switcher'
 import { MobileNav, type NavProject } from '@/components/branding/mobile-nav'
 import { IconLink } from '@/components/ui/icon-link'
 import type { SessionUser } from '@/shared/auth'
@@ -14,6 +16,7 @@ type NavProps = {
   user?: SessionUser | null
   projects?: NavProject[]
   rightExtras?: React.ReactNode
+  hideMobileNav?: boolean
 }
 
 export function Nav({
@@ -22,8 +25,11 @@ export function Nav({
   className,
   user,
   projects,
-  rightExtras
+  rightExtras,
+  hideMobileNav
 }: NavProps) {
+  const t = useTranslations('nav')
+
   return (
     <nav
       className={cn(
@@ -32,7 +38,7 @@ export function Nav({
       )}
     >
       <div className="flex min-w-0 flex-1 items-center gap-1.5 text-[12px] sm:gap-2 sm:text-[13px]">
-        <Link href="/orgs" className="shrink-0">
+        <Link href="/" className="shrink-0">
           <Logo className="text-base sm:text-lg" />
         </Link>
 
@@ -67,16 +73,19 @@ export function Nav({
       </div>
 
       <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-        <MobileNav org={org} project={project} projects={projects} />
+        {!hideMobileNav && (
+          <MobileNav org={org} project={project} projects={projects} />
+        )}
         {rightExtras}
         <div className="hidden items-center gap-2 sm:gap-3 md:flex">
-          <IconLink href="/" label="Home" external>
+          <IconLink href="/" label={t('home')} external>
             <House size={15} strokeWidth={1.8} />
           </IconLink>
-          <IconLink href="/docs" label="Documentation" external>
+          <IconLink href="/docs" label={t('documentation')} external>
             <BookOpen size={15} strokeWidth={1.8} />
           </IconLink>
         </div>
+        <LanguageSwitcher />
         <UserMenu initialUser={user} />
       </div>
     </nav>

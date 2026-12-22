@@ -1,0 +1,88 @@
+---
+title: API de Flags
+description: Endpoints para gerenciar flags via API REST.
+keywords:
+  [
+    'flags api',
+    'feature flags api',
+    'rest api',
+    'flag endpoints',
+    'manage flags'
+  ]
+aliases: ['flags endpoint', 'feature flags api']
+---
+
+## Endpoint
+
+```
+GET /sdk/flags
+```
+
+Base URL padrão: `https://api.canarygate.dev` (configurável via `CANARYGATE_BASE_URL` no SDK e `NEXT_PUBLIC_CANARYGATE_BASE_URL` no navegador).
+
+Este é um endpoint **somente leitura**, autenticado pela chave do SDK (`cg_pub_` ou `cg_live_`). Não existem endpoints públicos para criar, editar ou excluir flags — essas operações são feitas no dashboard.
+
+## Autenticação
+
+```http
+GET /sdk/flags
+X-Api-Key: cg_pub_your_public_key
+```
+
+Opcionalmente, selecione o environment com o cabeçalho `X-Environment: <slug>` ou com a query `?environment=<slug>`. Sem essa informação, o environment padrão do projeto é usado.
+
+## Resposta 200
+
+```json
+{
+  "projectId": "proj_abc123",
+  "environment": "production",
+  "flags": [
+    {
+      "key": "new-checkout",
+      "type": "boolean",
+      "enabled": true,
+      "rolloutPercent": 0,
+      "updatedAt": "2025-01-01T00:00:00.000Z"
+    },
+    {
+      "key": "new-dashboard",
+      "type": "rollout",
+      "enabled": true,
+      "rolloutPercent": 25,
+      "updatedAt": "2025-01-01T00:00:00.000Z"
+    }
+  ]
+}
+```
+
+| Campo                      | Tipo                     | Descrição                                   |
+| -------------------------- | ------------------------ | ------------------------------------------- |
+| `projectId`                | `string`                 | ID do projeto                               |
+| `environment`              | `string`                 | Slug do environment resolvido               |
+| `flags`                    | `array`                  | Lista de flags                              |
+| `flags[].key`              | `string`                 | Identificador da flag no environment        |
+| `flags[].type`             | `'boolean' \| 'rollout'` | Tipo da flag                                 |
+| `flags[].enabled`          | `boolean`                | Se a flag está ativa                        |
+| `flags[].rolloutPercent`   | `number`                 | Percentual de rollout configurado           |
+| `flags[].updatedAt`        | `string`                 | Data da última atualização (ISO 8601)       |
+
+## Erros
+
+Os erros retornam um JSON com o campo `message`:
+
+```json
+{
+  "message": "Project not found"
+}
+```
+
+| Status | Descrição                                     |
+| ------ | --------------------------------------------- |
+| `401`  | Cabeçalho `X-Api-Key` ausente ou inválido     |
+| `403`  | Projeto desativado                            |
+| `404`  | Projeto ou environment não encontrado         |
+
+## Atualizações em tempo real
+
+No servidor, o SDK usa `GET /sdk/stream` (SSE) para receber mudanças em tempo real. O SDK de navegador não usa SSE: ele faz polling deste snapshot no intervalo configurado em `pollIntervalMs`.

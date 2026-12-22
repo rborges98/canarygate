@@ -11,7 +11,10 @@ export function normalizeHostname(hostname: string) {
 
 export function isPrivateIpv4Address(hostname: string) {
   const octets = hostname.split('.').map(Number)
-  if (octets.length !== 4 || octets.some((octet) => Number.isNaN(octet))) {
+  if (
+    octets.length !== 4 ||
+    octets.some((octet) => Number.isNaN(octet) || octet < 0 || octet > 255)
+  ) {
     return false
   }
 
@@ -21,9 +24,14 @@ export function isPrivateIpv4Address(hostname: string) {
     firstOctet === 0 ||
     firstOctet === 10 ||
     firstOctet === 127 ||
+    (firstOctet === 100 && secondOctet >= 64 && secondOctet <= 127) ||
     (firstOctet === 169 && secondOctet === 254) ||
     (firstOctet === 172 && secondOctet >= 16 && secondOctet <= 31) ||
-    (firstOctet === 192 && secondOctet === 168)
+    (firstOctet === 192 && secondOctet === 0) ||
+    (firstOctet === 192 && secondOctet === 168) ||
+    (firstOctet === 198 && (secondOctet === 18 || secondOctet === 19)) ||
+    (firstOctet >= 224 && firstOctet <= 239) ||
+    firstOctet >= 240
   )
 }
 

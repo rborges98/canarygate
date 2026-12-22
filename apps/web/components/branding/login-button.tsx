@@ -1,5 +1,6 @@
-import Link from 'next/link'
+import { useTranslations } from 'next-intl'
 import { cn } from '@/shared/utils'
+import { Link } from '@/i18n/navigation'
 
 type LoginButtonProps = {
   children?: React.ReactNode
@@ -8,10 +9,12 @@ type LoginButtonProps = {
 }
 
 export function LoginButton({
-  children = 'Sign in',
+  children,
   href = '/login',
   className
 }: LoginButtonProps) {
+  const t = useTranslations('nav')
+
   return (
     <Link
       href={href}
@@ -20,7 +23,7 @@ export function LoginButton({
         className
       )}
     >
-      {children}
+      {children ?? t('signIn')}
     </Link>
   )
 }

@@ -48,11 +48,16 @@ vi.mock('../../src/pubsub/flag-events.ts', () => ({
   startFlagEventSubscriber: vi.fn(),
 }))
 
+vi.mock('../../src/services/history-retention.ts', () => ({
+  processHistoryRetention: vi.fn(),
+}))
+
 vi.mock('@canarygate/logger', () => ({
   fastifyLogger: { info: vi.fn(), error: vi.fn(), warn: vi.fn(), debug: vi.fn() },
 }))
 
 import { webhookRoutes } from '../../src/routes/webhook.ts'
+import { processHistoryRetention } from '../../src/services/history-retention.ts'
 import { buildTestApp } from '../helpers/build-app.ts'
 
 const VALID_PAYLOAD = {
@@ -107,6 +112,7 @@ describe('Webhook routes (QStash)', () => {
     expect(verifyMock).toHaveBeenCalledWith({
       signature: 'test-signature',
       body: rawBody,
+      url: expect.stringMatching(/\/webhook$/)
     })
   })
 
@@ -151,13 +157,12 @@ describe('Webhook routes (QStash)', () => {
     expect(JSON.parse(response.body)).toEqual({ error: 'Invalid JSON body' })
   })
 
-  it('processes the history-retention job and deletes old flag history in batches', async () => {
+  it('processes the history-retention job via the retention service', async () => {
     verifyMock.mockResolvedValue(true)
-    const batch = Array.from({ length: 5000 }, (_, i) => ({
-      id: `history-${i}`,
-    }))
-    dbSelectLimitMock.mockResolvedValueOnce(batch)
-    dbDeleteReturningMock.mockResolvedValueOnce(batch)
+    vi.mocked(processHistoryRetention).mockResolvedValue({
+      deleted: 5000,
+      windows: []
+    })
 
     const response = await app.inject({
       method: 'POST',
@@ -171,8 +176,7 @@ describe('Webhook routes (QStash)', () => {
 
     expect(response.statusCode).toBe(200)
     expect(JSON.parse(response.body)).toEqual({ success: true, deleted: 5000 })
-    expect(dbSelectLimitMock).toHaveBeenCalledTimes(2)
-    expect(dbDeleteReturningMock).toHaveBeenCalledTimes(1)
+    expect(vi.mocked(processHistoryRetention)).toHaveBeenCalledTimes(1)
   })
 
   it('returns 400 for an unknown job type', async () => {

@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import { cn } from '@/shared/utils'
 import { Badge } from '@/components/ui/badge'
 import { UserAvatar } from '@/components/ui/user-avatar'
@@ -10,6 +11,8 @@ type MemberRowProps = {
 }
 
 export function MemberRow({ member, isSelected, onSelect }: MemberRowProps) {
+  const t = useTranslations('members')
+
   return (
     <button
       onClick={onSelect}
@@ -32,14 +35,16 @@ export function MemberRow({ member, isSelected, onSelect }: MemberRowProps) {
         </p>
         <p className="text-cg-neutral-500 truncate font-mono text-[11px]">
           {member.isOwner
-            ? 'Owner'
+            ? t('roles.owner')
             : member.projects.length === 0
-              ? 'No projects'
-              : `${member.projects.length} project${member.projects.length > 1 ? 's' : ''}`}
+              ? t('noProjects')
+              : t('projectCount', { count: member.projects.length })}
         </p>
       </div>
 
-      {member.isOwner && <Badge color="indigo">OWNER</Badge>}
+      {member.isOwner && (
+        <Badge color="indigo">{t('roles.owner').toUpperCase()}</Badge>
+      )}
     </button>
   )
 }

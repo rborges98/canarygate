@@ -2,9 +2,10 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import Link from 'next/link'
+import { useTranslations } from 'next-intl'
 import { BookOpen, ChevronRight, Home, LayoutGrid, Menu, X } from 'lucide-react'
 import { cn } from '@/shared/utils'
+import { Link } from '@/i18n/navigation'
 
 export type NavProject = {
   slug: string
@@ -24,6 +25,7 @@ const LEAF_ROW =
   'flex items-center gap-1.5 rounded-lg py-2 pr-2 text-[13px] text-cg-neutral-300 transition-colors hover:bg-cg-bg-100 hover:text-white'
 
 export function MobileNav({ org, project, projects = [] }: MobileNavProps) {
+  const t = useTranslations('nav')
   const [open, setOpen] = useState(false)
   const [expanded, setExpanded] = useState<Set<string>>(() => {
     const ids = new Set<string>()
@@ -92,7 +94,7 @@ export function MobileNav({ org, project, projects = [] }: MobileNavProps) {
           type="button"
           onClick={() => toggle(id)}
           aria-expanded={isExpanded}
-          aria-label={`${isExpanded ? 'Collapse' : 'Expand'} ${label}`}
+          aria-label={`${isExpanded ? t('collapse') : t('expand')} ${label}`}
           className="text-cg-neutral-500 hover:text-cg-neutral-200 shrink-0 rounded-md p-0.5 transition-colors"
         >
           <ChevronRight
@@ -134,7 +136,7 @@ export function MobileNav({ org, project, projects = [] }: MobileNavProps) {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        aria-label="Open navigation menu"
+        aria-label={t('openMenu')}
         className="group flex h-9 w-9 items-center justify-center rounded-full border border-cg-bg-100 bg-cg-white-300/60 text-cg-neutral-300 transition-all duration-300 hover:-translate-y-0.5 hover:scale-105 hover:border-cg-indigo-400/60 hover:bg-cg-indigo-400/10 hover:text-cg-neutral-100 md:hidden"
       >
         <span className="transition-transform duration-300 group-hover:scale-110">
@@ -153,12 +155,12 @@ export function MobileNav({ org, project, projects = [] }: MobileNavProps) {
             <div className="bg-cg-bg-400 shadow-2xl absolute inset-y-0 left-0 flex w-[min(320px,85vw)] flex-col">
             <div className="border-cg-bg-100 flex h-12 shrink-0 items-center justify-between border-b px-4">
               <span className="text-cg-neutral-300 text-[13px] font-semibold">
-                Navigation
+                {t('navigation')}
               </span>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                aria-label="Close navigation menu"
+                aria-label={t('closeMenu')}
                 className="text-cg-neutral-400 hover:text-white rounded-md p-1 transition-colors"
               >
                 <X size={16} />
@@ -167,7 +169,7 @@ export function MobileNav({ org, project, projects = [] }: MobileNavProps) {
 
             <nav
               className="flex flex-col gap-0.5 overflow-y-auto p-3"
-              aria-label="Mobile navigation"
+              aria-label={t('mobileNavigation')}
             >
               <Link
                 href="/"
@@ -175,7 +177,7 @@ export function MobileNav({ org, project, projects = [] }: MobileNavProps) {
                 className="flex items-center gap-2 rounded-lg px-3 py-2 text-[13px] text-cg-neutral-300 transition-colors hover:bg-cg-bg-100 hover:text-white"
               >
                 <Home size={14} strokeWidth={1.8} className="shrink-0" />
-                <span className="truncate">Home</span>
+                <span className="truncate">{t('home')}</span>
               </Link>
               <Link
                 href="/docs"
@@ -185,7 +187,7 @@ export function MobileNav({ org, project, projects = [] }: MobileNavProps) {
                 className="flex items-center gap-2 rounded-lg px-3 py-2 text-[13px] text-cg-neutral-300 transition-colors hover:bg-cg-bg-100 hover:text-white"
               >
                 <BookOpen size={14} strokeWidth={1.8} className="shrink-0" />
-                <span className="truncate">Docs</span>
+                <span className="truncate">{t('docs')}</span>
               </Link>
               <Link
                 href="/orgs"
@@ -193,7 +195,7 @@ export function MobileNav({ org, project, projects = [] }: MobileNavProps) {
                 className="flex items-center gap-2 rounded-lg px-3 py-2 text-[13px] text-cg-neutral-300 transition-colors hover:bg-cg-bg-100 hover:text-white"
               >
                 <LayoutGrid size={14} strokeWidth={1.8} className="shrink-0" />
-                <span className="truncate">Organizations</span>
+                <span className="truncate">{t('organizations')}</span>
               </Link>
 
               {org && (
@@ -204,7 +206,7 @@ export function MobileNav({ org, project, projects = [] }: MobileNavProps) {
 
                   <GroupRow
                     id={`org:${org.orgSlug}`}
-                    label="Projects"
+                    label={t('projects')}
                     href={`/orgs/${org.orgSlug}/projects`}
                     depth={0}
                     isExpanded={expanded.has(`org:${org.orgSlug}`)}
@@ -224,7 +226,7 @@ export function MobileNav({ org, project, projects = [] }: MobileNavProps) {
                           <>
                             <GroupRow
                               id={`project-flags:${p.slug}`}
-                              label="Flags"
+                              label={t('flags')}
                               href={`/orgs/${org.orgSlug}/projects/${p.slug}/flags`}
                               depth={2}
                               isExpanded={expanded.has(
@@ -245,19 +247,19 @@ export function MobileNav({ org, project, projects = [] }: MobileNavProps) {
                                 )
                               )}
                             <Leaf
-                              label="Members"
+                              label={t('members')}
                               href={`/orgs/${org.orgSlug}/projects/${p.slug}/members`}
                               depth={2}
                             />
                             {p.role === 'ADMIN' && (
                               <Leaf
-                                label="History"
+                                label={t('history')}
                                 href={`/orgs/${org.orgSlug}/projects/${p.slug}/history`}
                                 depth={2}
                               />
                             )}
                             <Leaf
-                              label="Settings"
+                              label={t('settings')}
                               href={`/orgs/${org.orgSlug}/projects/${p.slug}/settings`}
                               depth={2}
                             />
@@ -267,12 +269,12 @@ export function MobileNav({ org, project, projects = [] }: MobileNavProps) {
                     ))}
 
                   <Leaf
-                    label="Members"
+                    label={t('members')}
                     href={`/orgs/${org.orgSlug}/members`}
                     depth={0}
                   />
                   <Leaf
-                    label="Settings"
+                    label={t('settings')}
                     href={`/orgs/${org.orgSlug}/settings`}
                     depth={0}
                   />
