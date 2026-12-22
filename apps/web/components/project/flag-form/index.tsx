@@ -79,7 +79,7 @@ export function FlagForm({
   })
 
   useEffect(() => {
-    if (!initialData || methods.getState().isDirty) {
+    if (!initialData || methods.formState.isDirty) {
       return
     }
     methods.reset(buildDefaultValues(initialData))

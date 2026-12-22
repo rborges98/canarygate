@@ -11,6 +11,7 @@ import {
 } from '@canarygate/database/schema'
 import { Resend } from 'resend'
 import { createLogger } from '@canarygate/logger'
+import { EARLY_ACCESS_ACTIVE } from '@/shared/early-access'
 
 import 'server-only'
 
@@ -67,7 +68,6 @@ if (
 }
 
 const RESEND_API_KEY = getRequiredEnv('RESEND_API_KEY')
-const EARLY_ACCESS_ACTIVE = process.env.EARLY_ACCESS_ACTIVE === 'true'
 
 const resend = new Resend(RESEND_API_KEY)
 const RESEND_SENDER =

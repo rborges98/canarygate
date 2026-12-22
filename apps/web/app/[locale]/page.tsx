@@ -7,9 +7,10 @@ import { V2InteractiveTabs } from '@/components/home/interactive-tabs'
 import { V2Steps } from '@/components/home/steps'
 import { V2Pricing } from '@/components/home/pricing'
 import { Reveal } from '@/components/home/reveal'
+import { EARLY_ACCESS_ACTIVE } from '@/shared/early-access'
 
 const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'
-const earlyAccess = process.env.EARLY_ACCESS_ACTIVE === 'true'
+const earlyAccess = EARLY_ACCESS_ACTIVE
 
 type FaqItem = {
   question: string
