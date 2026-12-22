@@ -68,6 +68,19 @@ export function HistoryList({
     return ACTION_DESCRIPTION_BY_TYPE[action]
   }
 
+  function formatActor(actorEmail: string): string {
+    if (actorEmail === 'system-schedule') {
+      return t('actor.schedule')
+    }
+    if (actorEmail === 'system-auto-rollout') {
+      return t('actor.autoRollout')
+    }
+    if (actorEmail.startsWith('system-')) {
+      return t('actor.worker')
+    }
+    return actorEmail
+  }
+
   function formatTime(createdAt: string): string {
     const d = new Date(createdAt)
     const now = new Date()
@@ -170,8 +183,16 @@ export function HistoryList({
     }
 
     if (action === 'updated') {
+      const visibleKeys = new Set([
+        'enabled',
+        'rolloutPercent',
+        'name',
+        'description',
+        'type'
+      ])
       const allKeys = new Set([...Object.keys(before), ...Object.keys(after)])
       const diffs = Array.from(allKeys)
+        .filter((key) => visibleKeys.has(key))
         .map((key) => {
           const fromVal = before[key]
           const toVal = after[key]
@@ -282,9 +303,11 @@ export function HistoryList({
   ])
 
   const filtered = entries.filter((entry) => {
+    const query = search.toLowerCase()
     const matchesSearch =
-      entry.flagKey.toLowerCase().includes(search.toLowerCase()) ||
-      entry.actorEmail.toLowerCase().includes(search.toLowerCase())
+      entry.flagKey.toLowerCase().includes(query) ||
+      entry.actorEmail.toLowerCase().includes(query) ||
+      formatActor(entry.actorEmail).toLowerCase().includes(query)
     return matchesSearch
   })
 
@@ -349,7 +372,7 @@ export function HistoryList({
             <div className="min-w-0 flex-1 pb-1">
               <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                 <span className="text-cg-neutral-200 text-[12px] font-semibold">
-                  {entry.actorEmail}
+                  {formatActor(entry.actorEmail)}
                 </span>
                 <span className="text-cg-neutral-400 text-[11px]">
                   {actionToDescription(entry.action)}

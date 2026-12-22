@@ -29,9 +29,9 @@ export function ScheduleCard({
 }: Props) {
   const t = useTranslations('flags')
   const { control, register, setValue } = useFormContext<FlagFormData>()
-  const [type, scheduleEnabled, scheduleAction] = useWatch({
+  const [type, scheduleEnabled, scheduleAction, defaultEnabled] = useWatch({
     control,
-    name: ['type', 'scheduleEnabled', 'scheduleAction']
+    name: ['type', 'scheduleEnabled', 'scheduleAction', 'defaultEnabled']
   })
   const isRolloutType = type === 'rollout'
   const [showCancelModal, setShowCancelModal] = useState(false)
@@ -48,9 +48,9 @@ export function ScheduleCard({
     }
 
     if (!isRolloutType && scheduleAction === 'rollout') {
-      setValue('scheduleAction', 'enable')
+      setValue('scheduleAction', defaultEnabled ? 'disable' : 'enable')
     }
-  }, [isRolloutType, scheduleAction, setValue])
+  }, [isRolloutType, scheduleAction, defaultEnabled, setValue])
 
   function handleToggle(currentValue: boolean, onChange: (v: boolean) => void) {
     if (currentValue && isScheduledInFuture) {
@@ -63,6 +63,9 @@ export function ScheduleCard({
 
     if (newValue) {
       setValue('scheduleDate', getLocalDatetimeString())
+      if (!isRolloutType) {
+        setValue('scheduleAction', defaultEnabled ? 'disable' : 'enable')
+      }
     } else {
       setValue('scheduleDate', '')
     }

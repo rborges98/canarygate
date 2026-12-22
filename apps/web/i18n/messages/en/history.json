@@ -8,6 +8,11 @@
   "disabled": "disabled",
   "changedFrom": "changed from",
   "to": "to",
+  "actor": {
+    "schedule": "Schedule",
+    "autoRollout": "Auto-rollout",
+    "worker": "System"
+  },
   "action": {
     "created": "created",
     "deleted": "deleted",

@@ -8,6 +8,11 @@
   "disabled": "desativada",
   "changedFrom": "mudou de",
   "to": "para",
+  "actor": {
+    "schedule": "Agendamento",
+    "autoRollout": "Auto-rollout",
+    "worker": "Sistema"
+  },
   "action": {
     "created": "criou",
     "deleted": "excluiu",

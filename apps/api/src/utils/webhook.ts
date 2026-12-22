@@ -57,6 +57,7 @@ type InsertWorkerHistoryData = {
   flagKey: string
   flagName: string
   action: 'updated' | 'rollout_updated'
+  actor: 'schedule' | 'auto-rollout'
   changes: Record<string, unknown>
 }
 
@@ -133,7 +134,7 @@ export async function insertWorkerHistory(
       flagKey: data.flagKey,
       flagName: data.flagName,
       action: data.action,
-      actorEmail: 'system-worker',
+      actorEmail: `system-${data.actor}`,
       changes: data.changes
     })
   } catch (error) {

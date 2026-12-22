@@ -193,6 +193,7 @@ export async function webhookRoutes(app: FastifyInstance) {
             flagEnvironment.scheduleAction === 'rollout'
               ? 'rollout_updated'
               : 'updated',
+          actor: 'schedule',
           changes: {
             before: {
               enabled: flagEnvironment.enabled,
@@ -351,6 +352,7 @@ export async function webhookRoutes(app: FastifyInstance) {
           flagKey: flag.key,
           flagName: flag.name,
           action: 'rollout_updated',
+          actor: 'auto-rollout',
           changes: {
             before: {
               rolloutPercent: flagEnvironment.rolloutPercent,
