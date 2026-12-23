@@ -72,10 +72,12 @@
       "weeks": "{count, plural, one {week} other {weeks}}"
     },
     "summary": "+{increaseBy}% every {everyValue} {unit} · done in {doneIn}",
-    "nextIncrease": "Next increase: {date}"
+    "nextIncrease": "Next increase: {date}",
+    "lockedDescription": "Increase rollout percentage automatically over time. Available on the Pro plan."
   },
   "schedule": {
     "title": "Schedule",
+    "lockedDescription": "Choose when a change goes live automatically. Available on the Pro plan.",
     "cancelTitle": "Cancel scheduled action?",
     "cancelDescription": "This flag has a pending schedule that has not fired yet. Disabling it will cancel the scheduled action.",
     "keep": "Keep schedule",

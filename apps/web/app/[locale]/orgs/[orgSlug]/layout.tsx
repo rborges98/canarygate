@@ -16,6 +16,7 @@ export default async function OrgLayout({ children, params }: Props) {
   const org = await getOrgBySlugOrName(orgSlug)
   const orgName = org?.name ?? orgSlug
   const plan = org ? planForOrg(org) : 'free'
+  const earlyAccess = org?.earlyAccess ?? false
   const projects = org ? await getAllProjects(org.id) : []
 
   return (
@@ -25,6 +26,7 @@ export default async function OrgLayout({ children, params }: Props) {
         orgSlug={orgSlug}
         orgName={orgName}
         plan={plan}
+        earlyAccess={earlyAccess}
         user={session.user}
         projects={projects}
       >

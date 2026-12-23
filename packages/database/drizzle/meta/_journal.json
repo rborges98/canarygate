@@ -43,6 +43,13 @@
       "when": 1797638974992,
       "tag": "0005_audit_public_key",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797639000000,
+      "tag": "0006_early_access_backfill",
+      "breakpoints": true
     }
   ]
 }

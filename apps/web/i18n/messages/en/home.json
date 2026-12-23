@@ -113,14 +113,14 @@
   },
   "pricing": {
     "heading": "Your next deploy can be your safest one.",
-    "subtitleEarlyAccess": "Plans are per organization: your first organization is free, and you can join as many others as you want. During early access, Starter is free and your organization already gets its limits at no cost — in this phase, Enterprise is the only plan billed. No credit card, no per-seat math.",
+    "subtitleEarlyAccess": "Plans are per organization: your first organization is free, and you can join as many others as you want. During early access, Starter is free and your organization already gets its limits at no cost — Pro and Enterprise come next. No credit card, no per-seat math.",
     "subtitleDefault": "Plans are per organization: your first organization is free, and you can join as many others as you want. Pricing is still being finalized — what you see today are the limits each plan includes.",
     "earlyAccessBadge": "🚀 Early access · Starter limits, free",
     "earlyAccessShortBadge": "🚀 Early access",
     "bottomHeadingEarlyAccess": "Try everything. Tell us what you’d pay for.",
     "bottomHeadingDefault": "Plans are per organization.",
-    "bottomParagraphEarlyAccess": "In early access, your free organization already has the Starter limits — every feature unlocked, no card required. Enterprise is next, and it ships with billing. Your first organization is free, and you can be invited to as many others as you want.",
-    "bottomParagraphDefault": "Your first organization is free for solo use, and you can be invited to as many others as you want. Starter and Enterprise cover what teams get next — pricing lands once billing ships.",
+    "bottomParagraphEarlyAccess": "In early access, your free organization already has the Starter limits — every feature unlocked, no card required. Pro and Enterprise come next, with billing. Your first organization is free, and you can be invited to as many others as you want.",
+    "bottomParagraphDefault": "Your first organization is free for solo use, and you can be invited to as many others as you want. Starter, Pro and Enterprise cover what teams get next — pricing lands once billing ships.",
     "cta": "Get started free →",
     "note": "No credit card. No contracts. Your account is your email.",
     "comingSoon": "Coming soon",
@@ -139,9 +139,9 @@
       },
       "starter": {
         "taglineEarlyAccess": "Your free org, with Starter limits.",
-        "taglineDefault": "For growing teams.",
+        "taglineDefault": "For small teams.",
         "priceEarlyAccess": "Free in early access",
-        "priceDefault": "Coming soon",
+        "priceDefault": "$29/month",
         "features": {
           "0": "10 projects · 100 flags per project",
           "1": "Up to 10 members",
@@ -151,15 +151,29 @@
           "5": "SSE real-time updates"
         }
       },
-      "enterprise": {
-        "tagline": "For teams that need full control.",
-        "price": "Premium · with billing",
+      "pro": {
+        "tagline": "For growing teams.",
+        "priceEarlyAccess": "Coming soon",
+        "price": "$149/month",
         "features": {
-          "0": "Unlimited projects · unlimited flags",
-          "1": "Unlimited members",
-          "2": "Auto-rollout + Schedule",
-          "3": "1-year audit history + CSV",
-          "4": "Webhooks",
+          "0": "50 projects · 500 flags per project",
+          "1": "Up to 50 members",
+          "2": "Webhooks",
+          "3": "Auto-rollout + Schedule",
+          "4": "1-year audit history",
+          "5": "Priority support · SSE real-time updates"
+        }
+      },
+      "enterprise": {
+        "tagline": "For companies that need tailored terms.",
+        "priceEarlyAccess": "Coming soon",
+        "price": "Custom pricing",
+        "features": {
+          "0": "Negotiated limits (projects, flags and members)",
+          "1": "Everything in Pro included",
+          "2": "Extended audit history",
+          "3": "SLA",
+          "4": "Dedicated support",
           "5": "24/7 priority support"
         }
       }
@@ -210,7 +224,7 @@
       "cost": {
         "question": "How much does CanaryGate cost?",
         "answerEarlyAccess": "Billing is not active yet. CanaryGate is running in early access: everyone who signs up now gets the limits of the Starter plan free, with perks locked in at launch. Plans are per organization — your first organization is free, and you can be invited to as many others as you want — no credit card required.",
-        "answerDefault": "Billing is not active yet, so there are no prices to quote. Plans are per organization — your first organization is free, and you can be invited to as many others as you want. Pricing will be published when billing ships."
+        "answerDefault": "Plans are per organization — your first organization is free, and you can be invited to as many others as you want. Plan limits and pricing are listed on the pricing page; billing is activated according to the terms and with advance notice."
       }
     }
   },
@@ -228,7 +242,7 @@
         "cnpjValue": "Not applicable (individual)",
         "emailLabel": "E-mail:",
         "serviceLabel": "Service:",
-        "serviceValue": "CanaryGate — SaaS platform for feature flag management (canarygate.io)"
+        "serviceValue": "CanaryGate — SaaS platform for feature flag management (canarygate.dev)"
       },
       "s2": {
         "title": "2. Data Protection Officer (DPO)",
@@ -247,7 +261,7 @@
           "2": "Authentication data — passwords stored in hashed format (never in plain text)."
         },
         "s32Title": "3.2 Payment data",
-        "s32Item": "<em>None.</em> The Service is currently free of charge and we do not collect, process, or store any payment or billing data. If paid plans are introduced in the future, this policy will be updated before any payment data is requested.",
+        "s32Item": "<em>None.</em> The Service is currently free of charge, including during early access, and we do not collect, process, or store any payment or billing data. When paid plans are activated, this policy will be updated before any payment data is requested.",
         "s33Title": "3.3 Service usage data",
         "s33Items": {
           "0": "Feature flags created, configured, and modified;",
@@ -420,7 +434,7 @@
         "intro": "For the purposes of these Terms, the following terms have the meanings set out below:",
         "items": {
           "0": "<b>“CanaryGate”, “we” or “our”</b> refers to Rafael Castilho e Borges, an individual developer who maintains CanaryGate as a personal project (no company or registered address yet).",
-          "1": "<b>“Service”</b> refers to the SaaS platform for feature flag management available at canarygate.io and its subpages.",
+          "1": "<b>“Service”</b> refers to the SaaS platform for feature flag management available at canarygate.dev and its subpages.",
           "2": "<b>“User” or “you”</b> refers to any natural or legal person who accesses or uses the Service.",
           "3": "<b>“User Data”</b> refers to all data that the User inputs, creates or processes through the Service, including feature flags, settings, API keys and audit logs."
         }
@@ -435,7 +449,7 @@
           "3": "Auditing changes with author and timestamp records; and",
           "4": "Integrating flag control into your applications through the SDK and a documented REST API."
         },
-        "outro": "The Service is provided under the Software as a Service (SaaS) model. It is currently free of charge during the beta phase. The planned plans and features are described on the <pricing>pricing page</pricing>."
+        "outro": "The Service is provided under the Software as a Service (SaaS) model. It is currently free of charge, including during early access. The plans and their features are described on the <pricing>pricing page</pricing>."
       },
       "s4": {
         "title": "4. Registration and Account",
@@ -447,9 +461,9 @@
       },
       "s5": {
         "title": "5. Plans, Pricing and Payments",
-        "p1": "5.1. The Service is currently provided free of charge during the beta phase. CanaryGate may introduce paid plans in the future, as described on the <pricing>pricing page</pricing>.",
-        "p2": "5.2. If paid plans are introduced, CanaryGate will notify Users in advance, with at least 30 (thirty) days' notice, before any charges apply. Existing free access will not be revoked without prior communication.",
-        "p3": "5.3. During the beta phase, no payment data is requested or stored by CanaryGate."
+        "p1": "5.1. The Service is currently provided free of charge, including during early access. CanaryGate may activate paid plans in the future; when billing is activated, the limits and pricing of each plan will be published on the <pricing>pricing page</pricing> and communicated in advance under this section.",
+        "p2": "5.2. Before any charges apply, CanaryGate will notify Users in advance, with at least 30 (thirty) days' notice. Existing free access will not be revoked without prior communication.",
+        "p3": "5.3. While the Service is free of charge and during early access, no payment data is requested or stored by CanaryGate."
       },
       "s6": {
         "title": "6. Cancellation and Account Closure",

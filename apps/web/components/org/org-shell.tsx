@@ -13,6 +13,7 @@ type OrgShellProps = {
   orgSlug: string
   orgName: string
   plan: Plan
+  earlyAccess?: boolean
   children: React.ReactNode
   user?: SessionUser | null
   projects?: ProjectItem[]
@@ -22,6 +23,7 @@ export function OrgShell({
   orgSlug,
   orgName,
   plan,
+  earlyAccess,
   children,
   user,
   projects
@@ -59,5 +61,9 @@ export function OrgShell({
     </>
   )
 
-  return <OrgPlanProvider plan={plan}>{content}</OrgPlanProvider>
+  return (
+    <OrgPlanProvider plan={plan} earlyAccess={earlyAccess}>
+      {content}
+    </OrgPlanProvider>
+  )
 }

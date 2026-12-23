@@ -58,6 +58,7 @@ vi.mock('../../src/db/history.ts', () => ({
 
 vi.mock('../../src/billing/enforcement.ts', () => ({
   assertProjectCreationAllowed: vi.fn(),
+  assertWebhookAllowed: vi.fn(),
 }))
 
 vi.mock('@canarygate/database/client', () => ({
@@ -80,7 +81,10 @@ vi.mock('@canarygate/logger', () => ({
 
 import * as projectsDb from '../../src/db/projects.ts'
 import * as environmentsDb from '../../src/db/environments.ts'
-import { assertProjectCreationAllowed } from '../../src/billing/enforcement.ts'
+import {
+  assertProjectCreationAllowed,
+  assertWebhookAllowed
+} from '../../src/billing/enforcement.ts'
 import projectsRoutes from '../../src/routes/projects.ts'
 import { buildTestApp, TEST_ORG_ID, TEST_PROJECT_ID } from '../helpers/build-app.ts'
 
@@ -105,6 +109,10 @@ describe('Projects routes', () => {
     vi.mocked(assertProjectCreationAllowed).mockResolvedValue({
       ok: true,
       plan: 'free',
+    })
+    vi.mocked(assertWebhookAllowed).mockResolvedValue({
+      ok: true,
+      plan: 'starter',
     })
     app = await buildTestApp(async (fastify) => {
       await fastify.register(projectsRoutes)
@@ -285,6 +293,65 @@ describe('Projects routes', () => {
       })
 
       expect(response.statusCode).toBe(404)
+    })
+
+    it('PUT returns 403 when the org plan does not allow webhooks', async () => {
+      vi.mocked(projectsDb.getWebhook).mockResolvedValue(null as any)
+      vi.mocked(assertWebhookAllowed).mockResolvedValue({
+        ok: false,
+        message: 'Webhooks are available on Starter, Pro and Enterprise plans.',
+      })
+
+      const response = await app.inject({
+        method: 'PUT',
+        url: WEBHOOK_BASE,
+        payload: { webhookUrl: 'https://hooks.example.com/canarygate' },
+      })
+
+      expect(response.statusCode).toBe(403)
+      expect(JSON.parse(response.body).code).toBe('plan_limit')
+      expect(projectsDb.updateWebhook).not.toHaveBeenCalled()
+    })
+
+    it('PUT allows clearing the webhook when the org plan does not allow webhooks', async () => {
+      vi.mocked(projectsDb.getWebhook).mockResolvedValue(
+        'https://hooks.example.com/canarygate' as any
+      )
+      vi.mocked(assertWebhookAllowed).mockResolvedValue({
+        ok: false,
+        message: 'Webhooks are available on Starter, Pro and Enterprise plans.',
+      })
+      vi.mocked(projectsDb.updateWebhook).mockResolvedValue({
+        ...mockProject,
+        webhookUrl: null,
+        webhookSecret: null,
+      } as any)
+
+      const response = await app.inject({
+        method: 'PUT',
+        url: WEBHOOK_BASE,
+        payload: { webhookUrl: null },
+      })
+
+      expect(response.statusCode).toBe(200)
+      expect(assertWebhookAllowed).not.toHaveBeenCalled()
+    })
+
+    it('POST /secret returns 403 when the org plan does not allow webhooks', async () => {
+      vi.mocked(projectsDb.getProjectById).mockResolvedValue(mockProject as any)
+      vi.mocked(assertWebhookAllowed).mockResolvedValue({
+        ok: false,
+        message: 'Webhooks are available on Starter, Pro and Enterprise plans.',
+      })
+
+      const response = await app.inject({
+        method: 'POST',
+        url: `${WEBHOOK_BASE}/secret`,
+      })
+
+      expect(response.statusCode).toBe(403)
+      expect(JSON.parse(response.body).code).toBe('plan_limit')
+      expect(projectsDb.regenerateWebhookSecret).not.toHaveBeenCalled()
     })
 
     it('PUT saves the webhook URL and returns the generated secret', async () => {

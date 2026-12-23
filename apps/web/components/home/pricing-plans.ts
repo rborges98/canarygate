@@ -1,7 +1,7 @@
 import type { _Translator, Messages } from 'next-intl'
 
 export type PricingPlan = {
-  variant: 'free' | 'starter' | 'enterprise'
+  variant: 'free' | 'starter' | 'pro' | 'enterprise'
   name: string
   tagline: string
   price: string
@@ -48,10 +48,28 @@ export function getPricingPlans(
       ]
     },
     {
+      variant: 'pro',
+      name: 'Pro',
+      tagline: t('pricing.plans.pro.tagline'),
+      price: earlyAccess
+        ? t('pricing.plans.pro.priceEarlyAccess')
+        : t('pricing.plans.pro.price'),
+      features: [
+        t('pricing.plans.pro.features.0'),
+        t('pricing.plans.pro.features.1'),
+        t('pricing.plans.pro.features.2'),
+        t('pricing.plans.pro.features.3'),
+        t('pricing.plans.pro.features.4'),
+        t('pricing.plans.pro.features.5')
+      ]
+    },
+    {
       variant: 'enterprise',
       name: 'Enterprise',
       tagline: t('pricing.plans.enterprise.tagline'),
-      price: t('pricing.plans.enterprise.price'),
+      price: earlyAccess
+        ? t('pricing.plans.enterprise.priceEarlyAccess')
+        : t('pricing.plans.enterprise.price'),
       features: [
         t('pricing.plans.enterprise.features.0'),
         t('pricing.plans.enterprise.features.1'),

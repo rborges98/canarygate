@@ -55,6 +55,7 @@
     "webhook": {
       "title": "Webhook",
       "description": "Receive a POST request when a flag changes.",
+      "lockedDescription": "Webhooks are available on the Starter, Pro and Enterprise plans. Upgrade to configure one.",
       "urlLabel": "Webhook URL",
       "urlPlaceholder": "https://your-app.com/webhook",
       "save": "Save",

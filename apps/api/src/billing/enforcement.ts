@@ -20,6 +20,22 @@ function block(message: string): FailResult {
   return { ok: false, message }
 }
 
+async function loadOrgPlanState(
+  orgId: string
+): Promise<{ plan: Plan; earlyAccess: boolean }> {
+  const [org] = await db
+    .select({ plan: orgs.plan, earlyAccess: orgs.earlyAccess })
+    .from(orgs)
+    .where(eq(orgs.id, orgId))
+    .limit(1)
+
+  return { plan: planForOrg(org), earlyAccess: Boolean(org?.earlyAccess) }
+}
+
+async function loadOrgPlan(orgId: string): Promise<Plan> {
+  return (await loadOrgPlanState(orgId)).plan
+}
+
 async function memberSlotsUsed(
   orgId: string,
   log?: FastifyBaseLogger
@@ -83,7 +99,7 @@ export async function assertOrgCreationAllowed(
       const freeOwned = soloFree?.total ?? 0
       if (freeOwned >= getPlanLimits('free').maxOwnedFreeOrgs) {
         return block(
-          `You can only own 1 free org. Create a paid (Starter/Enterprise) org to exceed this limit.`
+          `You can only own 1 free org. Create a paid (Starter/Pro/Enterprise) org to exceed this limit.`
         )
       }
     }
@@ -107,13 +123,8 @@ export async function assertProjectCreationAllowed(
   log?: FastifyBaseLogger
 ): Promise<EnforcementResult> {
   try {
-    const [org] = await db
-      .select({ plan: orgs.plan, earlyAccess: orgs.earlyAccess })
-      .from(orgs)
-      .where(eq(orgs.id, orgId))
-      .limit(1)
-
-    const limits = getPlanLimits(planForOrg(org))
+    const plan = await loadOrgPlan(orgId)
+    const limits = getPlanLimits(plan)
 
     const [countResult] = await db
       .select({ total: count() })
@@ -127,7 +138,7 @@ export async function assertProjectCreationAllowed(
       )
     }
 
-    return { ok: true, plan: planForOrg(org) }
+    return { ok: true, plan }
   } catch (error) {
     log?.error(
       {
@@ -147,13 +158,8 @@ export async function assertFlagCreationAllowed(
   log?: FastifyBaseLogger
 ): Promise<EnforcementResult> {
   try {
-    const [org] = await db
-      .select({ plan: orgs.plan, earlyAccess: orgs.earlyAccess })
-      .from(orgs)
-      .where(eq(orgs.id, orgId))
-      .limit(1)
-
-    const limits = getPlanLimits(planForOrg(org))
+    const plan = await loadOrgPlan(orgId)
+    const limits = getPlanLimits(plan)
 
     const [countResult] = await db
       .select({ total: count() })
@@ -167,7 +173,7 @@ export async function assertFlagCreationAllowed(
       )
     }
 
-    return { ok: true, plan: planForOrg(org) }
+    return { ok: true, plan }
   } catch (error) {
     log?.error(
       {
@@ -187,13 +193,8 @@ export async function assertMemberInviteAllowed(
   log?: FastifyBaseLogger
 ): Promise<EnforcementResult> {
   try {
-    const [org] = await db
-      .select({ plan: orgs.plan, earlyAccess: orgs.earlyAccess })
-      .from(orgs)
-      .where(eq(orgs.id, orgId))
-      .limit(1)
-
-    const limits = getPlanLimits(planForOrg(org))
+    const plan = await loadOrgPlan(orgId)
+    const limits = getPlanLimits(plan)
 
     const used = await memberSlotsUsed(orgId, log)
     if (used >= limits.maxMembersPerOrg) {
@@ -202,7 +203,7 @@ export async function assertMemberInviteAllowed(
       )
     }
 
-    return { ok: true, plan: planForOrg(org) }
+    return { ok: true, plan }
   } catch (error) {
     log?.error(
       {
@@ -221,13 +222,8 @@ export async function assertMemberAcceptAllowed(
   log?: FastifyBaseLogger
 ): Promise<EnforcementResult> {
   try {
-    const [org] = await db
-      .select({ plan: orgs.plan, earlyAccess: orgs.earlyAccess })
-      .from(orgs)
-      .where(eq(orgs.id, orgId))
-      .limit(1)
-
-    const limits = getPlanLimits(planForOrg(org))
+    const plan = await loadOrgPlan(orgId)
+    const limits = getPlanLimits(plan)
 
     const used = await memberSlotsUsed(orgId, log)
     if (used > limits.maxMembersPerOrg) {
@@ -236,7 +232,7 @@ export async function assertMemberAcceptAllowed(
       )
     }
 
-    return { ok: true, plan: planForOrg(org) }
+    return { ok: true, plan }
   } catch (error) {
     log?.error(
       {
@@ -245,6 +241,60 @@ export async function assertMemberAcceptAllowed(
         orgId
       },
       'Failed in billing.enforcement.assertMemberAcceptAllowed'
+    )
+    throw error
+  }
+}
+
+export async function assertWebhookAllowed(
+  orgId: string,
+  log?: FastifyBaseLogger
+): Promise<EnforcementResult> {
+  try {
+    const plan = await loadOrgPlan(orgId)
+    if (plan === 'free') {
+      return block(
+        'Webhooks are available on Starter, Pro and Enterprise plans. Upgrade your plan to configure webhooks.'
+      )
+    }
+
+    return { ok: true, plan }
+  } catch (error) {
+    log?.error(
+      {
+        err: error,
+        scope: 'billing.enforcement.assertWebhookAllowed',
+        orgId
+      },
+      'Failed in billing.enforcement.assertWebhookAllowed'
+    )
+    throw error
+  }
+}
+
+export async function assertAdvancedRolloutAllowed(
+  orgId: string,
+  log?: FastifyBaseLogger
+): Promise<EnforcementResult> {
+  try {
+    const { plan, earlyAccess } = await loadOrgPlanState(orgId)
+    const canUseAdvancedRollout =
+      earlyAccess || plan === 'pro' || plan === 'enterprise'
+    if (!canUseAdvancedRollout) {
+      return block(
+        'Scheduling and auto-rollout are available on Pro and Enterprise plans. Upgrade your plan to use this feature.'
+      )
+    }
+
+    return { ok: true, plan }
+  } catch (error) {
+    log?.error(
+      {
+        err: error,
+        scope: 'billing.enforcement.assertAdvancedRolloutAllowed',
+        orgId
+      },
+      'Failed in billing.enforcement.assertAdvancedRolloutAllowed'
     )
     throw error
   }

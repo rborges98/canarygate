@@ -10,6 +10,7 @@ type UpgradeModalProps = {
   plan: Plan
   featureLabel: string
   description?: string
+  title?: string
 }
 
 export function UpgradeModal({
@@ -17,7 +18,8 @@ export function UpgradeModal({
   onClose,
   plan,
   featureLabel,
-  description
+  description,
+  title
 }: UpgradeModalProps) {
   const t = useTranslations('billing')
 
@@ -30,7 +32,7 @@ export function UpgradeModal({
           </div>
           <div>
             <h3 className="mb-1 text-[15px] font-bold text-white">
-              {t('upgrade.limitTitle', { plan: PLAN_LABELS[plan] })}
+              {title ?? t('upgrade.limitTitle', { plan: PLAN_LABELS[plan] })}
             </h3>
             <p className="text-cg-neutral-300 text-[12px] leading-5">
               {description ??

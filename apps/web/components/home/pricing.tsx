@@ -45,7 +45,7 @@ export function V2Pricing({ earlyAccess }: V2PricingProps) {
             </div>
           )}
 
-          <div className="grid grid-cols-1 items-stretch gap-4 pt-10 sm:grid-cols-2 sm:pt-0 lg:grid-cols-3">
+          <div className="grid grid-cols-1 items-stretch gap-4 pt-10 sm:grid-cols-2 sm:pt-0 lg:grid-cols-4">
             {plans.map((plan, i) => (
               <PricingCard key={plan.name} plan={plan} index={i} />
             ))}

@@ -28,7 +28,8 @@ export function PricingCard({
   priceSlot
 }: PricingCardProps) {
   const t = useTranslations('home')
-  const isStarter = plan.variant === 'starter'
+  const isHighlighted =
+    plan.variant === 'starter' || plan.variant === 'pro'
   const isEnterprise = plan.variant === 'enterprise'
 
   const header = (
@@ -38,7 +39,7 @@ export function PricingCard({
           'bg-linear-to-r bg-clip-text text-lg font-bold tracking-tight text-transparent',
           isEnterprise
             ? 'from-cg-yellow-100 via-white to-cg-indigo-200'
-            : isStarter
+            : isHighlighted
               ? 'from-cg-indigo-100 to-cg-indigo-300'
               : 'from-cg-neutral-100 to-cg-neutral-400'
         )}
@@ -64,7 +65,7 @@ export function PricingCard({
           'mt-1 text-sm font-semibold',
           isEnterprise
             ? 'text-cg-yellow-100'
-            : isStarter
+            : isHighlighted
               ? 'text-cg-indigo-300'
               : 'text-cg-neutral-100'
         )}
@@ -164,7 +165,7 @@ export function PricingCard({
     <div
       className={cn(
         'h-full rounded-2xl border',
-        isStarter
+        isHighlighted
           ? 'border-cg-indigo-600/50 bg-linear-to-b from-cg-indigo-950/50 to-transparent'
           : 'bg-cg-bg-100 border-cg-bg-100',
         className

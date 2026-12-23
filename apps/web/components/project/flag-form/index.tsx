@@ -15,7 +15,11 @@ import { EnvironmentReplicateCard } from './environment-replicate-card'
 import { toast } from 'sonner'
 import { updateFlag, deleteFlag, createFlag } from '@/server/flags/actions'
 import { UpgradeModal } from '@/components/billing/upgrade-modal'
-import { useOrgPlan } from '@/components/org/org-plan-context'
+import { LockedFeatureCard } from '@/components/billing/locked-feature-card'
+import {
+  useOrgEarlyAccess,
+  useOrgPlan
+} from '@/components/org/org-plan-context'
 import type { FlagFormProps, FlagFormData } from './shared'
 import { ENVIRONMENTS } from '@/shared/environments'
 
@@ -67,6 +71,9 @@ export function FlagForm({
   const t = useTranslations('flags')
   const router = useRouter()
   const plan = useOrgPlan()
+  const earlyAccess = useOrgEarlyAccess()
+  const canUseAdvancedRollout =
+    earlyAccess || plan === 'pro' || plan === 'enterprise'
   const [upgradeOpen, setUpgradeOpen] = useState(false)
 
   const initialDataSignature = useMemo(
@@ -104,13 +111,18 @@ export function FlagForm({
             type: data.type,
             enabled: data.defaultEnabled,
             rolloutPercent: data.rolloutPercent,
-            scheduleEnabled: data.scheduleEnabled,
-            scheduleDate: data.scheduleEnabled
-              ? toIsoScheduleDate(data.scheduleDate)
-              : null,
+            scheduleEnabled: canUseAdvancedRollout
+              ? data.scheduleEnabled
+              : false,
+            scheduleDate:
+              canUseAdvancedRollout && data.scheduleEnabled
+                ? toIsoScheduleDate(data.scheduleDate)
+                : null,
             scheduleAction: data.scheduleAction,
             scheduleRolloutPercent: data.scheduleRolloutPercent,
-            autoRolloutEnabled: data.autoRolloutEnabled,
+            autoRolloutEnabled: canUseAdvancedRollout
+              ? data.autoRolloutEnabled
+              : false,
             autoRolloutIncreaseBy: data.increaseBy,
             autoRolloutEveryValue: data.everyValue,
             autoRolloutEveryUnit: data.everyUnit,
@@ -119,6 +131,10 @@ export function FlagForm({
           environmentSlug
         )
         if (!res.ok) {
+          if (res.code === 'plan_limit') {
+            setUpgradeOpen(true)
+            return
+          }
           toast.error(res.message ?? t('form.somethingWentWrong'))
           return
         }
@@ -138,13 +154,18 @@ export function FlagForm({
           type: data.type,
           enabled: data.defaultEnabled,
           rolloutPercent: data.rolloutPercent,
-          scheduleEnabled: data.scheduleEnabled,
-          scheduleDate: data.scheduleEnabled
-            ? toIsoScheduleDate(data.scheduleDate)
-            : null,
+          scheduleEnabled: canUseAdvancedRollout
+            ? data.scheduleEnabled
+            : false,
+          scheduleDate:
+            canUseAdvancedRollout && data.scheduleEnabled
+              ? toIsoScheduleDate(data.scheduleDate)
+              : null,
           scheduleAction: data.scheduleAction,
           scheduleRolloutPercent: data.scheduleRolloutPercent,
-          autoRolloutEnabled: data.autoRolloutEnabled,
+          autoRolloutEnabled: canUseAdvancedRollout
+            ? data.autoRolloutEnabled
+            : false,
           autoRolloutIncreaseBy: data.increaseBy,
           autoRolloutEveryValue: data.everyValue,
           autoRolloutEveryUnit: data.everyUnit,
@@ -195,11 +216,32 @@ export function FlagForm({
             initialKeyTouched={mode === 'edit' || !!initialData?.key}
           />
           <ConfigurationCard />
-          <ScheduleCard
-            initialScheduleEnabled={initialData?.scheduleEnabled}
-            initialScheduleDate={initialData?.scheduleDate}
-          />
-          <AutoRolloutCard />
+          {canUseAdvancedRollout ? (
+            <>
+              <ScheduleCard
+                initialScheduleEnabled={initialData?.scheduleEnabled}
+                initialScheduleDate={initialData?.scheduleDate}
+              />
+              <AutoRolloutCard />
+            </>
+          ) : (
+            <>
+              <LockedFeatureCard
+                title={t('schedule.title')}
+                description={t('schedule.lockedDescription')}
+                plan={plan}
+                featureLabel={t('schedule.title')}
+                className="md:col-span-2 md:row-start-2"
+              />
+              <LockedFeatureCard
+                title={t('autoRollout.title')}
+                description={t('autoRollout.lockedDescription')}
+                plan={plan}
+                featureLabel={t('autoRollout.title')}
+                className="md:col-span-3 md:row-start-2"
+              />
+            </>
+          )}
         </div>
 
         {mode === 'new' && (

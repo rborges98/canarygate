@@ -113,21 +113,21 @@
   },
   "pricing": {
     "heading": "Seu próximo deploy pode ser o mais seguro que você já fez.",
-    "subtitleEarlyAccess": "Os planos são por organização: sua primeira organização é gratuita e você pode participar de quantas outras quiser. Durante o early access, o Starter fica gratuito e sua organização já tem os limites desse plano, sem custo — nesta fase, só o Enterprise tem cobrança. Sem cartão de crédito, sem cobrança por usuário.",
+    "subtitleEarlyAccess": "Os planos são por organização: sua primeira organização é gratuita e você pode participar de quantas outras quiser. Durante o early access, o Starter fica gratuito e sua organização já tem os limites desse plano, sem custo — Pro e Enterprise vêm a seguir. Sem cartão de crédito, sem cobrança por usuário.",
     "subtitleDefault": "Os planos são por organização: sua primeira organização é gratuita e você pode participar de quantas outras quiser. Os preços ainda estão sendo definidos — o que você vê hoje são os limites incluídos em cada plano.",
     "earlyAccessBadge": "🚀 Early access · Limites do Starter, grátis",
     "earlyAccessShortBadge": "🚀 Early access",
     "bottomHeadingEarlyAccess": "Teste tudo. Diga quanto você pagaria.",
     "bottomHeadingDefault": "Os planos são por organização.",
-    "bottomParagraphEarlyAccess": "No early access, sua organização gratuita já tem os limites do Starter — todos os recursos desbloqueados, sem cartão. Enterprise vem a seguir e chega junto com a cobrança. Sua primeira organização é gratuita e você pode ser convidado para quantas outras quiser.",
-    "bottomParagraphDefault": "Sua primeira organização é gratuita para uso solo e você pode ser convidado para quantas outras quiser. Starter e Enterprise cobrem o que as equipes terão a seguir — os preços chegam quando a cobrança for lançada.",
+    "bottomParagraphEarlyAccess": "No early access, sua organização gratuita já tem os limites do Starter — todos os recursos desbloqueados, sem cartão. Pro e Enterprise vêm a seguir e chegam junto com a cobrança. Sua primeira organização é gratuita e você pode ser convidado para quantas outras quiser.",
+    "bottomParagraphDefault": "Sua primeira organização é gratuita para uso solo e você pode ser convidado para quantas outras quiser. Starter, Pro e Enterprise cobrem o que as equipes terão a seguir — os preços chegam quando a cobrança for lançada.",
     "cta": "Começar grátis →",
     "note": "Sem cartão de crédito. Sem contratos. Sua conta é seu email.",
     "comingSoon": "Em breve",
     "plans": {
       "free": {
         "tagline": "Para desenvolvedores solo. Comece hoje.",
-        "price": "$0 para sempre",
+        "price": "R$ 0 para sempre",
         "features": {
           "0": "1 projeto · 50 flags por projeto",
           "1": "1 membro (solo)",
@@ -139,9 +139,9 @@
       },
       "starter": {
         "taglineEarlyAccess": "Sua organização gratuita, com os limites do Starter.",
-        "taglineDefault": "Para equipes em crescimento.",
+        "taglineDefault": "Para times pequenos.",
         "priceEarlyAccess": "Grátis no early access",
-        "priceDefault": "Em breve",
+        "priceDefault": "R$ 69/mês",
         "features": {
           "0": "10 projetos · 100 flags por projeto",
           "1": "Até 10 membros",
@@ -151,16 +151,30 @@
           "5": "Atualizações em tempo real via SSE"
         }
       },
-      "enterprise": {
-        "tagline": "Para equipes que precisam de controle total.",
-        "price": "Premium · com cobrança",
+      "pro": {
+        "tagline": "Para equipes em crescimento.",
+        "priceEarlyAccess": "Em breve",
+        "price": "R$ 299/mês",
         "features": {
-          "0": "Projetos ilimitados · flags ilimitadas",
-          "1": "Membros ilimitados",
-          "2": "Rollout automático + Agendamento",
-          "3": "Histórico de auditoria de 1 ano + CSV",
-          "4": "Webhooks",
-          "5": "Suporte prioritário 24/7"
+          "0": "50 projetos · 500 flags por projeto",
+          "1": "Até 50 membros",
+          "2": "Webhooks",
+          "3": "Auto-rollout + Agendamento",
+          "4": "Histórico de auditoria de 1 ano",
+          "5": "Suporte prioritário · SSE em tempo real"
+        }
+      },
+      "enterprise": {
+        "tagline": "Para empresas que precisam de condições sob medida.",
+        "priceEarlyAccess": "Em breve",
+        "price": "Sob consulta",
+        "features": {
+          "0": "Limites negociados (projetos, flags e membros)",
+          "1": "Tudo do Pro incluso",
+          "2": "Histórico de auditoria estendido",
+          "3": "SLA",
+          "4": "Suporte dedicado",
+          "5": "Atendimento 24/7"
         }
       }
     }
@@ -210,7 +224,7 @@
       "cost": {
         "question": "Quanto custa o CanaryGate?",
         "answerEarlyAccess": "A cobrança ainda não está ativa. O CanaryGate está em early access: todo mundo que se cadastrar agora recebe os limites do plano Starter gratuitamente, com vantagens garantidas no lançamento. Os planos são por organização — sua primeira organização é gratuita e você pode ser convidado para quantas outras quiser — sem cartão de crédito.",
-        "answerDefault": "A cobrança ainda não está ativa, então não há preços a informar. Os planos são por organização — sua primeira organização é gratuita e você pode ser convidado para quantas outras quiser. Os preços serão publicados quando a cobrança for lançada."
+        "answerDefault": "Os planos são por organização — sua primeira organização é gratuita e você pode ser convidado para quantas outras quiser. Os limites e preços de cada plano estão na página de preços; a cobrança é ativada conforme os termos e com aviso prévio."
       }
     }
   },
@@ -228,7 +242,7 @@
         "cnpjValue": "Não aplicável (pessoa física)",
         "emailLabel": "Email:",
         "serviceLabel": "Serviço:",
-        "serviceValue": "CanaryGate — plataforma SaaS para gestão de feature flags (canarygate.io)"
+        "serviceValue": "CanaryGate — plataforma SaaS para gestão de feature flags (canarygate.dev)"
       },
       "s2": {
         "title": "2. Encarregado pelo Tratamento de Dados (DPO)",
@@ -247,7 +261,7 @@
           "2": "Dados de autenticação — senhas armazenadas em formato de hash (nunca em texto puro)."
         },
         "s32Title": "3.2 Dados de pagamento",
-        "s32Item": "<em>Nenhum.</em> O Serviço atualmente é gratuito e não coletamos, tratamos ou armazenamos quaisquer dados de pagamento ou cobrança. Se planos pagos forem introduzidos no futuro, esta política será atualizada antes que qualquer dado de pagamento seja solicitado.",
+        "s32Item": "<em>Nenhum.</em> O Serviço atualmente é gratuito, inclusive durante o early access, e não coletamos, tratamos ou armazenamos quaisquer dados de pagamento ou cobrança. Quando planos pagos forem ativados, esta política será atualizada antes que qualquer dado de pagamento seja solicitado.",
         "s33Title": "3.3 Dados de uso do Serviço",
         "s33Items": {
           "0": "Feature flags criadas, configuradas e modificadas;",
@@ -420,7 +434,7 @@
         "intro": "Para os fins destes Termos, os seguintes termos têm os significados abaixo:",
         "items": {
           "0": "<b>“CanaryGate”, “nós” ou “nosso”</b> refere-se a Rafael Castilho e Borges, desenvolvedor pessoa física que mantém o CanaryGate como projeto pessoal (ainda sem empresa ou endereço registrado).",
-          "1": "<b>“Serviço”</b> refere-se à plataforma SaaS para gestão de feature flags disponível em canarygate.io e em suas subpáginas.",
+          "1": "<b>“Serviço”</b> refere-se à plataforma SaaS para gestão de feature flags disponível em canarygate.dev e em suas subpáginas.",
           "2": "<b>“Usuário” ou “você”</b> refere-se a qualquer pessoa física ou jurídica que acesse ou use o Serviço.",
           "3": "<b>“Dados do Usuário”</b> refere-se a todos os dados que o Usuário insere, cria ou processa por meio do Serviço, incluindo feature flags, configurações, chaves de API e logs de auditoria."
         }
@@ -435,7 +449,7 @@
           "3": "Auditar mudanças com registros de autor e data; e",
           "4": "Integrar o controle de flags às suas aplicações por meio do SDK e de uma API REST documentada."
         },
-        "outro": "O Serviço é fornecido no modelo Software as a Service (SaaS). Atualmente é gratuito durante a fase beta. Os planos e recursos planejados estão descritos na <pricing>página de preços</pricing>."
+        "outro": "O Serviço é fornecido no modelo Software as a Service (SaaS). Atualmente é gratuito, inclusive durante o early access. Os planos e seus recursos estão descritos na <pricing>página de preços</pricing>."
       },
       "s4": {
         "title": "4. Cadastro e Conta",
@@ -447,9 +461,9 @@
       },
       "s5": {
         "title": "5. Planos, Preços e Pagamentos",
-        "p1": "5.1. O Serviço atualmente é fornecido gratuitamente durante a fase beta. O CanaryGate pode introduzir planos pagos no futuro, conforme descrito na <pricing>página de preços</pricing>.",
-        "p2": "5.2. Se planos pagos forem introduzidos, o CanaryGate notificará os Usuários com antecedência, com pelo menos 30 (trinta) dias, antes que qualquer cobrança se aplique. O acesso gratuito existente não será revogado sem comunicação prévia.",
-        "p3": "5.3. Durante a fase beta, nenhum dado de pagamento é solicitado ou armazenado pelo CanaryGate."
+        "p1": "5.1. O Serviço atualmente é fornecido gratuitamente, inclusive durante o early access. O CanaryGate pode ativar planos pagos no futuro; quando a cobrança for ativada, os limites e preços de cada plano serão publicados na <pricing>página de preços</pricing> e comunicados com antecedência conforme esta seção.",
+        "p2": "5.2. Antes que qualquer cobrança se aplique, o CanaryGate notificará os Usuários com antecedência, com pelo menos 30 (trinta) dias. O acesso gratuito existente não será revogado sem comunicação prévia.",
+        "p3": "5.3. Enquanto o Serviço for gratuito e durante o early access, nenhum dado de pagamento é solicitado ou armazenado pelo CanaryGate."
       },
       "s6": {
         "title": "6. Cancelamento e Encerramento da Conta",

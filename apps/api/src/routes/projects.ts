@@ -14,7 +14,10 @@ import { isBlockedWebhookHostname } from '../utils/ssrf.ts'
 import * as historyDb from '../db/history.ts'
 import * as projectsDb from '../db/projects.ts'
 import * as environmentsDb from '../db/environments.ts'
-import { assertProjectCreationAllowed } from '../billing/enforcement.ts'
+import {
+  assertProjectCreationAllowed,
+  assertWebhookAllowed
+} from '../billing/enforcement.ts'
 import { withBillingLock } from '../billing/lock.ts'
 import {
   nameSchema,
@@ -703,6 +706,16 @@ export default async function projectsRoutes(app: FastifyInstance) {
 
         const { webhookUrl } = request.body
         if (webhookUrl !== null) {
+          const allowed = await assertWebhookAllowed(
+            request.params.orgId,
+            request.log
+          )
+          if (!allowed.ok) {
+            return reply
+              .status(403)
+              .send({ code: 'plan_limit', message: allowed.message })
+          }
+
           const parsedWebhookUrl = new URL(webhookUrl)
           if (parsedWebhookUrl.protocol !== 'https:') {
             return reply
@@ -782,6 +795,16 @@ export default async function projectsRoutes(app: FastifyInstance) {
           )
           if (!project) {
             return reply.status(404).send({ message: 'Project not found' })
+          }
+
+          const allowed = await assertWebhookAllowed(
+            request.params.orgId,
+            request.log
+          )
+          if (!allowed.ok) {
+            return reply
+              .status(403)
+              .send({ code: 'plan_limit', message: allowed.message })
           }
 
           const regenerated = await projectsDb.regenerateWebhookSecret(

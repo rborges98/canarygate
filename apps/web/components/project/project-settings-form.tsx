@@ -5,6 +5,8 @@ import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
 import { DangerZone } from '@/components/patterns/danger-zone'
 import { DangerZoneAction } from '@/components/patterns/danger-zone-action'
+import { LockedFeatureCard } from '@/components/billing/locked-feature-card'
+import { useOrgPlan } from '@/components/org/org-plan-context'
 import { useRouter } from '@/i18n/navigation'
 import { useForm } from 'react-hook-form'
 import {
@@ -50,6 +52,8 @@ export function ProjectSettingsForm({
 }: Props) {
   const t = useTranslations('projects')
   const router = useRouter()
+  const plan = useOrgPlan()
+  const canUseWebhooks = plan !== 'free'
 
   const generalForm = useForm<GeneralFormValues>({
     defaultValues: { name: initialName, slug: initialSlug }
@@ -321,40 +325,50 @@ export function ProjectSettingsForm({
         </button>
       </div>
 
-      <form
-        onSubmit={webhookForm.handleSubmit(onSaveWebhook)}
-        className="border-cg-bg-100 bg-cg-white-300 rounded-xl border p-5"
-      >
-        <h3 className="mb-1 text-[13px] font-semibold text-white">
-          {t('settings.webhook.title')}
-        </h3>
-        <p className="text-cg-neutral-300 mb-4 text-[11px]">
-          {t('settings.webhook.description')}
-        </p>
-        <label
-          htmlFor="project-settings-webhook-url"
-          className="text-cg-neutral-400 mb-1.5 block font-sans text-[11px]"
+      {canUseWebhooks ? (
+        <form
+          onSubmit={webhookForm.handleSubmit(onSaveWebhook)}
+          className="border-cg-bg-100 bg-cg-white-300 rounded-xl border p-5"
         >
-          {t('settings.webhook.urlLabel')}
-        </label>
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <input
-            id="project-settings-webhook-url"
-            className="border-cg-bg-100 bg-cg-white-200 text-cg-neutral-500 focus:border-cg-indigo-300 focus:text-cg-neutral-100 focus-visible:ring-cg-indigo-300 w-full min-w-0 rounded-lg border px-4 py-2.5 font-mono text-[12px] outline-none focus-visible:ring-2 sm:flex-1"
-            placeholder={t('settings.webhook.urlPlaceholder')}
-            {...webhookForm.register('webhookUrl')}
-          />
-          <button
-            type="submit"
-            disabled={webhookForm.formState.isSubmitting}
-            className="bg-cg-indigo-300 hover:bg-cg-indigo-400 w-full rounded-lg px-3 py-2.5 text-[12px] font-semibold text-white transition-colors disabled:opacity-50 sm:w-auto"
+          <h3 className="mb-1 text-[13px] font-semibold text-white">
+            {t('settings.webhook.title')}
+          </h3>
+          <p className="text-cg-neutral-300 mb-4 text-[11px]">
+            {t('settings.webhook.description')}
+          </p>
+          <label
+            htmlFor="project-settings-webhook-url"
+            className="text-cg-neutral-400 mb-1.5 block font-sans text-[11px]"
           >
-            {webhookForm.formState.isSubmitting
-              ? t('settings.webhook.saving')
-              : t('settings.webhook.save')}
-          </button>
-        </div>
-      </form>
+            {t('settings.webhook.urlLabel')}
+          </label>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <input
+              id="project-settings-webhook-url"
+              className="border-cg-bg-100 bg-cg-white-200 text-cg-neutral-500 focus:border-cg-indigo-300 focus:text-cg-neutral-100 focus-visible:ring-cg-indigo-300 w-full min-w-0 rounded-lg border px-4 py-2.5 font-mono text-[12px] outline-none focus-visible:ring-2 sm:flex-1"
+              placeholder={t('settings.webhook.urlPlaceholder')}
+              {...webhookForm.register('webhookUrl')}
+            />
+            <button
+              type="submit"
+              disabled={webhookForm.formState.isSubmitting}
+              className="bg-cg-indigo-300 hover:bg-cg-indigo-400 w-full rounded-lg px-3 py-2.5 text-[12px] font-semibold text-white transition-colors disabled:opacity-50 sm:w-auto"
+            >
+              {webhookForm.formState.isSubmitting
+                ? t('settings.webhook.saving')
+                : t('settings.webhook.save')}
+            </button>
+          </div>
+        </form>
+      ) : (
+        <LockedFeatureCard
+          title={t('settings.webhook.title')}
+          description={t('settings.webhook.lockedDescription')}
+          plan={plan}
+          featureLabel={t('settings.webhook.title')}
+          className="bg-cg-white-300 p-5"
+        />
+      )}
 
       <div className="flex flex-col gap-3">
         <DangerZone>

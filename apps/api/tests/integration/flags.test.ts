@@ -77,6 +77,7 @@ vi.mock('../../src/pubsub/flag-events.ts', () => ({
 
 vi.mock('../../src/billing/enforcement.ts', () => ({
   assertFlagCreationAllowed: vi.fn(),
+  assertAdvancedRolloutAllowed: vi.fn(),
 }))
 
 vi.mock('../../src/billing/lock.ts', () => ({
@@ -87,7 +88,10 @@ import * as flagsDb from '../../src/db/flags.ts'
 import * as environmentsDb from '../../src/db/environments.ts'
 import { getProjectWebhookConfig } from '../../src/db/projects.ts'
 import { publishFlagEvent } from '../../src/pubsub/flag-events.ts'
-import { assertFlagCreationAllowed } from '../../src/billing/enforcement.ts'
+import {
+  assertAdvancedRolloutAllowed,
+  assertFlagCreationAllowed
+} from '../../src/billing/enforcement.ts'
 import flagsRoutes from '../../src/routes/flags.ts'
 import {
   buildTestApp,
@@ -163,6 +167,10 @@ describe('Flags routes', () => {
     vi.mocked(assertFlagCreationAllowed).mockResolvedValue({
       ok: true,
       plan: 'free',
+    })
+    vi.mocked(assertAdvancedRolloutAllowed).mockResolvedValue({
+      ok: true,
+      plan: 'pro',
     })
     vi.mocked(environmentsDb.getOrCreateEnvironments).mockResolvedValue(
       [mockEnv] as any
@@ -660,6 +668,58 @@ describe('Flags routes', () => {
   })
 
   describe('QStash job dispatch', () => {
+    it('returns 403 when the org plan does not allow scheduling or auto-rollout', async () => {
+      vi.mocked(assertAdvancedRolloutAllowed).mockResolvedValue({
+        ok: false,
+        message: 'Scheduling and auto-rollout are available on Pro and Enterprise plans.',
+      })
+
+      const scheduleDate = new Date(Date.now() + 60 * 60 * 1000)
+      const response = await app.inject({
+        method: 'POST',
+        url: FLAGS_BASE,
+        payload: {
+          name: 'Test Flag',
+          key: 'test-flag',
+          type: 'boolean',
+          scheduleEnabled: true,
+          scheduleDate: scheduleDate.toISOString(),
+          scheduleAction: 'enable',
+        },
+      })
+
+      expect(response.statusCode).toBe(403)
+      expect(JSON.parse(response.body).code).toBe('plan_limit')
+      expect(flagsDb.createFlag).not.toHaveBeenCalled()
+    })
+
+    it('returns 403 on flag update when the org plan does not allow scheduling or auto-rollout', async () => {
+      vi.mocked(assertAdvancedRolloutAllowed).mockResolvedValue({
+        ok: false,
+        message: 'Scheduling and auto-rollout are available on Pro and Enterprise plans.',
+      })
+
+      const response = await app.inject({
+        method: 'PUT',
+        url: `${FLAGS_BASE}/${TEST_FLAG_ID}`,
+        payload: {
+          name: 'Test Flag',
+          description: '',
+          enabled: false,
+          rolloutPercent: 0,
+          autoRolloutEnabled: true,
+          autoRolloutIncreaseBy: 10,
+          autoRolloutEveryValue: 1,
+          autoRolloutEveryUnit: 'hours',
+          autoRolloutUntilMax: 100,
+        },
+      })
+
+      expect(response.statusCode).toBe(403)
+      expect(JSON.parse(response.body).code).toBe('plan_limit')
+      expect(flagsDb.updateFlag).not.toHaveBeenCalled()
+    })
+
     it('dispatches a schedule job with flagEnvironmentId and deduplicationId', async () => {
       const scheduleDate = new Date(Date.now() + 60 * 60 * 1000)
       vi.mocked(flagsDb.createFlag).mockResolvedValue(mockFlag as any)

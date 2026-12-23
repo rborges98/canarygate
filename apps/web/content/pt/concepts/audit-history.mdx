@@ -42,8 +42,10 @@ Cada entrada do histórico contém:
 
 ## Retenção
 
-Durante a fase beta, o histórico é mantido por 90 dias. Planos futuros poderão ajustar esse período.
+O tempo de retenção do histórico depende do plano da organização:
 
-## Exportação
+- **Free**: 7 dias
+- **Starter**: 180 dias
+- **Pro e Enterprise**: 365 dias
 
-Você pode exportar o histórico completo em CSV via **Configurações → Histórico → Exportar**.
+Entradas mais antigas que o período de retenção são removidas automaticamente por um job de limpeza agendado.

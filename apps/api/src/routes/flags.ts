@@ -11,7 +11,10 @@ import {
 import * as flagsDb from '../db/flags.ts'
 import * as historyDb from '../db/history.ts'
 import * as environmentsDb from '../db/environments.ts'
-import { assertFlagCreationAllowed } from '../billing/enforcement.ts'
+import {
+  assertAdvancedRolloutAllowed,
+  assertFlagCreationAllowed
+} from '../billing/enforcement.ts'
 import { withBillingLock } from '../billing/lock.ts'
 import { getProjectWebhookConfig } from '../db/projects.ts'
 import { publishFlagEvent } from '../pubsub/flag-events.ts'
@@ -313,6 +316,21 @@ export default async function flagsRoutes(app: FastifyInstance) {
       }
 
       try {
+        if (
+          request.body.scheduleEnabled ||
+          request.body.autoRolloutEnabled
+        ) {
+          const allowed = await assertAdvancedRolloutAllowed(
+            request.params.orgId,
+            request.log
+          )
+          if (!allowed.ok) {
+            return reply
+              .status(403)
+              .send({ code: 'plan_limit', message: allowed.message })
+          }
+        }
+
         let environmentIds: string[] = []
         if (envSlugs) {
           const uniqueEnvSlugs = [...new Set(envSlugs)]
@@ -626,6 +644,21 @@ export default async function flagsRoutes(app: FastifyInstance) {
       }
 
       try {
+        if (
+          request.body.scheduleEnabled ||
+          request.body.autoRolloutEnabled
+        ) {
+          const allowed = await assertAdvancedRolloutAllowed(
+            request.params.orgId,
+            request.log
+          )
+          if (!allowed.ok) {
+            return reply
+              .status(403)
+              .send({ code: 'plan_limit', message: allowed.message })
+          }
+        }
+
         const env = await resolveEnvironmentWithLog(
           projectId,
           request.query.environmentSlug,

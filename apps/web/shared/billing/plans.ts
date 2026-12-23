@@ -1,4 +1,4 @@
-export type Plan = 'free' | 'starter' | 'enterprise'
+export type Plan = 'free' | 'starter' | 'pro' | 'enterprise'
 
 export type PlanLimits = {
   maxProjectsPerOrg: number
@@ -20,6 +20,12 @@ export const PLAN_LIMITS: Record<Plan, PlanLimits> = {
     maxMembersPerOrg: 10,
     historyRetentionDays: 180
   },
+  pro: {
+    maxProjectsPerOrg: 50,
+    maxFlagsPerProject: 500,
+    maxMembersPerOrg: 50,
+    historyRetentionDays: 365
+  },
   enterprise: {
     maxProjectsPerOrg: Number.MAX_SAFE_INTEGER,
     maxFlagsPerProject: Number.MAX_SAFE_INTEGER,
@@ -31,6 +37,7 @@ export const PLAN_LIMITS: Record<Plan, PlanLimits> = {
 export const PLAN_LABELS: Record<Plan, string> = {
   free: 'Free',
   starter: 'Starter',
+  pro: 'Pro',
   enterprise: 'Enterprise'
 }
 
@@ -38,7 +45,7 @@ export function planForOrg(org: {
   plan?: string | null
   earlyAccess?: boolean | null
 }): Plan {
-  if (org.plan === 'starter' || org.plan === 'enterprise') {
+  if (org.plan === 'starter' || org.plan === 'pro' || org.plan === 'enterprise') {
     return org.plan
   }
   if (org.earlyAccess) {

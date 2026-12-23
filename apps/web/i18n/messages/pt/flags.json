@@ -72,10 +72,12 @@
       "weeks": "{count, plural, one {semana} other {semanas}}"
     },
     "summary": "+{increaseBy}% a cada {everyValue} {unit} · concluído em {doneIn}",
-    "nextIncrease": "Próximo aumento: {date}"
+    "nextIncrease": "Próximo aumento: {date}",
+    "lockedDescription": "Aumente o percentual de rollout automaticamente ao longo do tempo. Disponível no plano Pro."
   },
   "schedule": {
     "title": "Agendamento",
+    "lockedDescription": "Escolha quando uma alteração entra no ar automaticamente. Disponível no plano Pro.",
     "cancelTitle": "Cancelar ação agendada?",
     "cancelDescription": "Esta flag tem um agendamento pendente que ainda não foi executado. Desativá-la cancelará a ação agendada.",
     "keep": "Manter agendamento",
